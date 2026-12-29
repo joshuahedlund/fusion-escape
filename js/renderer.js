@@ -98,13 +98,32 @@
       ctx.ellipse(px, py + s * 0.26, s * (isFloating ? 0.2 : 0.25), s * (isFloating ? 0.09 : 0.12), 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Helium float aura ring / Oxygen breathing bubble / Carbon boost ring
+      // Helium float aura ring / Oxygen breathing bubble / Carbon boost ring / Sodium water-fizz ring
       if (isFloating) {
         ctx.strokeStyle = 'rgba(255, 232, 158, 0.5)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.ellipse(px, py + s * 0.25, s * (0.28 + Math.sin(now * 0.007) * 0.04), s * 0.12, 0, 0, Math.PI * 2);
         ctx.stroke();
+      } else if (p.carrying === Z.Na) {
+        const onWater = api.isWater(p.gx, p.gy);
+        ctx.strokeStyle = onWater ? 'rgba(125, 211, 252, 0.85)' : 'rgba(254, 205, 211, 0.55)';
+        ctx.lineWidth = onWater ? 2.5 : 2;
+        ctx.beginPath();
+        ctx.ellipse(px, py + s * 0.25, s * (0.3 + Math.sin(now * 0.01) * 0.04), s * 0.13, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        if (onWater) {
+          // Little sodium fizz bubbles on the water surface
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.78)';
+          for (let i = 0; i < 3; i++) {
+            const ang = now * 0.004 + i * 2.1;
+            const bx = px + Math.cos(ang) * s * 0.28;
+            const by = py + s * 0.22 + Math.sin(ang * 1.4) * s * 0.07;
+            ctx.beginPath();
+            ctx.arc(bx, by, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
       } else if (p.carrying === Z.C) {
         ctx.strokeStyle = 'rgba(203, 213, 225, 0.65)';
         ctx.lineWidth = 2.5;
@@ -1104,6 +1123,27 @@
             ctx.arc(x + s * ((gx * 37 + gy * 17) % 60 + 20) / 100, y + s * ((gx * 23 + gy * 41) % 60 + 20) / 100, 1.6, 0, Math.PI * 2);
             ctx.arc(x + s * ((gx * 13 + gy * 53) % 65 + 18) / 100, y + s * ((gx * 47 + gy * 11) % 65 + 18) / 100, 1.1, 0, Math.PI * 2);
             ctx.fill();
+          } else if (api.isWater(gx, gy)) {
+            // Shimmering deep-cyan water channel (requires Na (11) to float across)
+            const wGrad = ctx.createLinearGradient(x, y, x, y + s);
+            wGrad.addColorStop(0, '#0c4a6e');
+            wGrad.addColorStop(1, '#082f49');
+            ctx.fillStyle = wGrad;
+            ctx.fillRect(x, y, s, s);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
+            // Animated gentle water ripples
+            const waveShift = Math.sin(now * 0.003 + gx * 0.9 + gy * 1.3) * 3.5;
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.34)';
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x + s * 0.18 + waveShift, y + s * 0.34);
+            ctx.quadraticCurveTo(x + s * 0.5 + waveShift, y + s * 0.26, x + s * 0.82 + waveShift, y + s * 0.34);
+            ctx.moveTo(x + s * 0.22 - waveShift, y + s * 0.68);
+            ctx.quadraticCurveTo(x + s * 0.5 - waveShift, y + s * 0.6, x + s * 0.78 - waveShift, y + s * 0.68);
+            ctx.stroke();
           } else if (api.isBotZone(gx, gy)) {
             // Distinct industrial slate-amber floor for push-only Bulldozer Bot zones
             ctx.fillStyle = (gx + gy) % 2 === 0 ? '#1b1d2b' : '#222436';

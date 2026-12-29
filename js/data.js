@@ -95,7 +95,8 @@
     {
       z: 11, sym: 'Na', name: 'Sodium', catLabel: 'Alkali Metal',
       bg1: '#fecdd3', bg2: '#e11d48', fg: '#310410', glow: 'rgba(225, 29, 72, 0.44)',
-      fact: 'A soft, silvery metal that fizzes dramatically on contact with water.'
+      fact: 'A soft, silvery metal that fizzes dramatically on contact with water.',
+      power: 'Carry Sodium to float across water.'
     },
     {
       z: 12, sym: 'Mg', name: 'Magnesium', catLabel: 'Alkaline Earth',

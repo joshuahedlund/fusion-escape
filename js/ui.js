@@ -608,6 +608,35 @@
           </div>
         `;
       }
+      if (kind === 'conveyor-ride') {
+        const ch = EF.CHARACTERS.find((c) => c.id === currentSelectedCharId) || EF.CHARACTERS[0];
+        const isRobot = ch.id === 'robot';
+        return `
+          <div class="inst-col" style="gap:6px">
+            <svg width="56" height="50" viewBox="0 0 56 50" class="inst-zip-right" aria-hidden="true">
+              <circle cx="22" cy="45" r="4" fill="#1e293b"/>
+              <circle cx="34" cy="45" r="4" fill="#1e293b"/>
+              <rect x="15" y="27" width="26" height="17" rx="6" fill="${isRobot ? '#cbd5e1' : '#f8fafc'}" stroke="${isRobot ? '#475569' : '#64748b'}" stroke-width="1.6"/>
+              ${isRobot ? '<circle cx="28" cy="36" r="3.4" fill="#22d3ee"/>' : `<rect x="26" y="29" width="4" height="10" rx="1" fill="${ch.tie}"/>`}
+              ${isRobot
+                ? `<rect x="19" y="10" width="18" height="15" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.4"/>
+                   <rect x="22" y="14" width="12" height="5" rx="2" fill="#0f172a"/>
+                   <circle cx="25" cy="16.5" r="1.4" fill="#38bdf8"/>
+                   <circle cx="31" cy="16.5" r="1.4" fill="#38bdf8"/>`
+                : `<circle cx="28" cy="18" r="9.5" fill="${ch.skin}" stroke="${ch.skinStroke}" stroke-width="1.2"/>
+                   <path d="M18.5 17 A9.5 9.5 0 0 1 37.5 17 Q33 11 28 11 Q23 11 18.5 17 Z" fill="${ch.hair}"/>
+                   <circle cx="24.5" cy="18.5" r="1.2" fill="#1e293b"/>
+                   <circle cx="31.5" cy="18.5" r="1.2" fill="#1e293b"/>`
+              }
+            </svg>
+            <div class="inst-belt" style="width:170px">
+              <div class="inst-belt-track">
+                <span>›</span><span>›</span><span>›</span><span>›</span><span>›</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
       if (kind === 'conveyor-drop') {
         return `
           <div class="inst-col" style="gap:10px">
@@ -715,6 +744,18 @@
           </div>
         `;
       }
+      if (kind === 'sodium-water') {
+        return `
+          <div class="inst-col" style="gap:0;align-items:center">
+            <div class="inst-tile inst-hover-soft" style="--tile-bg1:#fecdd3;--tile-bg2:#e11d48;--tile-fg:#310410;width:58px;height:58px;border-radius:12px;margin-bottom:-8px;position:relative;z-index:2">
+              <span class="el-num">11</span><span class="el-symbol" style="font-size:1.4rem">Na</span>
+            </div>
+            <div style="width:170px;height:28px;border-radius:10px;background:linear-gradient(180deg,#0284c7,#082f49);border:1.5px solid rgba(125,211,252,0.55);display:flex;align-items:center;justify-content:space-around;color:rgba(186,230,253,0.75);font-size:1rem;letter-spacing:4px">
+              <span>≈</span><span>≈</span><span>≈</span>
+            </div>
+          </div>
+        `;
+      }
       return '';
     }
 
@@ -748,7 +789,7 @@
       dom.discoverSplash.hidden = true;
     }
 
-    function showDiscoverySplash(el) {
+    function showDiscoverySplash(el, onDone) {
       dom.discoverSplash.style.setProperty('--discover-color', el.bg1);
       dom.discoverSplash.style.setProperty('--discover-glow', el.glow);
       dom.discoverTile.style.setProperty('--tile-bg1', el.bg1);
@@ -764,11 +805,13 @@
       clearTimeout(discoverTimer);
       discoverTimer = setTimeout(() => {
         dom.discoverSplash.hidden = true;
-      }, 2000);
+        if (onDone) onDone();
+      }, onDone ? 1600 : 2000);
     }
 
-    function renderHUD({ level, carrying, speedPct, soundEnabled, controllingBot }) {
+    function renderHUD({ level, allowPickup, carrying, speedPct, soundEnabled, controllingBot }) {
       const Z = EF.Z;
+      const pickupOn = allowPickup !== undefined ? allowPickup : Boolean(level.allowPickup);
       dom.levelSubtitle.textContent = `Level ${level.id} · ${level.title}`;
       if (controllingBot) {
         dom.carryLabel.textContent = 'Remote Bot';
@@ -777,6 +820,7 @@
       } else {
         dom.speedValue.textContent =
           carrying === Z.He ? 'Floating!' :
+          carrying === Z.Na ? 'Buoyant!' :
           carrying === Z.C ? 'Boost!' :
           carrying === Z.O ? 'Air Suit' :
           carrying === Z.Ne ? 'Lantern' :
@@ -784,9 +828,9 @@
         dom.carryLabel.textContent = carrying ? `Carrying ${EF.ELEMENTS[carrying].sym}` : 'Hands Free';
         dom.speedChip.className = 'stat-chip speed-chip' + (carrying ? ' carrying' : '');
       }
-      dom.actionKeyWrap.hidden = !level.allowPickup;
+      dom.actionKeyWrap.hidden = !pickupOn;
       if (dom.touchActionBtn) {
-        dom.touchActionBtn.hidden = !level.allowPickup;
+        dom.touchActionBtn.hidden = !pickupOn;
         dom.touchActionBtn.classList.toggle('carrying', carrying !== null || Boolean(controllingBot));
       }
 

@@ -37,6 +37,7 @@
     walls: new Set(),
     pits: new Set(),
     vacuums: new Set(),
+    waters: new Set(),
     botZones: new Set(),
     darks: new Set(),
     darkList: [],
@@ -45,6 +46,7 @@
     discovered: new Set([1]),
     clearedLevels: new Set(),
     seenLevels: new Set(),
+    seenDiscoverInstructions: new Set(),
     unlockedMaxLevel: 1,
     characterId: 'niels',
     doorOpen: false,
@@ -81,6 +83,7 @@
           clearedLevels: [...state.clearedLevels],
           discovered: [...state.discovered],
           seenLevels: [...state.seenLevels],
+          seenDiscoverInstructions: [...state.seenDiscoverInstructions],
           seenBotInstruction: state.seenBotInstruction,
           characterId: state.characterId,
           soundEnabled: sfx.enabled
@@ -111,6 +114,9 @@
       }
       if (Array.isArray(data.seenLevels)) {
         state.seenLevels = new Set(data.seenLevels.filter((id) => id >= 1 && id <= LEVELS.length));
+      }
+      if (Array.isArray(data.seenDiscoverInstructions)) {
+        state.seenDiscoverInstructions = new Set(data.seenDiscoverInstructions.filter((id) => id >= 1 && id <= LEVELS.length));
       }
       if (typeof data.seenBotInstruction === 'boolean') {
         state.seenBotInstruction = data.seenBotInstruction;
@@ -284,6 +290,10 @@
     return state.vacuums.has(`${gx},${gy}`);
   }
 
+  function isWater(gx, gy) {
+    return state.waters.has(`${gx},${gy}`);
+  }
+
   function isDark(gx, gy) {
     return state.darks.has(`${gx},${gy}`);
   }
@@ -312,11 +322,17 @@
     return { x: a.gx + a.fx, y: a.gy + a.fy };
   }
 
+  function isPickupAllowed() {
+    const lvl = currentLevel();
+    return Boolean(lvl.allowPickup || (lvl.allowPickupOnDiscover && state.discovered.has(lvl.tableZ)));
+  }
+
   function syncHUD() {
     const carrying = state.player.carrying;
     const soundOn = typeof sfx.isAudible === 'function' ? sfx.isAudible() : sfx.enabled;
     ui.renderHUD({
       level: currentLevel(),
+      allowPickup: isPickupAllowed(),
       carrying,
       speedPct: Math.round(speedMultiplier(carrying) * 100),
       soundEnabled: soundOn,
@@ -389,11 +405,32 @@
     targetBlock.pop = 1;
     state.screenShake = check.el.z >= 4 ? 0.22 : 0.12;
 
+    const lvl = currentLevel();
+    const shouldShowDiscoverModal =
+      check.el.z === lvl.tableZ &&
+      Boolean(lvl.discoverInstruction) &&
+      !state.seenDiscoverInstructions.has(lvl.id);
+
     if (check.isNew) {
       state.discovered.add(check.el.z);
+    }
+    if (shouldShowDiscoverModal) {
+      state.seenDiscoverInstructions.add(lvl.id);
+    }
+    if (check.isNew || shouldShowDiscoverModal) {
       saveProgress();
-      if (check.el.z === currentLevel().tableZ) {
-        ui.showDiscoverySplash(check.el);
+    }
+
+    if (check.isNew && check.el.z === lvl.tableZ) {
+      const discoverInst = shouldShowDiscoverModal ? lvl.discoverInstruction : null;
+      ui.showDiscoverySplash(check.el, discoverInst ? () => {
+        if (!state.levelWon && !ui.isAnyModalOpen() && currentLevel().id === lvl.id) {
+          ui.openInstructionModal(discoverInst);
+        }
+      } : null);
+    } else if (shouldShowDiscoverModal) {
+      if (!state.levelWon && !ui.isAnyModalOpen()) {
+        ui.openInstructionModal(lvl.discoverInstruction);
       }
     }
 
@@ -414,7 +451,7 @@
     }
     if (z !== canister.z) {
       sfx.blocked();
-      ui.showToast(`That loader needs ${ELEMENTS[canister.z].sym}.`, 'warn');
+      ui.showToast(`That loader needs ${ELEMENTS[canister.z].sym} (${canister.z}).`, 'warn');
       return false;
     }
     canister.loaded += 1;
@@ -442,7 +479,7 @@
     }
     if (z !== battery.z) {
       sfx.blocked();
-      ui.showToast(`Battery needs ${ELEMENTS[battery.z].sym} (#${battery.z}).`, 'warn');
+      ui.showToast(`Battery needs ${ELEMENTS[battery.z].sym} (${battery.z}).`, 'warn');
       return false;
     }
     battery.powered = true;
@@ -463,7 +500,7 @@
     }
     if (z !== terminal.z) {
       sfx.blocked();
-      ui.showToast(`Terminal needs ${ELEMENTS[terminal.z].sym} (#${terminal.z}).`, 'warn');
+      ui.showToast(`Terminal needs ${ELEMENTS[terminal.z].sym} (${terminal.z}).`, 'warn');
       return false;
     }
     terminal.powered = true;
@@ -521,7 +558,7 @@
     for (const [ox, oy] of dirs) {
       const tx = dest.x + ox;
       const ty = dest.y + oy;
-      if (!isWall(tx, ty) && !isPit(tx, ty) && !isVacuum(tx, ty) && !getBlockAt(tx, ty) && !getPortalAt(tx, ty)) {
+      if (!isWall(tx, ty) && !isPit(tx, ty) && !isVacuum(tx, ty) && !isWater(tx, ty) && !getBlockAt(tx, ty) && !getPortalAt(tx, ty)) {
         block.x = tx;
         block.y = ty;
         block.onBelt = false;
@@ -550,14 +587,21 @@
     if (isPit(nx, ny)) {
       block.shake = 0.25;
       sfx.blocked();
-      ui.showToast('Gap ahead! Lift He to float across.', 'warn');
+      ui.showToast('Gap ahead! Lift He (2) to float across.', 'warn');
       return;
     }
 
     if (isVacuum(nx, ny)) {
       block.shake = 0.25;
       sfx.blocked();
-      ui.showToast('Vacuum ahead! Carry O to cross space.', 'warn');
+      ui.showToast('Vacuum ahead! Carry O (8) to cross space.', 'warn');
+      return;
+    }
+
+    if (isWater(nx, ny)) {
+      block.shake = 0.25;
+      sfx.blocked();
+      ui.showToast('Water ahead! Lift Na (11) to float across.', 'warn');
       return;
     }
 
@@ -584,7 +628,7 @@
 
   function performAction() {
     if (state.levelWon || ui.isAnyModalOpen()) return;
-    if (!currentLevel().allowPickup) {
+    if (!isPickupAllowed()) {
       ui.showToast('Hold an arrow key to push blocks together!');
       return;
     }
@@ -609,7 +653,7 @@
       if (frontTerminal) {
         if (!frontTerminal.powered) {
           sfx.blocked();
-          ui.showToast(`Load ${ELEMENTS[frontTerminal.z].sym} (#${frontTerminal.z}) to power the terminal.`, 'warn');
+          ui.showToast(`Load ${ELEMENTS[frontTerminal.z].sym} (${frontTerminal.z}) to power the terminal.`, 'warn');
           return;
         }
         state.activeBotId = frontTerminal.botId;
@@ -653,6 +697,11 @@
       ui.showToast('Can’t drop elements into vacuum!', 'warn');
       return;
     }
+    if (isWater(state.player.gx, state.player.gy) || isWater(t.x, t.y)) {
+      sfx.blocked();
+      ui.showToast('Can’t drop elements in water!', 'warn');
+      return;
+    }
     if (isWall(t.x, t.y)) {
       sfx.blocked();
       ui.showToast('Can’t drop a block there.', 'warn');
@@ -694,25 +743,28 @@
         : { text: check.short, color: '#ffc2cb', border: '#ff6b81' };
     }
     if (state.player.carrying !== null && tgtBattery && !tgtBattery.powered && state.player.carrying !== tgtBattery.z) {
-      return { text: `Battery needs ${ELEMENTS[tgtBattery.z].sym}`, color: '#ffc2cb', border: '#ff6b81' };
+      return { text: `Battery needs ${ELEMENTS[tgtBattery.z].sym} (${tgtBattery.z})`, color: '#ffc2cb', border: '#ff6b81' };
     }
     if (state.player.carrying !== null && tgtTerminal && !tgtTerminal.powered && state.player.carrying !== tgtTerminal.z) {
-      return { text: `Terminal needs ${ELEMENTS[tgtTerminal.z].sym}`, color: '#ffc2cb', border: '#ff6b81' };
+      return { text: `Terminal needs ${ELEMENTS[tgtTerminal.z].sym} (${tgtTerminal.z})`, color: '#ffc2cb', border: '#ff6b81' };
     }
     if (state.player.carrying === null && tgtTerminal && tgtTerminal.powered) {
       return { text: EF.isTouchUI() ? '✋ Control Bot' : '[Space] Control Bot', color: '#bae6fd', border: '#38bdf8' };
     }
     if (state.player.carrying !== null && tgtCanister && tgtCanister.loaded < tgtCanister.count && state.player.carrying !== tgtCanister.z) {
-      return { text: `Needs ${ELEMENTS[tgtCanister.z].sym}`, color: '#ffc2cb', border: '#ff6b81' };
+      return { text: `Needs ${ELEMENTS[tgtCanister.z].sym} (${tgtCanister.z})`, color: '#ffc2cb', border: '#ff6b81' };
     }
     if (tgtConveyor && !isConveyorPowered(tgtConveyor)) {
-      return { text: 'Power belt with Li ⚡', color: '#fde68a', border: '#f59e0b' };
+      return { text: 'Power belt with Li (3) ⚡', color: '#fde68a', border: '#f59e0b' };
     }
     if (state.player.carrying !== Z.He && isPit(tgt.x, tgt.y)) {
-      return { text: 'Need He to float', color: '#fde68a', border: '#f59e0b' };
+      return { text: 'Need He (2) to float', color: '#fde68a', border: '#f59e0b' };
     }
     if (state.player.carrying !== Z.O && isVacuum(tgt.x, tgt.y) && !isVacuum(state.player.gx, state.player.gy)) {
-      return { text: 'Need O to breathe', color: '#99f6e4', border: '#06b6d4' };
+      return { text: 'Need O (8) to breathe', color: '#99f6e4', border: '#06b6d4' };
+    }
+    if (state.player.carrying !== Z.Na && isWater(tgt.x, tgt.y)) {
+      return { text: 'Need Na (11) to float', color: '#bae6fd', border: '#38bdf8' };
     }
     return null;
   }
@@ -758,12 +810,13 @@
     if (isWall(gx, gy)) return false;
     const isBot = actor !== state.player;
     if (isBot) {
-      if (isPit(gx, gy) || isVacuum(gx, gy) || getPortalAt(gx, gy) || getConveyorAt(gx, gy)) return false;
+      if (isPit(gx, gy) || isVacuum(gx, gy) || isWater(gx, gy) || getPortalAt(gx, gy) || getConveyorAt(gx, gy)) return false;
       if (gx === state.player.gx && gy === state.player.gy) return false;
       if (getBotAt(gx, gy, actor.id)) return false;
     } else {
       if (isPit(gx, gy) && state.player.carrying !== Z.He) return false;
       if (isVacuum(gx, gy) && !isVacuum(state.player.gx, state.player.gy) && state.player.carrying !== Z.O) return false;
+      if (isWater(gx, gy) && state.player.carrying !== Z.Na) return false;
       if (getBotAt(gx, gy)) return false;
     }
     if (getBlockAt(gx, gy)) return false;
@@ -787,6 +840,7 @@
       ui.showToast(`Entered Level ${currentLevel().id}: ${currentLevel().title}`);
     } else {
       state.levelWon = true;
+      ui.clearDiscoverySplash();
       sfx.stopMusic();
       sfx.win();
       ui.openWinModal();
@@ -809,6 +863,11 @@
         }
         const nx = b.x + cv.dx;
         const ny = b.y + cv.dy;
+        const nextBlock = getBlockAt(nx, ny);
+        if (nextBlock && !evaluateFusion(b.z, nextBlock.z).ok) {
+          b.onBelt = false;
+          continue;
+        }
         const res = interactElementWithTile(b.z, nx, ny);
         if (res !== 'empty') {
           if (res === 'consumed') state.blocks = state.blocks.filter((bl) => bl.id !== b.id);
@@ -822,7 +881,10 @@
           }
           continue;
         }
-        if (!isWall(nx, ny) && !isPit(nx, ny) && !isVacuum(nx, ny)) {
+        const occupiedByActor =
+          (state.player.gx === nx && state.player.gy === ny) ||
+          Boolean(getBotAt(nx, ny));
+        if (!isWall(nx, ny) && !isPit(nx, ny) && !isVacuum(nx, ny) && !isWater(nx, ny) && !occupiedByActor) {
           b.beltFromX = b.x;
           b.beltFromY = b.y;
           b.x = nx;
@@ -1124,6 +1186,7 @@
     state.walls = new Set((lvl.walls || []).map((w) => `${w.x},${w.y}`));
     state.pits = new Set((lvl.pits || []).map((pt) => `${pt.x},${pt.y}`));
     state.vacuums = new Set((lvl.vacuums || []).map((v) => `${v.x},${v.y}`));
+    state.waters = new Set((lvl.waters || []).map((w) => `${w.x},${w.y}`));
     state.botZones = new Set((lvl.botZones || []).map((z) => `${z.x},${z.y}`));
     state.darkList = (lvl.darks || []).map((d) => ({ x: d.x, y: d.y }));
     state.darks = new Set(state.darkList.map((d) => `${d.x},${d.y}`));
@@ -1184,6 +1247,7 @@
     isConveyorPowered,
     isPit,
     isVacuum,
+    isWater,
     isBotZone,
     isDark,
     targetTile,
@@ -1210,6 +1274,7 @@
     state.clearedLevels = new Set();
     state.discovered = new Set([1]);
     state.seenLevels = new Set();
+    state.seenDiscoverInstructions = new Set();
     state.seenBotInstruction = false;
     state.characterId = 'niels';
     sfx.stopMusic();
@@ -1222,6 +1287,7 @@
     state.unlockedMaxLevel = LEVELS.length;
     // Allow re-testing intro & instruction modals for any un-cleared level
     state.seenLevels = new Set(state.clearedLevels);
+    state.seenDiscoverInstructions = new Set(state.clearedLevels);
     saveProgress();
     ui.showToast(`All ${LEVELS.length} levels unlocked!`, 'discover');
   }
