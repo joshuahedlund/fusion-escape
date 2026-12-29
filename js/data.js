@@ -1,0 +1,170 @@
+(() => {
+  'use strict';
+
+  const EF = (window.EF = window.EF || {});
+
+  EF.GRID_COLS = 13;
+  EF.GRID_ROWS = 7;
+  EF.MAX_ELEMENT_Z = 17; // Levels 1-17 cover H through Cl; 18+ coming soon
+
+  // Named atomic numbers for element powers & special mechanics
+  EF.Z = {
+    H: 1,
+    He: 2,
+    Li: 3,
+    Be: 4,
+    B: 5,
+    C: 6,
+    N: 7,
+    O: 8,
+    F: 9,
+    Ne: 10,
+    Na: 11,
+    Mg: 12,
+    Al: 13,
+    Si: 14,
+    P: 15,
+    S: 16,
+    Cl: 17
+  };
+
+  EF.isTouchUI = function isTouchUI() {
+    return (
+      document.body.classList.contains('touch-active') ||
+      (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches)
+    );
+  };
+
+  EF.ELEMENTS = [
+    null,
+    {
+      z: 1, sym: 'H', name: 'Hydrogen', catLabel: 'Reactive Nonmetal',
+      bg1: '#b8f6ff', bg2: '#38bdf8', fg: '#042031', glow: 'rgba(56, 189, 248, 0.45)',
+      fact: 'The lightest and most abundant element in the universe — fuel for every star.'
+    },
+    {
+      z: 2, sym: 'He', name: 'Helium', catLabel: 'Noble Gas',
+      bg1: '#ffe89e', bg2: '#f59e0b', fg: '#2b1600', glow: 'rgba(245, 158, 11, 0.45)',
+      fact: 'Named after Helios, the Greek sun god. Real stars fuse hydrogen into helium!',
+      power: 'Carry Helium to float across gaps.'
+    },
+    {
+      z: 3, sym: 'Li', name: 'Lithium', catLabel: 'Alkali Metal',
+      bg1: '#ffc2cc', bg2: '#f43f5e', fg: '#2f030d', glow: 'rgba(244, 63, 94, 0.42)',
+      fact: 'The lightest solid metal — forged in trace amounts right after the Big Bang.',
+      power: 'Load into a battery (⚡) to power conveyor belts.'
+    },
+    {
+      z: 4, sym: 'Be', name: 'Beryllium', catLabel: 'Alkaline Earth',
+      bg1: '#b7f7d4', bg2: '#10b981', fg: '#03291b', glow: 'rgba(16, 185, 129, 0.42)',
+      fact: 'In stars, two helium nuclei briefly form beryllium before catching another helium.'
+    },
+    {
+      z: 5, sym: 'B', name: 'Boron', catLabel: 'Metalloid',
+      bg1: '#a7f3e8', bg2: '#14b8a6', fg: '#042925', glow: 'rgba(20, 184, 166, 0.42)',
+      fact: 'Cosmic rays smashing into heavier atoms in space create most of the universe’s boron.'
+    },
+    {
+      z: 6, sym: 'C', name: 'Carbon', catLabel: 'Nonmetal',
+      bg1: '#cbd5e1', bg2: '#475569', fg: '#0b1120', glow: 'rgba(148, 163, 184, 0.45)',
+      fact: 'The backbone of all known life — forged inside aging stars.',
+      power: 'Carbon Fiber — carry Carbon for a 135% speed boost!'
+    },
+    {
+      z: 7, sym: 'N', name: 'Nitrogen', catLabel: 'Nonmetal',
+      bg1: '#a5d8ff', bg2: '#2563eb', fg: '#08183d', glow: 'rgba(59, 130, 246, 0.45)',
+      fact: 'Makes up 78% of Earth’s atmosphere and drives the CNO fusion cycle in massive stars.'
+    },
+    {
+      z: 8, sym: 'O', name: 'Oxygen', catLabel: 'Nonmetal',
+      bg1: '#99f6e4', bg2: '#0891b2', fg: '#04252e', glow: 'rgba(6, 182, 212, 0.46)',
+      fact: 'Essential for breathing and water — the third most abundant element in the cosmos.',
+      power: 'Carry Oxygen to breathe inside starry vacuum rooms.'
+    },
+    {
+      z: 9, sym: 'F', name: 'Fluorine', catLabel: 'Halogen',
+      bg1: '#e6f99f', bg2: '#84cc16', fg: '#1a2a02', glow: 'rgba(132, 204, 22, 0.44)',
+      fact: 'The most chemically reactive element on the entire periodic table.'
+    },
+    {
+      z: 10, sym: 'Ne', name: 'Neon', catLabel: 'Noble Gas',
+      bg1: '#ffb8df', bg2: '#ec4899', fg: '#2e051a', glow: 'rgba(236, 72, 153, 0.5)',
+      fact: 'A noble gas famous for its blazing red-orange glow in glass discharge tubes.',
+      power: 'Carry Neon as a glowing lantern to light up dark rooms.'
+    },
+    {
+      z: 11, sym: 'Na', name: 'Sodium', catLabel: 'Alkali Metal',
+      bg1: '#fecdd3', bg2: '#e11d48', fg: '#310410', glow: 'rgba(225, 29, 72, 0.44)',
+      fact: 'A soft, silvery metal that fizzes dramatically on contact with water.'
+    },
+    {
+      z: 12, sym: 'Mg', name: 'Magnesium', catLabel: 'Alkaline Earth',
+      bg1: '#bbf7d0', bg2: '#16a34a', fg: '#052e16', glow: 'rgba(22, 163, 74, 0.44)',
+      fact: 'Sits at the heart of every chlorophyll molecule powering photosynthesis.'
+    },
+    {
+      z: 13, sym: 'Al', name: 'Aluminum', catLabel: 'Post-transition Metal',
+      bg1: '#e2e8f0', bg2: '#94a3b8', fg: '#0f172a', glow: 'rgba(148, 163, 184, 0.42)',
+      fact: 'The most abundant metal in Earth’s crust — light, strong, and infinitely recyclable.'
+    },
+    {
+      z: 14, sym: 'Si', name: 'Silicon', catLabel: 'Metalloid',
+      bg1: '#a5f3fc', bg2: '#0284c7', fg: '#062033', glow: 'rgba(2, 132, 199, 0.46)',
+      fact: 'Powers computer chips, solar panels, and most of Earth’s sandy beaches.',
+      power: 'Load into a computer terminal (💻) to activate and control a bulldozer bot.'
+    },
+    {
+      z: 15, sym: 'P', name: 'Phosphorus', catLabel: 'Nonmetal',
+      bg1: '#fed7aa', bg2: '#f97316', fg: '#321202', glow: 'rgba(249, 115, 22, 0.46)',
+      fact: 'Its name means “light-bearer.” It holds together DNA’s sugar-phosphate backbone.'
+    },
+    {
+      z: 16, sym: 'S', name: 'Sulfur', catLabel: 'Nonmetal',
+      bg1: '#fef08a', bg2: '#ca8a04', fg: '#2a1d00', glow: 'rgba(234, 179, 8, 0.48)',
+      fact: 'Bright yellow crystals near volcanoes — formed in stars by fusing two oxygen nuclei.'
+    },
+    {
+      z: 17, sym: 'Cl', name: 'Chlorine', catLabel: 'Halogen',
+      bg1: '#d9f99d', bg2: '#65a30d', fg: '#1a2e05', glow: 'rgba(101, 163, 13, 0.44)',
+      fact: 'Pairs with sodium to make everyday table salt (NaCl).'
+    },
+    {
+      z: 18, sym: 'Ar', name: 'Argon', catLabel: 'Noble Gas',
+      bg1: '#ddd6fe', bg2: '#8b5cf6', fg: '#1d0d40', glow: 'rgba(139, 92, 246, 0.48)',
+      fact: 'Almost 1% of the air you breathe is inert argon gas.'
+    },
+    {
+      z: 19, sym: 'K', name: 'Potassium', catLabel: 'Alkali Metal',
+      bg1: '#fbcfe8', bg2: '#db2777', fg: '#310519', glow: 'rgba(219, 39, 119, 0.45)',
+      fact: 'Vital for nerve impulses and heartbeat rhythm in living cells.'
+    },
+    {
+      z: 20, sym: 'Ca', name: 'Calcium', catLabel: 'Alkaline Earth',
+      bg1: '#dcfce7', bg2: '#059669', fg: '#022c22', glow: 'rgba(5, 150, 105, 0.46)',
+      fact: 'Builds bones, shells, and coral reefs across the oceans.'
+    }
+  ];
+
+  EF.CHARACTERS = [
+    { id: 'niels', name: 'Niels', skin: '#f7d5ba', skinStroke: '#a16c49', hair: '#524944', tie: '#475569' },
+    { id: 'male-einstein', name: 'Albert', skin: '#f5d0b5', skinStroke: '#a16207', hair: '#e5e7eb', tie: '#f59e0b' },
+    { id: 'female-bob', name: 'Marie', skin: '#f3d4bc', skinStroke: '#9c6e4e', hair: '#4a2b20', tie: '#14b8a6' },
+    { id: 'female-pony', name: 'Cecilia', skin: '#fde2c4', skinStroke: '#b47449', hair: '#9c6d3b', tie: '#f43f5e' },
+    { id: 'robot', name: 'Unit-E', skin: '#cbd5e1', skinStroke: '#475569', hair: '#38bdf8', tie: '#22d3ee' },
+    { id: 'maxwell', name: 'Maxwell', skin: '#f4cfb3', skinStroke: '#9a6845', hair: '#3f2e25', tie: '#dc2626', unlockLevel: 5 },
+    { id: 'male-classic', name: 'Dmitri', skin: '#f5cfb0', skinStroke: '#9a6b47', hair: '#5c4b41', tie: '#38bdf8', unlockLevel: 12 }
+  ];
+
+  // Periodic table coordinates: [atomicNumber, symbol, column(1-18), row(1-5)]
+  EF.PTABLE_LAYOUT = [
+    [1, 'H', 1, 1], [2, 'He', 18, 1],
+    [3, 'Li', 1, 2], [4, 'Be', 2, 2], [5, 'B', 13, 2], [6, 'C', 14, 2], [7, 'N', 15, 2], [8, 'O', 16, 2], [9, 'F', 17, 2], [10, 'Ne', 18, 2],
+    [11, 'Na', 1, 3], [12, 'Mg', 2, 3], [13, 'Al', 13, 3], [14, 'Si', 14, 3], [15, 'P', 15, 3], [16, 'S', 16, 3], [17, 'Cl', 17, 3], [18, 'Ar', 18, 3],
+    [19, 'K', 1, 4], [20, 'Ca', 2, 4], [21, 'Sc', 3, 4], [22, 'Ti', 4, 4], [23, 'V', 5, 4], [24, 'Cr', 6, 4], [25, 'Mn', 7, 4], [26, 'Fe', 8, 4],
+    [27, 'Co', 9, 4], [28, 'Ni', 10, 4], [29, 'Cu', 11, 4], [30, 'Zn', 12, 4], [31, 'Ga', 13, 4], [32, 'Ge', 14, 4], [33, 'As', 15, 4],
+    [34, 'Se', 16, 4], [35, 'Br', 17, 4], [36, 'Kr', 18, 4],
+    [37, 'Rb', 1, 5], [38, 'Sr', 2, 5], [39, 'Y', 3, 5], [40, 'Zr', 4, 5], [41, 'Nb', 5, 5], [42, 'Mo', 6, 5], [43, 'Tc', 7, 5], [44, 'Ru', 8, 5],
+    [45, 'Rh', 9, 5], [46, 'Pd', 10, 5], [47, 'Ag', 11, 5], [48, 'Cd', 12, 5], [49, 'In', 13, 5], [50, 'Sn', 14, 5], [51, 'Sb', 15, 5],
+    [52, 'Te', 16, 5], [53, 'I', 17, 5], [54, 'Xe', 18, 5]
+  ];
+})();

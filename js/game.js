@@ -1,0 +1,1362 @@
+(() => {
+  'use strict';
+
+  const EF = (window.EF = window.EF || {});
+  const { GRID_COLS, GRID_ROWS, MAX_ELEMENT_Z, ELEMENTS, LEVELS, Z } = EF;
+
+  const STORAGE_KEY = 'element-fusion-progress-v1';
+
+  const sfx = new EF.SoundFX();
+  const keys = new Set();
+
+  let tileSize = 68;
+  let viewW = 0;
+  let viewH = 0;
+  let camX = 0;
+  let camY = 0;
+  let roomTransition = 0;
+  let lastFrame = performance.now();
+
+  const state = {
+    levelIndex: 0,
+    blocks: [],
+    canisters: [],
+    batteries: [],
+    terminals: [],
+    bots: [],
+    activeBotId: null,
+    seenBotInstruction: false,
+    conveyors: [],
+    portals: [],
+    canisterMap: new Map(),
+    batteryMap: new Map(),
+    terminalMap: new Map(),
+    conveyorMap: new Map(),
+    portalMap: new Map(),
+    beltTimer: 0,
+    walls: new Set(),
+    pits: new Set(),
+    vacuums: new Set(),
+    botZones: new Set(),
+    darks: new Set(),
+    darkList: [],
+    push: { blockId: null, dx: 0, dy: 0, progress: 0 },
+    nextBlockId: 1,
+    discovered: new Set([1]),
+    clearedLevels: new Set(),
+    seenLevels: new Set(),
+    unlockedMaxLevel: 1,
+    characterId: 'niels',
+    doorOpen: false,
+    levelWon: false,
+    player: {
+      gx: 1,
+      gy: 3,
+      x: 1.5,
+      y: 3.5,
+      fx: 1,
+      fy: 0,
+      carrying: null,
+      walkPhase: 0,
+      moving: false,
+      onConveyor: false,
+      turnPause: 0,
+      stepFromX: 1,
+      stepFromY: 3,
+      stepT: 1,
+      ignorePortalId: null
+    },
+    particles: [],
+    rings: [],
+    floaters: [],
+    screenShake: 0
+  };
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          unlockedMaxLevel: state.unlockedMaxLevel,
+          clearedLevels: [...state.clearedLevels],
+          discovered: [...state.discovered],
+          seenLevels: [...state.seenLevels],
+          seenBotInstruction: state.seenBotInstruction,
+          characterId: state.characterId,
+          soundEnabled: sfx.enabled
+        })
+      );
+    } catch (_) {
+      // Ignore storage errors (private mode / quota)
+    }
+  }
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (typeof data.unlockedMaxLevel === 'number' && Number.isFinite(data.unlockedMaxLevel)) {
+        state.unlockedMaxLevel = Math.max(1, Math.min(LEVELS.length, Math.floor(data.unlockedMaxLevel)));
+      }
+      if (Array.isArray(data.clearedLevels)) {
+        state.clearedLevels = new Set(data.clearedLevels.filter((id) => id >= 1 && id <= LEVELS.length));
+        if (state.clearedLevels.size > 0) {
+          const maxCleared = Math.max(...state.clearedLevels);
+          state.unlockedMaxLevel = Math.max(state.unlockedMaxLevel, Math.min(LEVELS.length, maxCleared + 1));
+        }
+      }
+      if (Array.isArray(data.discovered)) {
+        state.discovered = new Set([1, ...data.discovered.filter((z) => z >= 1 && z <= MAX_ELEMENT_Z)]);
+      }
+      if (Array.isArray(data.seenLevels)) {
+        state.seenLevels = new Set(data.seenLevels.filter((id) => id >= 1 && id <= LEVELS.length));
+      }
+      if (typeof data.seenBotInstruction === 'boolean') {
+        state.seenBotInstruction = data.seenBotInstruction;
+      }
+      if (typeof data.characterId === 'string') {
+        const ch = EF.CHARACTERS.find((c) => c.id === data.characterId);
+        if (ch && (!ch.unlockLevel || state.clearedLevels.has(ch.unlockLevel))) {
+          state.characterId = ch.id;
+        }
+      }
+      if (typeof data.soundEnabled === 'boolean') {
+        sfx.setEnabled(data.soundEnabled);
+      }
+    } catch (_) {
+      // Ignore corrupted or blocked storage
+    }
+  }
+
+  // ---------- UI & Renderer ----------
+  const ui = EF.createUI({
+    onReset: () => loadLevel(state.levelIndex),
+    onOpenLevels: () => ui.openLevelsModal('choose', state),
+    onSelectLevel: (idx) => loadLevel(idx),
+    onSelectCharacter: (id) => {
+      state.characterId = id;
+      saveProgress();
+    },
+    onStartGame: () => {
+      sfx.ensure();
+      const idx = Math.max(0, Math.min(LEVELS.length - 1, state.unlockedMaxLevel - 1));
+      loadLevel(idx);
+    },
+    onToggleSound: () => {
+      const audible = typeof sfx.isAudible === 'function' ? sfx.isAudible() : sfx.enabled;
+      if (sfx.enabled && !audible) {
+        sfx.unlocked = false;
+        if (typeof sfx.unlock === 'function') sfx.unlock();
+        syncHUD();
+        sfx.pickup(1);
+        return;
+      }
+      sfx.setEnabled(!sfx.enabled);
+      saveProgress();
+      if (sfx.enabled) {
+        sfx.unlocked = false;
+        if (typeof sfx.unlock === 'function') sfx.unlock();
+        sfx.pickup(1);
+      }
+      syncHUD();
+    },
+    onModalOpen: () => {
+      keys.clear();
+      clearTouchDir();
+      sfx.stopMusic();
+    },
+    onModalClose: () => {
+      keys.clear();
+      ui.dom.canvas.focus({ preventScroll: true });
+      if (!state.levelWon && !ui.isStartScreenOpen()) {
+        sfx.playMusic(currentLevel().id);
+      }
+    }
+  });
+
+  const ctx = ui.dom.canvas.getContext('2d');
+
+  // ---------- Level / Grid Helpers ----------
+  function currentLevel() {
+    return LEVELS[state.levelIndex];
+  }
+
+  function levelCols(lvl = currentLevel()) {
+    return lvl.cols || GRID_COLS;
+  }
+
+  function levelRows(lvl = currentLevel()) {
+    return lvl.rows || GRID_ROWS;
+  }
+
+  function levelWallRight(lvl = currentLevel()) {
+    if (lvl.noRightWall) return -1;
+    return levelCols(lvl) - 3;
+  }
+
+  function levelFlagCol(lvl = currentLevel()) {
+    return levelCols(lvl) - 2;
+  }
+
+  function currentFlag() {
+    return currentLevel().flag || { x: levelFlagCol(), y: 3 };
+  }
+
+  function speedMultiplier(carriedZ) {
+    if (!carriedZ) return 1;
+    // Carbon (#6) gives a speed boost!
+    if (carriedZ === Z.C) return 1.35;
+    return Math.max(0.42, 1 / (1 + carriedZ * 0.14));
+  }
+
+  function pushDuration(z) {
+    // Snappy 100ms base push for Hydrogen, scaling slower for heavier elements
+    return 0.1 * (1 + (z - 1) * 0.14);
+  }
+
+  function activeActor() {
+    if (state.activeBotId) {
+      const bot = state.bots.find((b) => b.id === state.activeBotId);
+      if (bot) return bot;
+    }
+    return state.player;
+  }
+
+  function targetCamX() {
+    const maxScroll = Math.max(0, levelCols() * tileSize - viewW);
+    return Math.max(0, Math.min(maxScroll, activeActor().x * tileSize - viewW / 2));
+  }
+
+  function targetCamY() {
+    const maxScroll = Math.max(0, levelRows() * tileSize - viewH);
+    return Math.max(0, Math.min(maxScroll, activeActor().y * tileSize - viewH / 2));
+  }
+
+  function tileKey(gx, gy) {
+    return gy * 1024 + gx;
+  }
+
+  function getBlockAt(gx, gy) {
+    return state.blocks.find((b) => b.x === gx && b.y === gy) || null;
+  }
+
+  function getCanisterAt(gx, gy) {
+    return state.canisterMap.get(tileKey(gx, gy)) || null;
+  }
+
+  function getBatteryAt(gx, gy) {
+    return state.batteryMap.get(tileKey(gx, gy)) || null;
+  }
+
+  function getTerminalAt(gx, gy) {
+    return state.terminalMap.get(tileKey(gx, gy)) || null;
+  }
+
+  function getBotAt(gx, gy, ignoreId = null) {
+    return state.bots.find((b) => b.id !== ignoreId && b.gx === gx && b.gy === gy) || null;
+  }
+
+  function getConveyorAt(gx, gy) {
+    return state.conveyorMap.get(tileKey(gx, gy)) || null;
+  }
+
+  function getPortalAt(gx, gy) {
+    return state.portalMap.get(tileKey(gx, gy)) || null;
+  }
+
+  function getPortalPair(portal) {
+    return state.portals.find((pt) => pt.id === portal.pairId) || null;
+  }
+
+  function isConveyorPowered(cv) {
+    if (!cv) return false;
+    if (!cv.powerId) return true;
+    const bat = state.batteries.find((b) => b.powerId === cv.powerId);
+    return !!(bat && bat.powered);
+  }
+
+  function isPit(gx, gy) {
+    return state.pits.has(`${gx},${gy}`);
+  }
+
+  function isVacuum(gx, gy) {
+    return state.vacuums.has(`${gx},${gy}`);
+  }
+
+  function isDark(gx, gy) {
+    return state.darks.has(`${gx},${gy}`);
+  }
+
+  function isBotZone(gx, gy) {
+    return state.botZones.has(`${gx},${gy}`);
+  }
+
+  function isWall(gx, gy) {
+    const cols = levelCols();
+    const rows = levelRows();
+    if (gx <= 0 || gy <= 0 || gx >= cols - 1 || gy >= rows - 1) return true;
+    if (gx === levelFlagCol()) return false;
+    const canister = getCanisterAt(gx, gy);
+    if (canister) return canister.loaded < canister.count;
+    if (getBatteryAt(gx, gy)) return true;
+    if (getTerminalAt(gx, gy)) return true;
+    const cv = getConveyorAt(gx, gy);
+    if (cv && !isConveyorPowered(cv)) return true;
+    if (gx === levelWallRight()) return true;
+    return state.walls.has(`${gx},${gy}`);
+  }
+
+  function targetTile() {
+    const a = activeActor();
+    return { x: a.gx + a.fx, y: a.gy + a.fy };
+  }
+
+  function syncHUD() {
+    const carrying = state.player.carrying;
+    const soundOn = typeof sfx.isAudible === 'function' ? sfx.isAudible() : sfx.enabled;
+    ui.renderHUD({
+      level: currentLevel(),
+      carrying,
+      speedPct: Math.round(speedMultiplier(carrying) * 100),
+      soundEnabled: soundOn,
+      controllingBot: state.activeBotId !== null
+    });
+  }
+
+  sfx.onStateChange = () => syncHUD();
+
+  // ---------- FX Helpers ----------
+  function spawnBurst(gx, gy, color, big = false) {
+    const cx = (gx + 0.5) * tileSize;
+    const cy = (gy + 0.5) * tileSize;
+    const count = big ? 28 : 16;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = (big ? 85 : 55) + Math.random() * 110;
+      state.particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        size: 2.5 + Math.random() * (big ? 4 : 2.6),
+        life: 1,
+        color
+      });
+    }
+    state.rings.push({ x: cx, y: cy, r: tileSize * 0.2, maxR: tileSize * (big ? 1.5 : 1.05), life: 1, color });
+  }
+
+  function spawnFloater(gx, gy, text, color) {
+    const cx = (gx + 0.5) * tileSize;
+    const topY = Math.max(26, gy * tileSize - 8);
+    const safeX = Math.min(Math.max(cx, 66), levelCols() * tileSize - 66);
+    state.floaters.push({ x: safeX, y: topY, text, color, life: 1 });
+  }
+
+  // ---------- Rules & Interactions ----------
+  function evaluateFusion(zA, zB) {
+    const sum = zA + zB;
+    const lvl = currentLevel();
+    if (sum > MAX_ELEMENT_Z || sum > lvl.capZ) {
+      return { ok: false, sum, short: "Can't fuse yet", reason: "You can't fuse those yet." };
+    }
+    return { ok: true, sum, el: ELEMENTS[sum], isNew: !state.discovered.has(sum) };
+  }
+
+  function checkGoals() {
+    const allOpen = state.canisters.every((c) => c.loaded >= c.count);
+    const newlyAllOpen = allOpen && !state.doorOpen;
+    state.doorOpen = allOpen;
+    if (newlyAllOpen) {
+      sfx.doorOpen();
+      ui.showToast('Gate open! Walk to the flag →', 'discover');
+      syncHUD();
+    }
+  }
+
+  function fuseBlocks(sourceZ, targetBlock) {
+    const check = evaluateFusion(sourceZ, targetBlock.z);
+    if (!check.ok) {
+      targetBlock.shake = 0.32;
+      state.screenShake = 0.14;
+      sfx.blocked();
+      ui.showToast(check.reason, 'warn');
+      return false;
+    }
+
+    targetBlock.z = check.el.z;
+    targetBlock.pop = 1;
+    state.screenShake = check.el.z >= 4 ? 0.22 : 0.12;
+
+    if (check.isNew) {
+      state.discovered.add(check.el.z);
+      saveProgress();
+      if (check.el.z === currentLevel().tableZ) {
+        ui.showDiscoverySplash(check.el);
+      }
+    }
+
+    spawnBurst(targetBlock.x, targetBlock.y, check.el.bg1, check.isNew || check.el.z >= 4);
+    spawnFloater(targetBlock.x, targetBlock.y, `${check.el.sym} (${check.el.z})`, check.isNew ? '#ffd166' : check.el.bg1);
+    sfx.fuse(check.el.z, check.isNew);
+    syncHUD();
+    ui.renderDiscovery(state.discovered);
+    checkGoals();
+    return true;
+  }
+
+  function loadIntoCanister(z, canister) {
+    if (canister.loaded >= canister.count) {
+      sfx.blocked();
+      ui.showToast('That loader is already full.', 'warn');
+      return false;
+    }
+    if (z !== canister.z) {
+      sfx.blocked();
+      ui.showToast(`That loader needs ${ELEMENTS[canister.z].sym}.`, 'warn');
+      return false;
+    }
+    canister.loaded += 1;
+    canister.pulse = 1;
+    state.screenShake = 0.14;
+    const el = ELEMENTS[canister.z];
+    spawnBurst(canister.x, canister.y, el.bg1, true);
+    spawnFloater(
+      canister.x,
+      canister.y,
+      canister.count > 1 ? `${el.sym} ${canister.loaded}/${canister.count}` : `${el.sym} Loaded!`,
+      '#4ade80'
+    );
+    sfx.fuse(canister.z, true);
+    syncHUD();
+    checkGoals();
+    return true;
+  }
+
+  function loadIntoBattery(z, battery) {
+    if (battery.powered) {
+      sfx.blocked();
+      ui.showToast('That battery is already powered.', 'warn');
+      return false;
+    }
+    if (z !== battery.z) {
+      sfx.blocked();
+      ui.showToast(`Battery needs ${ELEMENTS[battery.z].sym} (#${battery.z}).`, 'warn');
+      return false;
+    }
+    battery.powered = true;
+    battery.pulse = 1;
+    state.screenShake = 0.16;
+    spawnBurst(battery.x, battery.y, '#ffd166', true);
+    spawnFloater(battery.x, battery.y, 'Belt ON! ⚡', '#ffd166');
+    sfx.doorOpen();
+    ui.showToast('Conveyor belt powered on!', 'discover');
+    return true;
+  }
+
+  function loadIntoTerminal(z, terminal) {
+    if (terminal.powered) {
+      sfx.blocked();
+      ui.showToast('Terminal is already online — press Space to connect.', 'warn');
+      return false;
+    }
+    if (z !== terminal.z) {
+      sfx.blocked();
+      ui.showToast(`Terminal needs ${ELEMENTS[terminal.z].sym} (#${terminal.z}).`, 'warn');
+      return false;
+    }
+    terminal.powered = true;
+    terminal.pulse = 1;
+    state.screenShake = 0.16;
+    spawnBurst(terminal.x, terminal.y, '#38bdf8', true);
+    spawnFloater(terminal.x, terminal.y, 'Terminal ON! 💻', '#7dd3fc');
+    sfx.doorOpen();
+    ui.showToast('Terminal online! Press Space at the terminal to control the robot.', 'discover');
+    return true;
+  }
+
+  // Single source of truth for delivering an element (z) onto a tile (tx, ty):
+  // returns 'consumed' (loaded/fused), 'blocked' (wrong element/full/cap), or 'empty' (no interactive target).
+  function interactElementWithTile(z, tx, ty) {
+    const battery = getBatteryAt(tx, ty);
+    if (battery) return loadIntoBattery(z, battery) ? 'consumed' : 'blocked';
+
+    const terminal = getTerminalAt(tx, ty);
+    if (terminal) return loadIntoTerminal(z, terminal) ? 'consumed' : 'blocked';
+
+    const canister = getCanisterAt(tx, ty);
+    if (canister) return loadIntoCanister(z, canister) ? 'consumed' : 'blocked';
+
+    const targetBlock = getBlockAt(tx, ty);
+    if (targetBlock) return fuseBlocks(z, targetBlock) ? 'consumed' : 'blocked';
+
+    return 'empty';
+  }
+
+  // Teleports a block entering `portal` while moving in (dirX, dirY) out past its paired portal.
+  // Returns true if the block teleported or was consumed at the exit, false if the exit was blocked.
+  function teleportBlockThroughPortal(block, portal, dirX, dirY) {
+    const dest = getPortalPair(portal);
+    if (!dest) return false;
+    const dirs = [
+      [dirX, dirY],
+      [1, 0], [-1, 0], [0, 1], [0, -1]
+    ];
+    const outX = dest.x + dirX;
+    const outY = dest.y + dirY;
+
+    const portalResult = interactElementWithTile(block.z, outX, outY);
+    if (portalResult !== 'empty') {
+      if (portalResult === 'consumed') {
+        state.blocks = state.blocks.filter((b) => b.id !== block.id);
+        spawnBurst(portal.x, portal.y, portal.color, false);
+        spawnBurst(dest.x, dest.y, dest.color, false);
+        sfx.portal();
+        return true;
+      }
+      return false;
+    }
+
+    for (const [ox, oy] of dirs) {
+      const tx = dest.x + ox;
+      const ty = dest.y + oy;
+      if (!isWall(tx, ty) && !isPit(tx, ty) && !isVacuum(tx, ty) && !getBlockAt(tx, ty) && !getPortalAt(tx, ty)) {
+        block.x = tx;
+        block.y = ty;
+        block.onBelt = false;
+        block.drawX = dest.x;
+        block.drawY = dest.y;
+        spawnBurst(portal.x, portal.y, portal.color, false);
+        spawnBurst(dest.x, dest.y, dest.color, false);
+        sfx.portal();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function attemptPush(block, dirX, dirY) {
+    const nx = block.x + dirX;
+    const ny = block.y + dirY;
+
+    const directResult = interactElementWithTile(block.z, nx, ny);
+    if (directResult !== 'empty') {
+      if (directResult === 'consumed') state.blocks = state.blocks.filter((b) => b.id !== block.id);
+      else block.shake = 0.28;
+      return;
+    }
+
+    if (isPit(nx, ny)) {
+      block.shake = 0.25;
+      sfx.blocked();
+      ui.showToast('Gap ahead! Lift He to float across.', 'warn');
+      return;
+    }
+
+    if (isVacuum(nx, ny)) {
+      block.shake = 0.25;
+      sfx.blocked();
+      ui.showToast('Vacuum ahead! Carry O to cross space.', 'warn');
+      return;
+    }
+
+    if (isWall(nx, ny)) {
+      block.shake = 0.22;
+      sfx.blocked();
+      return;
+    }
+
+    const nextPortal = getPortalAt(nx, ny);
+    if (nextPortal) {
+      if (!teleportBlockThroughPortal(block, nextPortal, dirX, dirY)) {
+        block.shake = 0.28;
+        sfx.blocked();
+        ui.showToast('Exit portal is blocked!', 'warn');
+      }
+      return;
+    }
+
+    block.x = nx;
+    block.y = ny;
+    sfx.drop(block.z);
+  }
+
+  function performAction() {
+    if (state.levelWon || ui.isAnyModalOpen()) return;
+    if (!currentLevel().allowPickup) {
+      ui.showToast('Hold an arrow key to push blocks together!');
+      return;
+    }
+    sfx.ensure();
+
+    // If currently piloting a remote bulldozer bot, Space/Action disconnects back to the scientist
+    if (state.activeBotId !== null) {
+      state.activeBotId = null;
+      state.push = { blockId: null, dx: 0, dy: 0, progress: 0 };
+      sfx.drop(4);
+      syncHUD();
+      ui.showToast('Returned to scientist');
+      return;
+    }
+
+    const t = targetTile();
+    const frontTerminal = getTerminalAt(t.x, t.y);
+    const block = getBlockAt(t.x, t.y);
+    const carrying = state.player.carrying;
+
+    if (carrying === null) {
+      if (frontTerminal) {
+        if (!frontTerminal.powered) {
+          sfx.blocked();
+          ui.showToast(`Load ${ELEMENTS[frontTerminal.z].sym} (#${frontTerminal.z}) to power the terminal.`, 'warn');
+          return;
+        }
+        state.activeBotId = frontTerminal.botId;
+        state.push = { blockId: null, dx: 0, dy: 0, progress: 0 };
+        sfx.portal();
+        syncHUD();
+        if (!state.seenBotInstruction) {
+          state.seenBotInstruction = true;
+          saveProgress();
+          ui.openInstructionModal({
+            kind: 'robot-control',
+            text: 'Push blocks with the bulldozer bot!<br>Press Space anytime to return to your scientist.'
+          });
+        }
+        return;
+      }
+      if (!block) return;
+      state.blocks = state.blocks.filter((b) => b.id !== block.id);
+      state.player.carrying = block.z;
+      sfx.pickup(block.z);
+      syncHUD();
+      return;
+    }
+
+    const dropResult = interactElementWithTile(carrying, t.x, t.y);
+    if (dropResult !== 'empty') {
+      if (dropResult === 'consumed') {
+        state.player.carrying = null;
+        syncHUD();
+      }
+      return;
+    }
+
+    if (isPit(state.player.gx, state.player.gy) || isPit(t.x, t.y)) {
+      sfx.blocked();
+      ui.showToast('Can’t drop while floating over a gap!', 'warn');
+      return;
+    }
+    if (isVacuum(t.x, t.y) || (carrying === Z.O && isVacuum(state.player.gx, state.player.gy))) {
+      sfx.blocked();
+      ui.showToast('Can’t drop elements into vacuum!', 'warn');
+      return;
+    }
+    if (isWall(t.x, t.y)) {
+      sfx.blocked();
+      ui.showToast('Can’t drop a block there.', 'warn');
+      return;
+    }
+
+    state.blocks.push({
+      id: state.nextBlockId++,
+      x: t.x,
+      y: t.y,
+      z: carrying,
+      drawX: t.x,
+      drawY: t.y,
+      pop: 0.7,
+      shake: 0
+    });
+    state.player.carrying = null;
+    sfx.drop(carrying);
+    syncHUD();
+  }
+
+  function getContextBadge(tgt) {
+    if (state.activeBotId !== null) return null;
+    const tgtBlock = getBlockAt(tgt.x, tgt.y);
+    const tgtCanister = getCanisterAt(tgt.x, tgt.y);
+    const tgtBattery = getBatteryAt(tgt.x, tgt.y);
+    const tgtTerminal = getTerminalAt(tgt.x, tgt.y);
+    const tgtConveyor = getConveyorAt(tgt.x, tgt.y);
+    if (isWall(tgt.x, tgt.y) && !tgtBlock && !tgtCanister && !tgtBattery && !tgtTerminal && !tgtConveyor) return null;
+
+    if (state.player.carrying !== null && tgtBlock) {
+      const check = evaluateFusion(state.player.carrying, tgtBlock.z);
+      return check.ok
+        ? {
+            text: `${ELEMENTS[state.player.carrying].sym} + ${ELEMENTS[tgtBlock.z].sym} → ${check.el.sym} (${check.el.z})`,
+            color: check.isNew ? '#ffd166' : '#bbf7d0',
+            border: check.isNew ? '#ffd166' : '#4ade80'
+          }
+        : { text: check.short, color: '#ffc2cb', border: '#ff6b81' };
+    }
+    if (state.player.carrying !== null && tgtBattery && !tgtBattery.powered && state.player.carrying !== tgtBattery.z) {
+      return { text: `Battery needs ${ELEMENTS[tgtBattery.z].sym}`, color: '#ffc2cb', border: '#ff6b81' };
+    }
+    if (state.player.carrying !== null && tgtTerminal && !tgtTerminal.powered && state.player.carrying !== tgtTerminal.z) {
+      return { text: `Terminal needs ${ELEMENTS[tgtTerminal.z].sym}`, color: '#ffc2cb', border: '#ff6b81' };
+    }
+    if (state.player.carrying === null && tgtTerminal && tgtTerminal.powered) {
+      return { text: EF.isTouchUI() ? '✋ Control Bot' : '[Space] Control Bot', color: '#bae6fd', border: '#38bdf8' };
+    }
+    if (state.player.carrying !== null && tgtCanister && tgtCanister.loaded < tgtCanister.count && state.player.carrying !== tgtCanister.z) {
+      return { text: `Needs ${ELEMENTS[tgtCanister.z].sym}`, color: '#ffc2cb', border: '#ff6b81' };
+    }
+    if (tgtConveyor && !isConveyorPowered(tgtConveyor)) {
+      return { text: 'Power belt with Li ⚡', color: '#fde68a', border: '#f59e0b' };
+    }
+    if (state.player.carrying !== Z.He && isPit(tgt.x, tgt.y)) {
+      return { text: 'Need He to float', color: '#fde68a', border: '#f59e0b' };
+    }
+    if (state.player.carrying !== Z.O && isVacuum(tgt.x, tgt.y) && !isVacuum(state.player.gx, state.player.gy)) {
+      return { text: 'Need O to breathe', color: '#99f6e4', border: '#06b6d4' };
+    }
+    return null;
+  }
+
+  function updateActionHint() {
+    if (state.activeBotId !== null) {
+      ui.setActionHint('Exit Bot · Return to scientist');
+      return;
+    }
+    const t = targetTile();
+    const block = getBlockAt(t.x, t.y);
+    const frontCanister = getCanisterAt(t.x, t.y);
+    const frontTerminal = getTerminalAt(t.x, t.y);
+    const carrying = state.player.carrying;
+    if (carrying === null) {
+      if (frontTerminal && frontTerminal.powered) {
+        ui.setActionHint('Use Bot · Control robot');
+      } else {
+        ui.setActionHint(block ? `Pick up ${ELEMENTS[block.z].sym}` : 'Pick up · Drop · Fuse');
+      }
+    } else if (block) {
+      const check = evaluateFusion(carrying, block.z);
+      ui.setActionHint(check.ok ? `Fuse ${ELEMENTS[carrying].sym} + ${ELEMENTS[block.z].sym} → ${check.el.sym} (${check.el.z})` : check.short);
+    } else if (frontTerminal && !frontTerminal.powered) {
+      ui.setActionHint(
+        carrying === frontTerminal.z
+          ? `Load ${ELEMENTS[frontTerminal.z].sym} · Power terminal`
+          : `Terminal needs ${ELEMENTS[frontTerminal.z].sym}`
+      );
+    } else if (frontCanister && frontCanister.loaded < frontCanister.count) {
+      ui.setActionHint(
+        carrying === frontCanister.z
+          ? `Load ${ELEMENTS[frontCanister.z].sym} (${frontCanister.loaded}/${frontCanister.count})`
+          : `Loader needs ${ELEMENTS[frontCanister.z].sym}`
+      );
+    } else {
+      ui.setActionHint(isWall(t.x, t.y) ? 'Move to open tile' : `Drop ${ELEMENTS[carrying].sym}`);
+    }
+  }
+
+  // ---------- Movement & Loop ----------
+  function canEnter(gx, gy, actor = state.player) {
+    if (isWall(gx, gy)) return false;
+    const isBot = actor !== state.player;
+    if (isBot) {
+      if (isPit(gx, gy) || isVacuum(gx, gy) || getPortalAt(gx, gy) || getConveyorAt(gx, gy)) return false;
+      if (gx === state.player.gx && gy === state.player.gy) return false;
+      if (getBotAt(gx, gy, actor.id)) return false;
+    } else {
+      if (isPit(gx, gy) && state.player.carrying !== Z.He) return false;
+      if (isVacuum(gx, gy) && !isVacuum(state.player.gx, state.player.gy) && state.player.carrying !== Z.O) return false;
+      if (getBotAt(gx, gy)) return false;
+    }
+    if (getBlockAt(gx, gy)) return false;
+    return true;
+  }
+
+  function advanceLevel() {
+    if (state.levelWon) return;
+    const clearedId = currentLevel().id;
+    state.clearedLevels.add(clearedId);
+    state.unlockedMaxLevel = Math.max(state.unlockedMaxLevel, Math.min(LEVELS.length, clearedId + 1));
+    const newlyUnlockedChar = EF.CHARACTERS.find((c) => c.unlockLevel === clearedId);
+    saveProgress();
+    if (newlyUnlockedChar) {
+      ui.showToast(`Unlocked scientist: ${newlyUnlockedChar.name}!`, 'discover');
+    }
+    if (state.levelIndex < LEVELS.length - 1) {
+      sfx.stopMusic();
+      sfx.doorOpen();
+      loadLevel(state.levelIndex + 1);
+      ui.showToast(`Entered Level ${currentLevel().id}: ${currentLevel().title}`);
+    } else {
+      state.levelWon = true;
+      sfx.stopMusic();
+      sfx.win();
+      ui.openWinModal();
+    }
+  }
+
+  const BELT_STEP = 0.14;
+
+  function stepConveyors(dt, modalOpen) {
+    if (state.conveyors.length === 0) return;
+
+    state.beltTimer += dt;
+    if (state.beltTimer >= BELT_STEP) {
+      state.beltTimer %= BELT_STEP;
+      for (const b of [...state.blocks]) {
+        const cv = getConveyorAt(b.x, b.y);
+        if (!cv || !isConveyorPowered(cv)) {
+          b.onBelt = false;
+          continue;
+        }
+        const nx = b.x + cv.dx;
+        const ny = b.y + cv.dy;
+        const res = interactElementWithTile(b.z, nx, ny);
+        if (res !== 'empty') {
+          if (res === 'consumed') state.blocks = state.blocks.filter((bl) => bl.id !== b.id);
+          else b.onBelt = false;
+          continue;
+        }
+        const nextPortal = getPortalAt(nx, ny);
+        if (nextPortal) {
+          if (!teleportBlockThroughPortal(b, nextPortal, cv.dx, cv.dy)) {
+            b.onBelt = false;
+          }
+          continue;
+        }
+        if (!isWall(nx, ny) && !isPit(nx, ny) && !isVacuum(nx, ny)) {
+          b.beltFromX = b.x;
+          b.beltFromY = b.y;
+          b.x = nx;
+          b.y = ny;
+          b.onBelt = true;
+        } else {
+          b.onBelt = false;
+        }
+      }
+    }
+
+    const p = state.player;
+    if (p.stepT >= 1 && !modalOpen && !state.levelWon) {
+      const underCv = getConveyorAt(p.gx, p.gy);
+      if (underCv && isConveyorPowered(underCv)) {
+        const nx = p.gx + underCv.dx;
+        const ny = p.gy + underCv.dy;
+        if (canEnter(nx, ny)) {
+          p.stepFromX = p.gx;
+          p.stepFromY = p.gy;
+          p.gx = nx;
+          p.gy = ny;
+          p.stepT = 0;
+          p.fx = underCv.dx;
+          p.fy = underCv.dy;
+          p.onConveyor = true;
+        }
+      }
+    }
+  }
+
+  function update(dt) {
+    if (roomTransition > 0) roomTransition = Math.max(0, roomTransition - dt);
+    if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt);
+
+    const actor = activeActor();
+    const isBot = actor !== state.player;
+    const modalOpen = ui.isAnyModalOpen();
+
+    if (actor.stepT < 1) {
+      const stepDuration = actor.onConveyor
+        ? 0.095
+        : isBot
+          ? 0.135
+          : 0.145 / speedMultiplier(state.player.carrying);
+      const nextT = actor.stepT + dt / stepDuration;
+      actor.stepT = Math.min(1, nextT);
+      const ease = actor.onConveyor ? actor.stepT : 1 - Math.pow(1 - actor.stepT, 2);
+      actor.x = actor.stepFromX + 0.5 + (actor.gx - actor.stepFromX) * ease;
+      actor.y = actor.stepFromY + 0.5 + (actor.gy - actor.stepFromY) * ease;
+      if (actor.onConveyor) {
+        actor.moving = false;
+      } else {
+        if (!isBot) actor.walkPhase += dt * 16;
+        actor.moving = true;
+      }
+
+      if (actor.stepT >= 1) {
+        const overflow = nextT - 1;
+        actor.x = actor.gx + 0.5;
+        actor.y = actor.gy + 0.5;
+        if (!isBot) {
+          const flag = currentFlag();
+          if (actor.gx === flag.x && actor.gy === flag.y) {
+            actor.onConveyor = false;
+            advanceLevel();
+            return;
+          }
+
+          // Quantum portal teleportation (scientist only; bots push blocks into portals instead)
+          const portal = getPortalAt(actor.gx, actor.gy);
+          if (portal) {
+            if (actor.ignorePortalId !== portal.id) {
+              const dest = getPortalPair(portal);
+              if (dest && !getBlockAt(dest.x, dest.y)) {
+                spawnBurst(portal.x, portal.y, portal.color, true);
+                actor.gx = dest.x;
+                actor.gy = dest.y;
+                actor.x = dest.x + 0.5;
+                actor.y = dest.y + 0.5;
+                actor.stepFromX = dest.x;
+                actor.stepFromY = dest.y;
+                actor.ignorePortalId = dest.id;
+                actor.onConveyor = false;
+                spawnBurst(dest.x, dest.y, dest.color, true);
+                sfx.portal();
+              }
+            }
+          } else {
+            actor.ignorePortalId = null;
+          }
+        }
+
+        // Seamlessly chain to the next conveyor tile on the same frame (no pause or bounce)
+        const nextCv = getConveyorAt(actor.gx, actor.gy);
+        if (nextCv && isConveyorPowered(nextCv) && !modalOpen && !state.levelWon) {
+          const nx = actor.gx + nextCv.dx;
+          const ny = actor.gy + nextCv.dy;
+          if (canEnter(nx, ny, actor)) {
+            actor.stepFromX = actor.gx;
+            actor.stepFromY = actor.gy;
+            actor.gx = nx;
+            actor.gy = ny;
+            actor.fx = nextCv.dx;
+            actor.fy = nextCv.dy;
+            actor.onConveyor = true;
+            actor.stepT = Math.min(0.99, Math.max(0, overflow));
+            actor.x = actor.stepFromX + 0.5 + (actor.gx - actor.stepFromX) * actor.stepT;
+            actor.y = actor.stepFromY + 0.5 + (actor.gy - actor.stepFromY) * actor.stepT;
+          } else {
+            actor.onConveyor = false;
+          }
+        } else {
+          actor.onConveyor = false;
+        }
+      }
+    } else {
+      let dx = 0;
+      let dy = 0;
+      if (!modalOpen && !state.levelWon) {
+        if (keys.has('arrowleft') || keys.has('a')) dx -= 1;
+        else if (keys.has('arrowright') || keys.has('d')) dx += 1;
+        else if (keys.has('arrowup') || keys.has('w')) dy -= 1;
+        else if (keys.has('arrowdown') || keys.has('s')) dy += 1;
+      }
+
+      if (dx !== 0 || dy !== 0) {
+        // When carrying an element, changing direction turns in place first (~125ms)
+        // so a quick tap aims drops cleanly while holding smoothly walks around corners.
+        if (!isBot && state.player.carrying !== null && (actor.fx !== dx || actor.fy !== dy)) {
+          actor.fx = dx;
+          actor.fy = dy;
+          actor.turnPause = 0.125;
+          actor.moving = false;
+          state.push = { blockId: null, dx: 0, dy: 0, progress: 0 };
+        } else if (!isBot && actor.turnPause > 0) {
+          actor.turnPause = Math.max(0, actor.turnPause - dt);
+          actor.moving = false;
+        } else {
+          actor.fx = dx;
+          actor.fy = dy;
+          const nx = actor.gx + dx;
+          const ny = actor.gy + dy;
+
+          if (canEnter(nx, ny, actor)) {
+            state.push = { blockId: null, dx: 0, dy: 0, progress: 0 };
+            actor.stepFromX = actor.gx;
+            actor.stepFromY = actor.gy;
+            actor.gx = nx;
+            actor.gy = ny;
+            actor.stepT = 0;
+            actor.onConveyor = false;
+            actor.moving = true;
+          } else {
+            actor.moving = false;
+            const pushBlock = getBlockAt(nx, ny);
+            if (pushBlock && (isBot || state.player.carrying === null)) {
+              if (state.push.blockId === pushBlock.id && state.push.dx === dx && state.push.dy === dy) {
+                state.push.progress += dt / pushDuration(pushBlock.z);
+                if (state.push.progress >= 1) {
+                  state.push = { blockId: null, dx: 0, dy: 0, progress: 0 };
+                  attemptPush(pushBlock, dx, dy);
+                }
+              } else {
+                state.push = { blockId: pushBlock.id, dx, dy, progress: 0 };
+              }
+            } else {
+              state.push = { blockId: null, dx: 0, dy: 0, progress: 0 };
+            }
+          }
+        }
+      } else {
+        actor.moving = false;
+        if (!isBot) actor.turnPause = 0;
+        state.push = { blockId: null, dx: 0, dy: 0, progress: 0 };
+      }
+    }
+
+    stepConveyors(dt, modalOpen);
+
+    const beltFrac = Math.min(1, state.beltTimer / BELT_STEP);
+    for (const b of state.blocks) {
+      if (b.onBelt) {
+        b.drawX = b.beltFromX + (b.x - b.beltFromX) * beltFrac;
+        b.drawY = b.beltFromY + (b.y - b.beltFromY) * beltFrac;
+      } else {
+        b.drawX += (b.x - b.drawX) * Math.min(1, dt * 18);
+        b.drawY += (b.y - b.drawY) * Math.min(1, dt * 18);
+      }
+      if (b.pop > 0) b.pop = Math.max(0, b.pop - dt * 3.8);
+      if (b.shake > 0) b.shake = Math.max(0, b.shake - dt);
+    }
+    for (const c of state.canisters) {
+      if (c.pulse > 0) c.pulse = Math.max(0, c.pulse - dt * 2.8);
+    }
+    for (const bat of state.batteries) {
+      if (bat.pulse > 0) bat.pulse = Math.max(0, bat.pulse - dt * 2.5);
+    }
+
+    for (let i = state.rings.length - 1; i >= 0; i--) {
+      const ring = state.rings[i];
+      ring.life -= dt * 2.1;
+      if (ring.life <= 0) state.rings.splice(i, 1);
+      else ring.r = tileSize * 0.2 + (1 - ring.life) * (ring.maxR - tileSize * 0.2);
+    }
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.life -= dt * 1.5;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+      else {
+        pt.vx *= 0.94;
+        pt.vy *= 0.94;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+      }
+    }
+    for (let i = state.floaters.length - 1; i >= 0; i--) {
+      const f = state.floaters[i];
+      f.life -= dt * 1.0;
+      if (f.life <= 0) state.floaters.splice(i, 1);
+      else f.y -= dt * 38;
+    }
+
+    camX += (targetCamX() - camX) * Math.min(1, dt * 10);
+    camY += (targetCamY() - camY) * Math.min(1, dt * 10);
+    updateActionHint();
+  }
+
+  function resizeCanvas() {
+    const rect = ui.dom.viewport.getBoundingClientRect();
+    const isMobile = rect.height < 380 || EF.isTouchUI();
+    const pad = isMobile ? 4 : 24;
+    const maxW = Math.max(240, rect.width - pad);
+    const maxH = Math.max(140, rect.height - pad);
+    const cols = levelCols();
+    const rows = levelRows();
+    const fitTile = Math.floor(Math.min(maxW / GRID_COLS, maxH / GRID_ROWS, 84));
+    tileSize = Math.max(isMobile ? 54 : 36, fitTile);
+
+    viewW = Math.min(maxW, tileSize * cols);
+    viewH = Math.min(maxH, tileSize * rows);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    ui.dom.canvas.style.width = `${viewW}px`;
+    ui.dom.canvas.style.height = `${viewH}px`;
+    ui.dom.canvas.width = Math.floor(viewW * dpr);
+    ui.dom.canvas.height = Math.floor(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    camX = targetCamX();
+    camY = targetCamY();
+  }
+
+  function loadLevel(idx, opts = {}) {
+    state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lvl = currentLevel();
+    state.blocks = lvl.blocks.map((b) => ({
+      id: state.nextBlockId++,
+      x: b.x,
+      y: b.y,
+      z: b.z,
+      drawX: b.x,
+      drawY: b.y,
+      pop: 1,
+      shake: 0
+    }));
+    state.canisters = lvl.canisters.map((c) => ({
+      x: c.x,
+      y: c.y,
+      z: c.z,
+      count: c.count || 1,
+      arrowDir: c.arrowDir !== undefined ? c.arrowDir : 1,
+      loaded: 0,
+      pulse: 0
+    }));
+    state.batteries = (lvl.batteries || []).map((b) => ({ x: b.x, y: b.y, z: b.z, powerId: b.powerId, powered: false, pulse: 0 }));
+    state.terminals = (lvl.terminals || []).map((t) => ({ x: t.x, y: t.y, z: t.z || Z.Si, botId: t.botId, powered: false, pulse: 0 }));
+    state.bots = (lvl.bots || []).map((b) => ({
+      id: b.id,
+      gx: b.x,
+      gy: b.y,
+      x: b.x + 0.5,
+      y: b.y + 0.5,
+      stepFromX: b.x,
+      stepFromY: b.y,
+      stepT: 1,
+      fx: b.fx !== undefined ? b.fx : 1,
+      fy: b.fy !== undefined ? b.fy : 0,
+      moving: false,
+      onConveyor: false
+    }));
+    state.activeBotId = null;
+    state.conveyors = (lvl.conveyors || []).map((cv) => ({ ...cv }));
+    state.portals = (lvl.portals || []).map((pt) => ({ ...pt }));
+    state.canisterMap = new Map(state.canisters.map((c) => [tileKey(c.x, c.y), c]));
+    state.batteryMap = new Map(state.batteries.map((b) => [tileKey(b.x, b.y), b]));
+    state.terminalMap = new Map(state.terminals.map((t) => [tileKey(t.x, t.y), t]));
+    state.conveyorMap = new Map(state.conveyors.map((cv) => [tileKey(cv.x, cv.y), cv]));
+    state.portalMap = new Map(state.portals.map((pt) => [tileKey(pt.x, pt.y), pt]));
+    state.beltTimer = 0;
+    state.walls = new Set((lvl.walls || []).map((w) => `${w.x},${w.y}`));
+    state.pits = new Set((lvl.pits || []).map((pt) => `${pt.x},${pt.y}`));
+    state.vacuums = new Set((lvl.vacuums || []).map((v) => `${v.x},${v.y}`));
+    state.botZones = new Set((lvl.botZones || []).map((z) => `${z.x},${z.y}`));
+    state.darkList = (lvl.darks || []).map((d) => ({ x: d.x, y: d.y }));
+    state.darks = new Set(state.darkList.map((d) => `${d.x},${d.y}`));
+    state.push = { blockId: null, dx: 0, dy: 0, progress: 0 };
+    state.doorOpen = false;
+    state.levelWon = false;
+    state.particles = [];
+    state.rings = [];
+    state.floaters = [];
+    state.player.gx = lvl.spawn.x;
+    state.player.gy = lvl.spawn.y;
+    state.player.x = lvl.spawn.x + 0.5;
+    state.player.y = lvl.spawn.y + 0.5;
+    state.player.stepFromX = lvl.spawn.x;
+    state.player.stepFromY = lvl.spawn.y;
+    state.player.stepT = 1;
+    state.player.fx = 1;
+    state.player.fy = 0;
+    state.player.carrying = null;
+    state.player.walkPhase = 0;
+    state.player.moving = false;
+    state.player.onConveyor = false;
+    state.player.turnPause = 0;
+    state.player.ignorePortalId = null;
+    resizeCanvas();
+    camX = targetCamX();
+    camY = targetCamY();
+    roomTransition = 0.25;
+    ui.clearDiscoverySplash();
+    ui.hideWinModal();
+    syncHUD();
+    ui.renderDiscovery(state.discovered);
+
+    if (!opts.skipIntro && !state.seenLevels.has(lvl.id)) {
+      state.seenLevels.add(lvl.id);
+      saveProgress();
+      sfx.stopMusic();
+      ui.openLevelsModal('intro', state);
+    } else {
+      if (!ui.isStartScreenOpen()) {
+        sfx.playMusic(lvl.id);
+      }
+      ui.dom.canvas.focus({ preventScroll: true });
+    }
+  }
+
+  const renderer = EF.createRenderer(ctx, {
+    levelCols,
+    levelRows,
+    levelWallRight,
+    currentFlag,
+    activeActor,
+    getCanisterAt,
+    getBatteryAt,
+    getTerminalAt,
+    getConveyorAt,
+    getPortalAt,
+    isConveyorPowered,
+    isPit,
+    isVacuum,
+    isBotZone,
+    isDark,
+    targetTile,
+    getContextBadge
+  });
+
+  function loop(now) {
+    const dt = Math.min((now - lastFrame) / 1000, 0.05);
+    lastFrame = now;
+    if (!ui.isStartScreenOpen()) {
+      update(dt);
+      renderer.drawWorld(state, { tileSize, viewW, viewH, camX, camY, roomTransition }, now);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function resetAllProgress() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {
+      // Ignore storage errors
+    }
+    state.unlockedMaxLevel = 1;
+    state.clearedLevels = new Set();
+    state.discovered = new Set([1]);
+    state.seenLevels = new Set();
+    state.seenBotInstruction = false;
+    state.characterId = 'niels';
+    sfx.stopMusic();
+    loadLevel(0, { skipIntro: true });
+    ui.openStartScreen(1);
+    ui.showToast('Full game progress reset');
+  }
+
+  function unlockAllLevels() {
+    state.unlockedMaxLevel = LEVELS.length;
+    // Allow re-testing intro & instruction modals for any un-cleared level
+    state.seenLevels = new Set(state.clearedLevels);
+    saveProgress();
+    ui.showToast(`All ${LEVELS.length} levels unlocked!`, 'discover');
+  }
+
+  // ---------- Input ----------
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    if (e.shiftKey && k === 'r') {
+      resetAllProgress();
+      return;
+    }
+    if (ui.handleModalKey(k)) return;
+    // Secret testing shortcuts
+    if (e.shiftKey && k === 'u') {
+      unlockAllLevels();
+      return;
+    }
+    if (e.shiftKey && k === 'arrowright') {
+      const nextIdx = Math.min(LEVELS.length - 1, state.levelIndex + 1);
+      state.unlockedMaxLevel = Math.max(state.unlockedMaxLevel, nextIdx + 1);
+      saveProgress();
+      loadLevel(nextIdx);
+      return;
+    }
+    if (e.shiftKey && k === 'arrowleft') {
+      loadLevel(Math.max(0, state.levelIndex - 1));
+      return;
+    }
+    if (k === 'r') {
+      loadLevel(state.levelIndex);
+      return;
+    }
+    if ((k === ' ' || k === 'e') && !e.repeat) {
+      performAction();
+      return;
+    }
+    keys.add(k);
+  });
+
+  window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+  window.addEventListener('blur', () => {
+    keys.clear();
+    clearTouchDir();
+  });
+  window.addEventListener('resize', resizeCanvas);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', resizeCanvas);
+  }
+  window.addEventListener('orientationchange', () => {
+    setTimeout(resizeCanvas, 180);
+  });
+
+  // ---------- Touch Controls (D-Pad + Action Button) ----------
+  const TOUCH_DIRS = ['arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
+  let activeTouchDir = null;
+  let dpadPointerId = null;
+
+  function setTouchDir(dir) {
+    if (activeTouchDir === dir) return;
+    for (const d of TOUCH_DIRS) keys.delete(d);
+    activeTouchDir = dir;
+    if (dir) keys.add(dir);
+    if (ui.dom.touchDpad) {
+      ui.dom.touchDpad.querySelectorAll('.dpad-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.dir === dir);
+      });
+    }
+  }
+
+  function clearTouchDir() {
+    dpadPointerId = null;
+    setTouchDir(null);
+  }
+
+  function dirFromDpadPoint(clientX, clientY) {
+    const rect = ui.dom.touchDpad.getBoundingClientRect();
+    const dx = clientX - (rect.left + rect.width / 2);
+    const dy = clientY - (rect.top + rect.height / 2);
+    if (Math.hypot(dx, dy) < 10) return null;
+    if (Math.abs(dx) >= Math.abs(dy)) return dx > 0 ? 'arrowright' : 'arrowleft';
+    return dy > 0 ? 'arrowdown' : 'arrowup';
+  }
+
+  window.addEventListener(
+    'touchstart',
+    () => {
+      document.body.classList.add('touch-active');
+    },
+    { once: true, passive: true }
+  );
+
+  if (ui.dom.touchDpad) {
+    ui.dom.touchDpad.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      document.body.classList.add('touch-active');
+      dpadPointerId = e.pointerId;
+      try {
+        ui.dom.touchDpad.setPointerCapture(e.pointerId);
+      } catch (_) {
+        // Ignore capture errors
+      }
+      setTouchDir(dirFromDpadPoint(e.clientX, e.clientY));
+    });
+
+    ui.dom.touchDpad.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== dpadPointerId) return;
+      e.preventDefault();
+      setTouchDir(dirFromDpadPoint(e.clientX, e.clientY));
+    });
+
+    const releaseDpad = (e) => {
+      if (e.pointerId !== dpadPointerId) return;
+      clearTouchDir();
+    };
+    ui.dom.touchDpad.addEventListener('pointerup', releaseDpad);
+    ui.dom.touchDpad.addEventListener('pointercancel', releaseDpad);
+    ui.dom.touchDpad.addEventListener('lostpointercapture', clearTouchDir);
+  }
+
+  if (ui.dom.touchActionBtn) {
+    ui.dom.touchActionBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      document.body.classList.add('touch-active');
+      if (ui.isAnyModalOpen()) return;
+      if (navigator.vibrate) navigator.vibrate(12);
+      performAction();
+    });
+  }
+
+  // ---------- Boot ----------
+  loadProgress();
+  resizeCanvas();
+  // Show the start screen first; clicking Start Game launches the level & periodic table intro modal
+  loadLevel(Math.max(0, Math.min(LEVELS.length - 1, state.unlockedMaxLevel - 1)), { skipIntro: true });
+  ui.openStartScreen(state.unlockedMaxLevel);
+  requestAnimationFrame(loop);
+})();

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Fusion Factory</title>
+  <link rel="stylesheet" href="style.css?v=8" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-tile" aria-hidden="true">H</div>
+        <div>
+          <h1 class="brand-title">Fusion Factory</h1>
+          <p class="brand-sub" id="level-subtitle">Level 1 · First Light</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="stat-chip speed-chip" id="speed-chip" title="Scientist walk speed">
+          <span class="stat-label" id="carry-label">Hands Free</span>
+          <span class="stat-value" id="speed-value">100% spd</span>
+        </div>
+        <button class="icon-btn" id="reset-btn" title="Reset room (R)">
+          <span aria-hidden="true">↻</span>
+          <span class="btn-text">Reset</span>
+        </button>
+        <button class="icon-btn" id="levels-btn" title="Choose level">
+          <span aria-hidden="true">⊞</span>
+          <span class="btn-text">Levels</span>
+        </button>
+        <button class="icon-btn icon-only" id="sound-btn" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">
+          <span id="sound-icon" aria-hidden="true">♪</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="viewport" id="viewport">
+        <canvas id="game-canvas" class="game-canvas" tabindex="0" aria-label="Top-down Element Fusion lab"></canvas>
+        <div class="discover-splash" id="discover-splash" role="status" aria-live="polite" hidden>
+          <div class="discover-burst" aria-hidden="true"></div>
+          <div class="discover-card">
+            <div class="el-square discover-tile" id="discover-tile"></div>
+            <h2 class="discover-title" id="discover-title">You discovered Helium!</h2>
+          </div>
+        </div>
+        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+      </div>
+
+      <div class="key-bar" aria-label="Keyboard controls">
+        <span class="key-hint" id="action-key-wrap" hidden><kbd>Space</kbd> / <kbd>E</kbd> <span id="action-hint">Pick up · Drop · Fuse</span></span>
+        <span class="key-hint"><kbd>R</kbd> Reset Room</span>
+      </div>
+    </main>
+
+    <footer class="dock">
+      <div class="discovery-wrap">
+        <div class="discovery-head">
+          <span class="discovery-title">Discovered Elements</span>
+          <span class="discovery-count" id="discovery-count">1 / 6</span>
+        </div>
+        <div class="discovery-strip" id="discovery-strip" role="list"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Start game home screen -->
+  <div class="modal-backdrop start-screen" id="start-screen">
+    <div class="start-card" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <div class="start-tiles" aria-hidden="true">
+        <div class="inst-tile h inst-hover-soft" style="width:52px;height:52px;animation-delay:0s"><span class="el-num">1</span><span class="el-symbol" style="font-size:1.3rem">H</span></div>
+        <div class="inst-tile he inst-hover-soft" style="width:56px;height:56px;animation-delay:0.2s"><span class="el-num">2</span><span class="el-symbol" style="font-size:1.4rem">He</span></div>
+        <div class="inst-tile li inst-hover-soft" style="width:54px;height:54px;animation-delay:0.4s"><span class="el-num">3</span><span class="el-symbol" style="font-size:1.35rem">Li</span></div>
+        <div class="inst-tile be inst-hover-soft" style="width:54px;height:54px;animation-delay:0.6s"><span class="el-num">4</span><span class="el-symbol" style="font-size:1.3rem">Be</span></div>
+        <div class="inst-tile b inst-hover-soft" style="width:56px;height:56px;animation-delay:0.8s"><span class="el-num">5</span><span class="el-symbol" style="font-size:1.4rem">B</span></div>
+        <div class="inst-tile c inst-hover-soft" style="width:52px;height:52px;animation-delay:1s"><span class="el-num">6</span><span class="el-symbol" style="font-size:1.3rem">C</span></div>
+      </div>
+      <h1 class="start-title" id="start-title">Fusion Factory</h1>
+      <button class="btn-primary start-btn" id="start-btn">Start Game</button>
+    </div>
+  </div>
+
+  <!-- Element info modal -->
+  <div class="modal-backdrop" id="info-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="info-title">
+      <button class="modal-close" id="info-close" aria-label="Close">×</button>
+      <div class="info-hero">
+        <div class="el-square info-tile" id="info-tile"></div>
+        <div>
+          <h2 id="info-title">Hydrogen</h2>
+          <p class="info-meta" id="info-meta">Atomic #1 · Nonmetal</p>
+        </div>
+      </div>
+      <p class="info-fact" id="info-fact"></p>
+      <p class="info-recipes" id="info-recipes"></p>
+    </div>
+  </div>
+
+  <!-- Level selector / periodic table intro modal -->
+  <div class="modal-backdrop" id="levels-modal" hidden>
+    <div class="modal-card levels-card" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+      <button class="modal-close" id="levels-close" aria-label="Close">×</button>
+      <h2 id="levels-title">Choose Room</h2>
+      <div class="ptable-grid" id="levels-grid" role="grid" aria-label="Periodic table levels"></div>
+      <p class="levels-footer" id="levels-footer">Select a highlighted element to jump to its room.</p>
+      <div class="levels-char-wrap" id="levels-char-wrap">
+        <button type="button" class="char-toggle-btn" id="levels-char-toggle" aria-expanded="false" aria-controls="levels-char-picker">
+          <span id="levels-char-toggle-text">Scientist: Niels</span>
+          <span class="char-toggle-arrow" aria-hidden="true">▾</span>
+        </button>
+        <div class="char-picker levels-char-picker" id="levels-char-picker" role="radiogroup" aria-label="Choose your scientist"></div>
+      </div>
+      <button class="btn-primary levels-play-btn" id="levels-play-btn" hidden>Start Level</button>
+    </div>
+  </div>
+
+  <!-- Mechanic instruction modal (shown after intro on mechanic-teaching levels) -->
+  <div class="modal-backdrop" id="instruction-modal" hidden>
+    <div class="modal-card instruction-card" role="dialog" aria-modal="true" aria-labelledby="instruction-text">
+      <div class="instruction-graphic" id="instruction-graphic" aria-hidden="true"></div>
+      <p class="instruction-text" id="instruction-text"></p>
+      <button class="btn-primary instruction-btn" id="instruction-close">Got it</button>
+    </div>
+  </div>
+
+  <!-- Final victory modal -->
+  <div class="modal-backdrop" id="win-modal" hidden>
+    <div class="modal-card win-card" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <p class="win-kicker" id="win-kicker">All 12 Rooms Cleared</p>
+      <h2 id="win-title">Lab Complete!</h2>
+      <p class="win-desc" id="win-desc">You forged Hydrogen through Magnesium — more elements coming soon!</p>
+      <div class="win-rewards" id="win-rewards"></div>
+      <div class="win-actions">
+        <button class="btn-secondary" id="win-replay-btn">Replay Level 12</button>
+        <button class="btn-primary" id="win-restart-btn">Play from Level 1</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- On-screen dual-thumb touch controls (mobile/touch devices only) -->
+  <div class="touch-controls" id="touch-controls" aria-label="Touch controls">
+    <div class="dpad" id="touch-dpad" role="group" aria-label="Directional pad">
+      <button type="button" class="dpad-btn dpad-up" data-dir="arrowup" aria-label="Move up">▲</button>
+      <button type="button" class="dpad-btn dpad-left" data-dir="arrowleft" aria-label="Move left">◀</button>
+      <div class="dpad-center" aria-hidden="true"></div>
+      <button type="button" class="dpad-btn dpad-right" data-dir="arrowright" aria-label="Move right">▶</button>
+      <button type="button" class="dpad-btn dpad-down" data-dir="arrowdown" aria-label="Move down">▼</button>
+    </div>
+    <button type="button" class="touch-action-btn" id="touch-action-btn" aria-label="Pick up or drop element" hidden>
+      <span class="touch-action-icon" aria-hidden="true">✋</span>
+      <span class="touch-action-label" id="touch-action-label">Grab</span>
+    </button>
+  </div>
+
+  <!-- Gentle portrait orientation hint on mobile -->
+  <div class="rotate-hint" id="rotate-hint" role="status" aria-live="polite">
+    <span class="rotate-hint-icon" aria-hidden="true">📱↻</span>
+    <span>Rotate to landscape for the best experience</span>
+    <button type="button" class="rotate-dismiss-btn" id="rotate-dismiss-btn" aria-label="Dismiss rotate hint">✕</button>
+  </div>
+
+  <script src="js/data.js?v=13"></script>
+  <script src="js/levels.js?v=25"></script>
+  <script src="js/audio.js?v=16"></script>
+  <script src="js/renderer.js?v=14"></script>
+  <script src="js/ui.js?v=12"></script>
+  <script src="js/game.js?v=19"></script>
+</body>
+</html>
