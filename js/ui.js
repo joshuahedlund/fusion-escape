@@ -103,17 +103,14 @@
     let pendingInstruction = null;
     let lastActionHint = '';
     let levelsCharExpanded = false;
-    let levelsCharJustUnlocked = null;
     let currentSelectedCharId = 'niels';
 
     function updateLevelsCharToggle() {
       const ch = EF.CHARACTERS.find((c) => c.id === currentSelectedCharId) || EF.CHARACTERS[0];
       dom.levelsCharPicker.hidden = !levelsCharExpanded;
       dom.levelsCharToggle.setAttribute('aria-expanded', String(levelsCharExpanded));
-      dom.levelsCharToggle.classList.toggle('has-new', Boolean(levelsCharJustUnlocked));
-      if (levelsCharJustUnlocked) {
-        dom.levelsCharToggleText.textContent = `New Scientist Unlocked: ${levelsCharJustUnlocked.name}!`;
-      } else if (levelsCharExpanded) {
+      dom.levelsCharToggle.classList.remove('has-new');
+      if (levelsCharExpanded) {
         dom.levelsCharToggleText.textContent = `Choose Your Scientist · ${ch.name}`;
       } else {
         dom.levelsCharToggleText.textContent = `Scientist: ${ch.name}`;
@@ -424,23 +421,20 @@
 
     function renderCharacterPicker(container, selectedId, clearedLevels = new Set(), opts = {}) {
       const idPrefix = opts.idPrefix || 'start';
-      const justUnlockedLevel = opts.justUnlockedLevel || null;
       container.innerHTML = '';
       for (const ch of EF.CHARACTERS) {
         const unlocked = !ch.unlockLevel || clearedLevels.has(ch.unlockLevel);
-        const isNew = unlocked && justUnlockedLevel && ch.unlockLevel === justUnlockedLevel;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className =
           'char-btn' +
           (ch.id === selectedId && unlocked ? ' selected' : '') +
-          (unlocked ? '' : ' locked') +
-          (isNew ? ' newly-unlocked' : '');
+          (unlocked ? '' : ' locked');
         btn.setAttribute('role', 'radio');
         btn.setAttribute('aria-checked', String(ch.id === selectedId && unlocked));
         btn.disabled = !unlocked;
         btn.title = unlocked ? ch.name : `Clear Level ${ch.unlockLevel} to unlock ${ch.name}`;
-        btn.innerHTML = `${isNew ? '<span class="char-new-badge">NEW</span>' : ''}${buildCharacterSVG(ch, idPrefix)}<span>${unlocked ? ch.name : `🔒 Lvl ${ch.unlockLevel}`}</span>`;
+        btn.innerHTML = `${buildCharacterSVG(ch, idPrefix)}<span>${unlocked ? ch.name : `🔒 Lvl ${ch.unlockLevel}`}</span>`;
         if (unlocked) {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -1077,13 +1071,9 @@
         dom.levelsPlayBtn.textContent = `Start Level ${currentLvl.id}`;
       }
       currentSelectedCharId = state.characterId;
-      levelsCharJustUnlocked = isIntro
-        ? EF.CHARACTERS.find((c) => c.unlockLevel === currentLvl.id - 1 && state.clearedLevels.has(c.unlockLevel)) || null
-        : null;
-      levelsCharExpanded = (isIntro && currentLvl.id === 1) || Boolean(levelsCharJustUnlocked);
+      levelsCharExpanded = false;
       renderCharacterPicker(dom.levelsCharPicker, state.characterId, state.clearedLevels, {
-        idPrefix: 'lvl',
-        justUnlockedLevel: levelsCharJustUnlocked ? levelsCharJustUnlocked.unlockLevel : null
+        idPrefix: 'lvl'
       });
       updateLevelsCharToggle();
 
