@@ -201,12 +201,10 @@
 
     function resize() {
       if (!active) return;
-      const rect = layer.getBoundingClientRect();
-      const availW = Math.max(260, rect.width);
-      const availH = Math.max(160, rect.height - 122);
+      const rect = canvas.getBoundingClientRect();
+      const availW = Math.max(240, Math.floor(rect.width));
+      const availH = Math.max(120, Math.floor(rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.style.width = `${availW}px`;
-      canvas.style.height = `${availH}px`;
       canvas.width = Math.floor(availW * dpr);
       canvas.height = Math.floor(availH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -406,11 +404,11 @@
     }
 
     function drawScene(now) {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
+      const w = canvas.clientWidth || 320;
+      const h = canvas.clientHeight || 180;
       ctx.clearRect(0, 0, w, h);
 
-      const s = Math.floor(Math.min(w / COLS, h / ROWS, 76));
+      const s = Math.max(18, Math.floor(Math.min((w - 16) / COLS, (h - 12) / ROWS, 84)));
       const ox = Math.floor((w - s * COLS) / 2);
       const oy = Math.floor((h - s * ROWS) / 2);
       const sx = scene.shake > 0 ? (Math.random() - 0.5) * 22 * scene.shake : 0;
@@ -489,34 +487,35 @@
       ctx.fillText(scene.cabinetFull ? 'H' : '⚡', mx + s * 0.5, my + s * 0.51);
 
       // Periodic Table Display Cabinet (top-right, x=5..8, y=1)
-      const cx = 5 * s + 4;
-      const cy = 1 * s + 4;
-      const cw = 4 * s - 8;
-      const ch = s - 8;
+      const cx = 5 * s + Math.max(2, s * 0.06);
+      const cy = 1 * s + Math.max(2, s * 0.06);
+      const cw = 4 * s - Math.max(4, s * 0.12);
+      const ch = Math.max(12, s - Math.max(4, s * 0.12));
       ctx.fillStyle = '#273656';
       ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 2.2;
-      roundRect(cx, cy, cw, ch, 8);
+      roundRect(cx, cy, cw, ch, Math.min(8, ch * 0.25));
       ctx.fill();
       ctx.stroke();
 
       const cols = 6;
       const rows = 2;
-      const pad = 5;
-      const cellW = (cw - pad * (cols + 1)) / cols;
-      const cellH = (ch - pad * (rows + 1)) / rows;
+      const pad = Math.max(2, Math.min(5, ch * 0.1));
+      const cellW = Math.max(2, (cw - pad * (cols + 1)) / cols);
+      const cellH = Math.max(2, (ch - pad * (rows + 1)) / rows);
       const gemColors = ['#38bdf8', '#f59e0b', '#f43f5e', '#10b981', '#14b8a6', '#e2e8f0', '#60a5fa', '#22d3ee', '#84cc16', '#ec4899', '#fb7185', '#4ade80'];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const rx = cx + pad + c * (cellW + pad);
           const ry = cy + pad + r * (cellH + pad);
           ctx.fillStyle = '#0e172c';
-          roundRect(rx, ry, cellW, cellH, 3);
+          roundRect(rx, ry, cellW, cellH, Math.min(3, cellH * 0.25));
           ctx.fill();
           if (scene.cabinetFull) {
+            const gemR = Math.max(1.5, Math.min(cellW, cellH) * 0.32);
             ctx.fillStyle = gemColors[(r * cols + c) % gemColors.length];
             ctx.beginPath();
-            ctx.arc(rx + cellW / 2, ry + cellH / 2, Math.min(cellW, cellH) * 0.32, 0, Math.PI * 2);
+            ctx.arc(rx + cellW / 2, ry + cellH / 2, gemR, 0, Math.PI * 2);
             ctx.fill();
           }
         }

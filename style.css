@@ -926,14 +926,15 @@ body {
 
 /* ---------- Retro RPG Intro Cutscene ---------- */
 .cutscene-layer {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 25;
+  z-index: 60;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  background: radial-gradient(600px 360px at 50% 42%, rgba(56, 130, 246, 0.14), rgba(6, 10, 22, 0.98) 76%);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: radial-gradient(700px 420px at 50% 42%, rgba(56, 130, 246, 0.16), #060a16 76%);
   cursor: pointer;
   user-select: none;
 }
@@ -944,8 +945,8 @@ body {
 
 .cutscene-skip {
   position: absolute;
-  top: 12px;
-  right: 14px;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
   z-index: 3;
   padding: 6px 12px;
   border-radius: 999px;
@@ -965,6 +966,7 @@ body {
 
 .cutscene-canvas {
   display: block;
+  width: 100%;
   flex: 1;
   min-height: 0;
 }
@@ -972,9 +974,9 @@ body {
 .cutscene-dialog {
   position: relative;
   width: min(680px, calc(100% - 28px));
-  min-height: 98px;
+  min-height: 92px;
   margin: 0 14px 14px;
-  padding: 13px 34px 13px 14px;
+  padding: 12px 34px 12px 14px;
   border-radius: 14px;
   background: rgba(9, 14, 28, 0.96);
   border: 2.5px solid rgba(148, 179, 255, 0.52);
@@ -982,6 +984,28 @@ body {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-shrink: 0;
+}
+
+@media (max-height: 460px) {
+  .cutscene-dialog {
+    min-height: 70px;
+    margin: 0 12px 8px;
+    padding: 8px 30px 8px 10px;
+    gap: 10px;
+  }
+  .cutscene-portrait {
+    width: 46px;
+    height: 46px;
+  }
+  .cutscene-portrait svg {
+    width: 44px;
+    height: 44px;
+  }
+  .cutscene-text {
+    font-size: 0.84rem;
+    line-height: 1.35;
+  }
 }
 
 .cutscene-portrait {
