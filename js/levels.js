@@ -279,6 +279,43 @@
       ]
     },
     {
+      id: 7,
+      tableZ: 7,
+      title: 'Nitrogen Wing',
+      capZ: 7,
+      cols: 19,
+      rows: 11,
+      allowPickup: true,
+      instruction: {
+        kind: 'weight-tip',
+        text: 'Heavier elements take longer to push or carry.<br>Tip: Bring lighter elements to heavier ones, not the other way around.'
+      },
+      spawn: { x: 2, y: 5 },
+      flag: { x: 17, y: 5 },
+      goals: [{ z: 7, count: 1 }],
+      canisters: [
+        { x: 16, y: 5, z: 7, count: 1 }
+      ],
+      walls: [
+        // North Wing divider (y=3, doorways at x=4 and x=12)
+        { x: 1, y: 3 }, { x: 2, y: 3 }, { x: 3, y: 3 },
+        { x: 5, y: 3 }, { x: 6, y: 3 }, { x: 7, y: 3 }, { x: 8, y: 3 }, { x: 9, y: 3 }, { x: 10, y: 3 }, { x: 11, y: 3 },
+        { x: 13, y: 3 }, { x: 14, y: 3 }, { x: 15, y: 3 },
+        // South Wing divider (y=7, doorways at x=5 and x=11)
+        { x: 1, y: 7 }, { x: 2, y: 7 }, { x: 3, y: 7 }, { x: 4, y: 7 },
+        { x: 6, y: 7 }, { x: 7, y: 7 }, { x: 8, y: 7 }, { x: 9, y: 7 }, { x: 10, y: 7 },
+        { x: 12, y: 7 }, { x: 13, y: 7 }, { x: 14, y: 7 }, { x: 15, y: 7 }
+      ],
+      pits: [],
+      blocks: [
+        { x: 1, y: 1, z: 1 },
+        { x: 8, y: 1, z: 1 },
+        { x: 1, y: 8, z: 1 },
+        { x: 8, y: 8, z: 2 },
+        { x: 1, y: 4, z: 2 }
+      ]
+    },
+    {
       id: 8,
       tableZ: 8,
       title: 'Oxygen Bay',
@@ -885,154 +922,6 @@
     }
   ];
 
-  // ---------- Procedural Wing-Lab Builder for Levels 7-20 ----------
-  // Builds gradually expanding rooms with horizontal/vertical wings and nested
-  // sub-wings (no extra mechanics yet). The sum of starting blocks strictly equals
-  // target Z, so every valid fusion sequence is guaranteed solvable with zero soft-locks.
-  function makeWingLevel({ id, title, cols, rows, nest, flagY, parts, instruction, extraPits, extraConveyors, maxBlockX }) {
-    const wallRight = cols - 3;
-    const flagCol = cols - 2;
-    const midY = Math.floor(rows / 2);
-    const northWallY = Math.max(3, Math.floor(rows * 0.34));
-    const southWallY = Math.min(rows - 4, Math.ceil(rows * 0.66));
-    const splitX = Math.floor(wallRight * 0.52);
-
-    const wallSet = new Set();
-    const addWall = (x, y) => {
-      if (x > 0 && x < wallRight && y > 0 && y < rows - 1) {
-        wallSet.add(`${x},${y}`);
-      }
-    };
-
-    // Main horizontal dividers separating North Wing, Center Hub, and South Wing
-    const northDoorXs = new Set([Math.max(2, Math.floor(splitX * 0.5)), Math.min(wallRight - 2, Math.floor((splitX + wallRight) / 2))]);
-    const southDoorXs = new Set([Math.max(2, Math.floor(splitX * 0.5) + 1), Math.min(wallRight - 2, Math.floor((splitX + wallRight) / 2) - 1)]);
-
-    for (let x = 1; x < wallRight; x++) {
-      if (!northDoorXs.has(x)) addWall(x, northWallY);
-      if (!southDoorXs.has(x)) addWall(x, southWallY);
-    }
-
-    // Optional vertical sub-dividers creating nested wings-within-wings
-    if (nest >= 1) {
-      for (let y = 1; y < northWallY; y++) {
-        if (y !== Math.max(1, northWallY - 1)) addWall(splitX, y);
-      }
-      for (let y = southWallY + 1; y < rows - 1; y++) {
-        if (y !== Math.min(rows - 2, southWallY + 1)) addWall(splitX, y);
-      }
-    }
-
-    // Deeper nested inner-rooms for levels 13+
-    if (nest >= 2) {
-      const westX = Math.max(3, Math.floor(splitX * 0.48));
-      const eastX = Math.min(wallRight - 3, Math.floor((splitX + wallRight) / 2) + 1);
-
-      for (let y = 1; y < northWallY; y++) {
-        if (y !== 1) addWall(westX, y);
-      }
-      for (let y = southWallY + 1; y < rows - 1; y++) {
-        if (y !== rows - 2) addWall(eastX, y);
-      }
-
-      // Subtle central pillar dividers framing inner alcoves
-      const hubTop = northWallY + 2;
-      const hubBot = southWallY - 2;
-      if (hubBot >= hubTop && nest >= 3) {
-        for (let y = northWallY + 1; y < southWallY; y++) {
-          if (y !== midY) addWall(splitX, y);
-        }
-      }
-    }
-
-    // Clear spawn & loader approach tiles so player is never trapped
-    const spawn = { x: 2, y: midY };
-    wallSet.delete(`${spawn.x},${spawn.y}`);
-    wallSet.delete(`${spawn.x + 1},${spawn.y}`);
-    wallSet.delete(`${wallRight - 1},${midY}`);
-    wallSet.delete(`${wallRight - 2},${midY}`);
-
-    // Collect open floor tiles grouped by wing/zone for even distribution
-    const zones = [[], [], [], [], []]; // 0: Hub, 1: NW, 2: NE, 3: SW, 4: SE
-    const occupied = new Set([`${spawn.x},${spawn.y}`, `${wallRight - 1},${midY}`]);
-
-    const pitSet = new Set((extraPits || []).map((p) => `${p.x},${p.y}`));
-    const conveyorSet = new Set((extraConveyors || []).map((c) => `${c.x},${c.y}`));
-    const xLimit = maxBlockX != null ? maxBlockX : wallRight;
-
-    for (let y = 1; y < rows - 1; y++) {
-      for (let x = 1; x < xLimit; x++) {
-        const key = `${x},${y}`;
-        if (wallSet.has(key) || occupied.has(key) || pitSet.has(key) || conveyorSet.has(key)) continue;
-        // Avoid placing blocks directly inside single-tile doorway openings
-        if ((y === northWallY && northDoorXs.has(x)) || (y === southWallY && southDoorXs.has(x))) continue;
-        if (y < northWallY) zones[x < splitX ? 1 : 2].push({ x, y });
-        else if (y > southWallY) zones[x < splitX ? 3 : 4].push({ x, y });
-        else zones[0].push({ x, y });
-      }
-    }
-
-    // Distribute blocks deterministically across zones
-    const blocks = [];
-    parts.forEach((z, idx) => {
-      const zOrder = [1, 2, 3, 4, 0];
-      let picked = null;
-      for (let attempt = 0; attempt < 5; attempt++) {
-        const list = zones[zOrder[(idx + attempt) % 5]];
-        if (list.length > 0) {
-          const pickIdx = Math.floor((list.length * (idx * 7 + 3)) % list.length);
-          picked = list.splice(pickIdx, 1)[0];
-          break;
-        }
-      }
-      if (picked) blocks.push({ x: picked.x, y: picked.y, z });
-    });
-
-    const el = EF.ELEMENTS[id];
-    const walls = [...wallSet].map((k) => {
-      const [x, y] = k.split(',').map(Number);
-      return { x, y };
-    });
-
-    return {
-      id,
-      tableZ: id,
-      title,
-      capZ: id,
-      cols,
-      rows,
-      allowPickup: true,
-      spawn,
-      flag: { x: flagCol, y: Math.max(1, Math.min(rows - 2, flagY)) },
-      instruction,
-      goals: [{ z: id, count: 1 }],
-      canisters: [{ x: wallRight, y: midY, z: id, count: 1 }],
-      walls,
-      pits: extraPits || [],
-      conveyors: extraConveyors || [],
-      blocks
-    };
-  }
-
-  const WING_LEVEL_SPECS = [
-    {
-      id: 7,
-      title: 'Nitrogen Wing',
-      cols: 19,
-      rows: 11,
-      nest: 0,
-      flagY: 5,
-      parts: [1, 1, 1, 2, 2],
-      instruction: {
-        kind: 'weight-tip',
-        text: 'Heavier elements take longer to push or carry.<br>Tip: Bring lighter elements to heavier ones, not the other way around.'
-      }
-    }             // sum 7
-  ];
-
-  for (const spec of WING_LEVEL_SPECS) {
-    EF.LEVELS.push(makeWingLevel(spec));
-  }
-
   EF.LEVELS.sort((a, b) => a.id - b.id);
+  EF.MAX_ELEMENT_Z = Math.max(...EF.LEVELS.map((l) => l.tableZ));
 })();

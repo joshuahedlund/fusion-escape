@@ -385,8 +385,7 @@
       carrying,
       speedPct: Math.round(speedMultiplier(carrying) * 100),
       soundEnabled: soundOn,
-      controllingBot: state.activeBotId !== null,
-      collectedCount: state.collectedItems.size
+      controllingBot: state.activeBotId !== null
     });
   }
 
@@ -980,7 +979,6 @@
       state.levelWon = true;
       sfx.fuse(clearedId, true);
       ui.openScientistUnlockModal(newlyUnlockedChar, {
-        currentCharId: state.characterId,
         onContinue: () => proceedAfterClear()
       });
       return;
@@ -1390,6 +1388,10 @@
     state.player.onConveyor = false;
     state.player.turnPause = 0;
     state.player.ignorePortalId = null;
+    if (EF.getItemImage) {
+      const targetEl = ELEMENTS[lvl.tableZ];
+      if (targetEl && targetEl.item) EF.getItemImage(targetEl.item.id);
+    }
     resizeCanvas();
     camX = targetCamX();
     camY = targetCamY();
@@ -1455,7 +1457,8 @@
   function loop(now) {
     const dt = Math.min((now - lastFrame) / 1000, 0.05);
     lastFrame = now;
-    if (!ui.isStartScreenOpen()) {
+    const paused = document.hidden || ui.isStartScreenOpen() || (cutscene && cutscene.isActive());
+    if (!paused) {
       update(dt);
       renderer.drawWorld(state, { tileSize, viewW, viewH, camX, camY, roomTransition }, now);
     }

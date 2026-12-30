@@ -12,6 +12,7 @@
     C3: 130.81,
     D3: 146.83,
     E3: 164.81,
+    F3: 174.61,
     B3: 246.94,
     C4: 261.63,
     D4: 293.66,
@@ -220,7 +221,7 @@
       ]
     },
     17: {
-      // Row 3 (7/8 — Cl): Voice 3 Bass expands to 7 notes (C3, G2, A2, F2, D3, E3, B2) — Silicon Control
+      // Row 3 (7/8 — Cl): Voice 3 Bass expands to 7 notes (C3, G2, A2, F2, D3, E3, B2) — Chlorine Pool
       drums: ROW1_DRUMS,
       lead: [
         'C4!', null, 'E4', 'g4', 'B4!', null, 'G4', null,
@@ -233,6 +234,22 @@
         'A2!', null, 'a2', null, 'E3', null, null, null,
         'F2!', null, 'f2', null, 'D3!', null, 'd3', null,
         'G2!', null, 'g2', null, 'C3', null, null, null
+      ]
+    },
+    18: {
+      // Row 3 (8/8 — Ar): Voice 3 Bass completes all 8 tones (C3, G2, A2, F2, D3, E3, B2, F3) — Argon Shadows
+      drums: ROW1_DRUMS,
+      lead: [
+        'G4!', null, 'E4', 'g4', 'C5!', null, 'B4', 'a4',
+        'G4', null, 'A4', 'b4', 'C5!', null, 'G4', null,
+        'F4!', null, 'A4', 'c5', 'B4', null, 'G4', 'e4',
+        'D4', null, 'E4', 'g4', 'C4!', null, null, null
+      ],
+      bass: [
+        'C3!', null, 'e3', null, 'B2!', null, 'g2', null,
+        'A2!', null, 'c3', null, 'E3!', null, 'd3', null,
+        'F3!', null, 'f2', null, 'D3!', null, 'a2', null,
+        'G2!', null, 'b2', null, 'C3!', null, null, null
       ]
     },
     cutscene: {
@@ -539,7 +556,8 @@
       if (!this.enabled || document.hidden || this.musicTrack == null) return;
       const ctx = this.ctx;
       if (!ctx || ctx.state !== 'running') return;
-      const track = LEVEL_TRACKS[this.musicTrack] || LEVEL_TRACKS[((this.musicTrack - 1) % 12) + 1];
+      const numericCount = Object.keys(LEVEL_TRACKS).filter((k) => /^\d+$/.test(k)).length || 1;
+      const track = LEVEL_TRACKS[this.musicTrack] || LEVEL_TRACKS[((this.musicTrack - 1) % numericCount) + 1];
       if (!track) return;
 
       const stepDur = 60 / (track.bpm || MUSIC_BPM) / 2; // eighth-note steps

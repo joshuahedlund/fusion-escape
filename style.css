@@ -297,16 +297,6 @@ body {
   font-size: 1.32rem;
 }
 
-.modal-pill-count {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(92, 211, 255, 0.14);
-  border: 1px solid rgba(92, 211, 255, 0.32);
-  color: #bae6fd;
-  font-size: 0.74rem;
-  font-weight: 750;
-}
-
 .notes-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -454,68 +444,9 @@ body {
   color: var(--text);
 }
 
-.notes-empty,
-.items-empty {
+.notes-empty {
   text-align: center;
   padding: 24px 12px 12px;
-}
-
-.items-empty-icon {
-  font-size: 2.6rem;
-  margin-bottom: 8px;
-}
-
-.items-empty-title {
-  margin: 0 0 6px;
-  font-size: 1.05rem;
-  font-weight: 750;
-  color: var(--text);
-}
-
-.items-empty-desc {
-  margin: 0 auto 18px;
-  max-width: 340px;
-  font-size: 0.86rem;
-  line-height: 1.45;
-  color: var(--text-dim);
-}
-
-.items-slots-preview {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
-  max-width: 380px;
-  margin: 0 auto;
-}
-
-.item-slot-locked {
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  border: 1.5px dashed rgba(148, 179, 255, 0.25);
-  background: rgba(15, 23, 42, 0.55);
-  color: rgba(148, 179, 255, 0.35);
-  font-size: 1.05rem;
-  font-weight: 800;
-}
-
-.items-badge {
-  display: inline-grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--gold);
-  color: #1f1300;
-  font-size: 0.7rem;
-  font-weight: 850;
-  line-height: 1;
-}
-
-.items-badge[hidden] {
-  display: none;
 }
 
 .items-square-grid {
@@ -585,20 +516,6 @@ body {
 .inv-slot.is-filler {
   opacity: 0.45;
   cursor: default;
-}
-
-.inv-slot-z {
-  position: absolute;
-  top: 5px;
-  left: 6px;
-  font-size: 0.6rem;
-  font-weight: 800;
-  color: rgba(148, 179, 255, 0.45);
-  line-height: 1;
-}
-
-.inv-slot.collected .inv-slot-z {
-  color: var(--item-accent, #ffd166);
 }
 
 @media (max-width: 520px) {
@@ -730,19 +647,6 @@ body {
   font-size: 0.82rem;
   font-weight: 750;
   color: #8ee1ff;
-}
-
-.scientist-unlock-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  margin-top: 6px;
-}
-
-.scientist-unlock-actions .btn-primary,
-.scientist-unlock-actions .btn-secondary {
-  width: 100%;
 }
 
 /* ---------- Settings Dropdown ---------- */
@@ -1405,25 +1309,6 @@ kbd {
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
 }
 
-.char-btn.newly-unlocked {
-  border-color: rgba(255, 209, 102, 0.85);
-  box-shadow: 0 0 18px rgba(255, 209, 102, 0.35);
-}
-
-.char-new-badge {
-  position: absolute;
-  top: -7px;
-  right: -6px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #ffd166, #fb923c);
-  color: #261202;
-  font-size: 0.58rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-}
-
 .levels-char-wrap {
   margin-top: 14px;
   padding-top: 12px;
@@ -1432,50 +1317,6 @@ kbd {
   flex-direction: column;
   align-items: center;
   gap: 9px;
-}
-
-.char-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-dim);
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 750;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-}
-
-.char-toggle-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.char-toggle-btn.has-new {
-  border-color: rgba(255, 209, 102, 0.75);
-  background: rgba(255, 209, 102, 0.14);
-  color: #fde68a;
-}
-
-.char-toggle-arrow {
-  display: inline-block;
-  font-size: 0.85rem;
-  transition: transform 0.16s ease;
-}
-
-.char-toggle-btn[aria-expanded="true"] .char-toggle-arrow {
-  transform: rotate(180deg);
-}
-
-.levels-char-picker[hidden] {
-  display: none;
 }
 
 .levels-char-picker {
@@ -2573,20 +2414,6 @@ body.cutscene-active .touch-controls {
     margin-top: 0;
   }
 
-  .stat-chip {
-    padding: 2px 8px;
-    min-width: auto;
-    border-radius: 8px;
-  }
-
-  .stat-label {
-    font-size: 0.54rem;
-  }
-
-  .speed-chip .stat-value {
-    font-size: 0.74rem;
-  }
-
   .icon-btn {
     height: 30px;
     padding: 0 9px;
@@ -2771,11 +2598,6 @@ body.cutscene-active .touch-controls {
     margin-top: 6px;
     padding-top: 6px;
     gap: 5px;
-  }
-
-  .char-toggle-btn {
-    padding: 4px 11px;
-    font-size: 0.68rem;
   }
 
   .levels-char-picker .char-btn {

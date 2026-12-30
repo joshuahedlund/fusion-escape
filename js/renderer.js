@@ -996,6 +996,8 @@
       const endRow = Math.min(rows - 1, Math.ceil((view.camY + view.viewH) / s) + 1);
 
       for (let gy = startRow; gy <= endRow; gy++) {
+        let rowWaterGrad = null;
+        let rowToxicGrad = null;
         for (let gx = startCol; gx <= endCol; gx++) {
           const x = gx * s;
           const y = gy * s;
@@ -1131,10 +1133,12 @@
             ctx.restore();
           } else if (api.isToxicWater(gx, gy)) {
             // Bubbling murky acid-green toxic water (purify with Cl (17))
-            const tGrad = ctx.createLinearGradient(x, y, x, y + s);
-            tGrad.addColorStop(0, '#14532d');
-            tGrad.addColorStop(1, '#052e16');
-            ctx.fillStyle = tGrad;
+            if (!rowToxicGrad) {
+              rowToxicGrad = ctx.createLinearGradient(0, y, 0, y + s);
+              rowToxicGrad.addColorStop(0, '#14532d');
+              rowToxicGrad.addColorStop(1, '#052e16');
+            }
+            ctx.fillStyle = rowToxicGrad;
             ctx.fillRect(x, y, s, s);
             ctx.strokeStyle = 'rgba(132, 204, 22, 0.24)';
             ctx.lineWidth = 1;
@@ -1157,10 +1161,12 @@
             ctx.fill();
           } else if (api.isWater(gx, gy)) {
             // Shimmering deep-cyan water channel (requires Na (11) to float across)
-            const wGrad = ctx.createLinearGradient(x, y, x, y + s);
-            wGrad.addColorStop(0, '#0c4a6e');
-            wGrad.addColorStop(1, '#082f49');
-            ctx.fillStyle = wGrad;
+            if (!rowWaterGrad) {
+              rowWaterGrad = ctx.createLinearGradient(0, y, 0, y + s);
+              rowWaterGrad.addColorStop(0, '#0c4a6e');
+              rowWaterGrad.addColorStop(1, '#082f49');
+            }
+            ctx.fillStyle = rowWaterGrad;
             ctx.fillRect(x, y, s, s);
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
             ctx.lineWidth = 1;

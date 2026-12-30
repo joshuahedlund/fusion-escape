@@ -199,7 +199,6 @@
 
       let hairBack = '';
       let hairFront = '';
-      let brows = '';
       let faceDetails = '';
       let collarDetail = '';
 
@@ -211,10 +210,6 @@
           <path d="M31 18 Q40 16.5 49 18.5" fill="none" stroke="#857d78" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
           <path d="M24 27 Q25 24 26.8 23.5" fill="none" stroke="#a8a29e" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
           <path d="M56 27 Q55 24 53.2 23.5" fill="none" stroke="#a8a29e" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
-        `;
-        brows = `
-          <path d="M29.5 31.2 Q33.2 29.6 36.8 31.1" fill="none" stroke="#3f3733" stroke-width="2.1" stroke-linecap="round"/>
-          <path d="M43.2 31.1 Q46.8 29.6 50.5 31.2" fill="none" stroke="#3f3733" stroke-width="2.1" stroke-linecap="round"/>
         `;
         faceDetails = ``;
         collarDetail = `
@@ -247,10 +242,6 @@
           </g>
           <path d="M22 25 Q26 19 33 17 M58 25 Q54 19 47 17 M35 14 Q40 12 45 14" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/>
         `;
-        brows = `
-          <path d="M29.8 31.3 Q33.2 29.7 36.6 31.4" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
-          <path d="M43.4 31.4 Q46.8 29.7 50.2 31.3" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
-        `;
         faceDetails = `
           <!-- Forehead expression lines -->
           <path d="M33 25 Q40 24 47 25" fill="none" stroke="#c79570" stroke-width="0.9" stroke-linecap="round" opacity="0.65"/>
@@ -275,10 +266,6 @@
           <path d="M22 33 Q22.5 16.5 40 16 Q57.5 16.5 58 33 Q55 24.5 46.5 22 Q41.5 20.5 39 22.5 Q35 20.5 29 24.5 Q24.5 27.5 22 33 Z" fill="${ch.hair}"/>
           <path d="M27 23 Q34 19 40 21.2 M53 23 Q46 19 41 21.2" fill="none" stroke="#7c4a36" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
         `;
-        brows = `
-          <path d="M30 31.3 Q33.3 29.8 36.5 31.2" fill="none" stroke="#3b2218" stroke-width="1.4" stroke-linecap="round"/>
-          <path d="M43.5 31.2 Q46.7 29.8 50 31.3" fill="none" stroke="#3b2218" stroke-width="1.4" stroke-linecap="round"/>
-        `;
         faceDetails = ``;
         collarDetail = `
           <!-- High Victorian teal collar under coat -->
@@ -300,10 +287,6 @@
           <path d="M22 33 Q24.5 37 26.5 39" fill="none" stroke="${ch.hair}" stroke-width="3.2" stroke-linecap="round"/>
           <path d="M58 33 Q55.5 37 53.5 39" fill="none" stroke="${ch.hair}" stroke-width="3.2" stroke-linecap="round"/>
         `;
-        brows = `
-          <path d="M30 31.3 Q33.2 29.8 36.4 31.1" fill="none" stroke="#6b4420" stroke-width="1.35" stroke-linecap="round"/>
-          <path d="M43.6 31.1 Q46.8 29.8 50 31.3" fill="none" stroke="#6b4420" stroke-width="1.35" stroke-linecap="round"/>
-        `;
         faceDetails = ``;
         collarDetail = `
           <polygon points="36.5,58 43.5,58 42.5,73 40,76 37.5,73" fill="${ch.tie}"/>
@@ -317,10 +300,6 @@
         hairFront = `
           <path d="M22.5 32 Q22 15.5 40 15 Q58 15.5 57.5 32 Q55 23 47.5 21 Q40 20 32.5 21 Q25 23 22.5 32 Z" fill="${ch.hair}"/>
           <path d="M28 20 Q35 17.5 43 18.5 M46 19 Q51 20 54 23.5" fill="none" stroke="#694c3e" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
-        `;
-        brows = `
-          <path d="M29.6 31.3 Q33.2 29.8 36.8 31.3" fill="none" stroke="#2d1e17" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M43.2 31.3 Q46.8 29.8 50.4 31.3" fill="none" stroke="#2d1e17" stroke-width="1.8" stroke-linecap="round"/>
         `;
         faceDetails = `
           <!-- Contoured Victorian full beard -->
@@ -342,10 +321,6 @@
         hairFront = `
           <path d="M22 33 Q22 15.5 40 14.5 Q58 15.5 58 33 Q54.5 22.5 47 20.5 Q40 19.5 33 20.5 Q25.5 22.5 22 33 Z" fill="${ch.hair}"/>
           <path d="M27 20.5 Q34 17.5 42 18 M47 18.5 Q52 20 55 24" fill="none" stroke="#a8a29e" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
-        `;
-        brows = `
-          <path d="M29.4 31.2 Q33.2 29.4 37 31.2" fill="none" stroke="#4a3c34" stroke-width="2" stroke-linecap="round"/>
-          <path d="M43 31.2 Q46.8 29.4 50.6 31.2" fill="none" stroke="#4a3c34" stroke-width="2" stroke-linecap="round"/>
         `;
         faceDetails = `
           <!-- Grand patriarchal Mendeleev beard -->
@@ -1127,18 +1102,6 @@
       callbacks.onModalClose();
     }
 
-    const POWER_SUMMARIES = {
-      2: 'Lets you float across gaps.',
-      3: 'Powers batteries to turn on conveyor belts.',
-      6: 'Gives you a 135% speed boost.',
-      8: 'Lets you breathe inside vacuum rooms.',
-      10: 'Lights up dark rooms like a lantern.',
-      11: 'Lets you float across water.',
-      14: 'Powers terminals to control bulldozer bots.',
-      16: 'Blasts open rickety wooden doors.',
-      17: 'Purifies toxic green water into safe water.'
-    };
-
     function renderNotesList() {
       if (!lastNotesState) return;
       const state = lastNotesState;
@@ -1166,7 +1129,7 @@
         if (unlockedPower) {
           powerEntries.push({
             el,
-            text: POWER_SUMMARIES[el.z] || el.power || lvl.discoverInstruction.text
+            text: el.power || lvl.discoverInstruction.text
           });
         }
       }

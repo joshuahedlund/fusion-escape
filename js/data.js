@@ -53,7 +53,7 @@
       z: 2, sym: 'He', name: 'Helium', catLabel: 'Noble Gas',
       bg1: '#ffe89e', bg2: '#f59e0b', fg: '#2b1600', glow: 'rgba(245, 158, 11, 0.45)',
       fact: 'Named after Helios, the Greek sun god. Real stars fuse hydrogen into helium!',
-      power: 'Carry Helium to float across gaps.',
+      power: 'Lets you float across gaps.',
       item: {
         id: 'helium-balloon',
         icon: '🎈',
@@ -65,7 +65,7 @@
       z: 3, sym: 'Li', name: 'Lithium', catLabel: 'Alkali Metal',
       bg1: '#ffc2cc', bg2: '#f43f5e', fg: '#2f030d', glow: 'rgba(244, 63, 94, 0.42)',
       fact: 'The lightest solid metal — forged in trace amounts right after the Big Bang.',
-      power: 'Load into a battery (⚡) to power conveyor belts.',
+      power: 'Powers batteries to turn on conveyor belts.',
       item: {
         id: 'lithium-battery',
         icon: '🔋',
@@ -99,7 +99,7 @@
       z: 6, sym: 'C', name: 'Carbon', catLabel: 'Nonmetal',
       bg1: '#cbd5e1', bg2: '#475569', fg: '#0b1120', glow: 'rgba(148, 163, 184, 0.45)',
       fact: 'The backbone of all known life — forged inside aging stars.',
-      power: 'Carbon Fiber — carry Carbon for a 135% speed boost!',
+      power: 'Gives you a 135% speed boost.',
       item: {
         id: 'diamond',
         icon: '💎',
@@ -122,7 +122,7 @@
       z: 8, sym: 'O', name: 'Oxygen', catLabel: 'Nonmetal',
       bg1: '#99f6e4', bg2: '#0891b2', fg: '#04252e', glow: 'rgba(6, 182, 212, 0.46)',
       fact: 'Essential for breathing and water — the third most abundant element in the cosmos.',
-      power: 'Carry Oxygen to breathe inside starry vacuum rooms.',
+      power: 'Lets you breathe inside vacuum rooms.',
       item: {
         id: 'astronaut-helmet',
         icon: '👨‍🚀',
@@ -145,7 +145,7 @@
       z: 10, sym: 'Ne', name: 'Neon', catLabel: 'Noble Gas',
       bg1: '#ffb8df', bg2: '#ec4899', fg: '#2e051a', glow: 'rgba(236, 72, 153, 0.5)',
       fact: 'A noble gas famous for its blazing red-orange glow in glass discharge tubes.',
-      power: 'Carry Neon as a glowing lantern to light up dark rooms.',
+      power: 'Lights up dark rooms like a lantern.',
       item: {
         id: 'neon-sign',
         icon: '🦩',
@@ -157,7 +157,7 @@
       z: 11, sym: 'Na', name: 'Sodium', catLabel: 'Alkali Metal',
       bg1: '#fecdd3', bg2: '#e11d48', fg: '#310410', glow: 'rgba(225, 29, 72, 0.44)',
       fact: 'A soft, silvery metal that fizzes dramatically on contact with water.',
-      power: 'Carry Sodium to float across water.',
+      power: 'Lets you float across water.',
       item: {
         id: 'salt-shaker',
         icon: '🧂',
@@ -191,7 +191,7 @@
       z: 14, sym: 'Si', name: 'Silicon', catLabel: 'Metalloid',
       bg1: '#a5f3fc', bg2: '#0284c7', fg: '#062033', glow: 'rgba(2, 132, 199, 0.46)',
       fact: 'Powers computer chips, solar panels, and most of Earth’s sandy beaches.',
-      power: 'Load into a computer terminal (💻) to activate and control a bulldozer bot.',
+      power: 'Powers terminals to control bulldozer bots.',
       item: {
         id: 'silicon-chip',
         icon: '🖥️',
@@ -214,7 +214,7 @@
       z: 16, sym: 'S', name: 'Sulfur', catLabel: 'Nonmetal',
       bg1: '#fef08a', bg2: '#ca8a04', fg: '#2a1d00', glow: 'rgba(234, 179, 8, 0.48)',
       fact: 'Bright yellow crystals near volcanoes — formed in stars by fusing two oxygen nuclei.',
-      power: 'Drop or push Sulfur into rickety wooden doors to blast them open.',
+      power: 'Blasts open rickety wooden doors.',
       item: {
         id: 'volcano-crystal',
         icon: '🌋',
@@ -226,7 +226,7 @@
       z: 17, sym: 'Cl', name: 'Chlorine', catLabel: 'Halogen',
       bg1: '#d9f99d', bg2: '#65a30d', fg: '#1a2e05', glow: 'rgba(101, 163, 13, 0.44)',
       fact: 'Pairs with sodium to make everyday table salt (NaCl).',
-      power: 'Drop Chlorine into toxic green water to purify it into safe swimming water.',
+      power: 'Purifies toxic green water into safe water.',
       item: {
         id: 'vinyl-record',
         icon: '💿',
