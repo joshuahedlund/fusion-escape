@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Fusion Factory</title>
-  <link rel="stylesheet" href="style.css?v=8" />
+  <title>Fusion Escape</title>
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
   <div class="app">
@@ -12,33 +12,73 @@
       <div class="brand">
         <div class="brand-tile" aria-hidden="true">H</div>
         <div>
-          <h1 class="brand-title">Fusion Factory</h1>
+          <h1 class="brand-title">Fusion Escape</h1>
           <p class="brand-sub" id="level-subtitle">Level 1 · First Light</p>
         </div>
       </div>
 
       <div class="controls">
-        <div class="stat-chip speed-chip" id="speed-chip" title="Scientist walk speed">
-          <span class="stat-label" id="carry-label">Hands Free</span>
-          <span class="stat-value" id="speed-value">100% spd</span>
+        <div class="hud-pill carry-pill" id="carry-chip" data-tooltip="Hands free — press Space near an element to lift" aria-label="Hands free">
+          <span class="carry-badge" id="carry-badge" aria-hidden="true">✋</span>
+          <span class="carry-text" id="carry-label">Hands Free</span>
         </div>
-        <button class="icon-btn" id="reset-btn" title="Reset room (R)">
-          <span aria-hidden="true">↻</span>
-          <span class="btn-text">Reset</span>
+        <div class="hud-pill speed-pill" id="speed-chip" data-tooltip="Walk speed: 100%" aria-label="Walk speed 100%">
+          <span class="speed-icon" aria-hidden="true">👟</span>
+          <span class="speed-text" id="speed-value">100%</span>
+        </div>
+        <span class="hud-divider" aria-hidden="true"></span>
+        <button class="icon-btn" id="notes-btn" data-tooltip="Lab Notebook — review tips &amp; element powers" aria-label="Lab Notebook">
+          <span aria-hidden="true">📖</span>
+          <span class="btn-text">Notes</span>
         </button>
-        <button class="icon-btn" id="levels-btn" title="Choose level">
+        <button class="icon-btn" id="items-btn" data-tooltip="Inventory — collected element items" aria-label="Inventory">
+          <span aria-hidden="true">🎒</span>
+          <span class="btn-text">Items</span>
+        </button>
+        <button class="icon-btn" id="levels-btn" data-tooltip="Choose room" aria-label="Choose room">
           <span aria-hidden="true">⊞</span>
           <span class="btn-text">Levels</span>
         </button>
-        <button class="icon-btn icon-only" id="sound-btn" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">
+        <span class="hud-divider" aria-hidden="true"></span>
+        <button class="icon-btn" id="reset-btn" data-tooltip="Reset room (R)" aria-label="Reset room">
+          <span aria-hidden="true">↻</span>
+          <span class="btn-text">Reset</span>
+        </button>
+        <button class="icon-btn icon-only" id="sound-btn" data-tooltip="Toggle sound" aria-label="Toggle sound" aria-pressed="true">
           <span id="sound-icon" aria-hidden="true">♪</span>
         </button>
+        <div class="settings-wrap" id="settings-wrap">
+          <button class="icon-btn icon-only" id="settings-btn" data-tooltip="Settings" aria-label="Settings" aria-expanded="false" aria-haspopup="menu">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+          <div class="settings-menu" id="settings-menu" role="menu" hidden>
+            <button type="button" class="settings-menu-item" id="settings-sound-btn" role="menuitem">Toggle Sound Off</button>
+            <button type="button" class="settings-menu-item" id="settings-replay-intro-btn" role="menuitem">Replay Intro</button>
+            <div class="settings-menu-sep" role="separator"></div>
+            <button type="button" class="settings-menu-item is-danger" id="settings-reset-btn" role="menuitem">Reset Game</button>
+          </div>
+        </div>
       </div>
     </header>
 
     <main class="stage-wrap">
       <div class="viewport" id="viewport">
         <canvas id="game-canvas" class="game-canvas" tabindex="0" aria-label="Top-down Element Fusion lab"></canvas>
+        <div class="cutscene-layer" id="cutscene-layer" hidden>
+          <button type="button" class="cutscene-skip" id="cutscene-skip">Skip ⏭</button>
+          <canvas id="cutscene-canvas" class="cutscene-canvas" aria-hidden="true"></canvas>
+          <div class="cutscene-dialog" role="dialog" aria-live="polite">
+            <div class="cutscene-portrait" id="cutscene-portrait" aria-hidden="true"></div>
+            <div class="cutscene-dialog-body">
+              <div class="cutscene-speaker" id="cutscene-speaker">The Collector</div>
+              <p class="cutscene-text" id="cutscene-text"></p>
+            </div>
+            <span class="cutscene-next" id="cutscene-next" hidden aria-hidden="true">▼</span>
+          </div>
+        </div>
         <div class="discover-splash" id="discover-splash" role="status" aria-live="polite" hidden>
           <div class="discover-burst" aria-hidden="true"></div>
           <div class="discover-card">
@@ -77,7 +117,7 @@
         <div class="inst-tile b inst-hover-soft" style="width:56px;height:56px;animation-delay:0.8s"><span class="el-num">5</span><span class="el-symbol" style="font-size:1.4rem">B</span></div>
         <div class="inst-tile c inst-hover-soft" style="width:52px;height:52px;animation-delay:1s"><span class="el-num">6</span><span class="el-symbol" style="font-size:1.3rem">C</span></div>
       </div>
-      <h1 class="start-title" id="start-title">Fusion Factory</h1>
+      <h1 class="start-title" id="start-title">Fusion Escape</h1>
       <button class="btn-primary start-btn" id="start-btn">Start Game</button>
     </div>
   </div>
@@ -95,6 +135,11 @@
       </div>
       <p class="info-fact" id="info-fact"></p>
       <p class="info-recipes" id="info-recipes"></p>
+      <div class="info-nav" id="info-nav">
+        <button type="button" class="info-nav-btn" id="info-prev" aria-label="Previous discovered element">‹ Prev</button>
+        <span class="info-nav-pos" id="info-pos">1 / 1</span>
+        <button type="button" class="info-nav-btn" id="info-next" aria-label="Next discovered element">Next ›</button>
+      </div>
     </div>
   </div>
 
@@ -122,6 +167,65 @@
       <div class="instruction-graphic" id="instruction-graphic" aria-hidden="true"></div>
       <p class="instruction-text" id="instruction-text"></p>
       <button class="btn-primary instruction-btn" id="instruction-close">Got it</button>
+    </div>
+  </div>
+
+  <!-- Lab Notebook modal (review unlocked tips & element powers) -->
+  <div class="modal-backdrop" id="notes-modal" hidden>
+    <div class="modal-card notes-card" role="dialog" aria-modal="true" aria-labelledby="notes-title">
+      <button class="modal-close" id="notes-close" aria-label="Close">×</button>
+      <div class="modal-head-row">
+        <h2 id="notes-title">Lab Notebook</h2>
+      </div>
+      <div class="notes-tabs" id="notes-tabs" role="tablist" aria-label="Notebook sections">
+        <button type="button" class="notes-tab is-active" id="notes-tab-powers" role="tab" aria-selected="true" data-tab="powers">Element Powers</button>
+        <button type="button" class="notes-tab" id="notes-tab-tips" role="tab" aria-selected="false" data-tab="tips">Lab Tips</button>
+      </div>
+      <div class="notes-list" id="notes-list"></div>
+    </div>
+  </div>
+
+  <!-- Inventory modal (square grid of collectible artifacts) -->
+  <div class="modal-backdrop" id="items-modal" hidden>
+    <div class="modal-card items-card" role="dialog" aria-modal="true" aria-labelledby="items-title">
+      <button class="modal-close" id="items-close" aria-label="Close">×</button>
+      <div class="modal-head-row">
+        <h2 id="items-title">Lab Items</h2>
+      </div>
+      <div class="items-square-grid" id="items-chest" aria-label="Collected items"></div>
+      <p class="items-footnote" id="items-footnote">Click any collected item to inspect it.</p>
+    </div>
+  </div>
+
+  <!-- Shared Item Detail sub-modal (shown on first collection & when clicking an item in the chest) -->
+  <div class="modal-backdrop item-detail-backdrop" id="item-detail-modal" hidden>
+    <div class="modal-card item-detail-card" role="dialog" aria-modal="true" aria-labelledby="item-detail-name">
+      <button class="modal-close" id="item-detail-close" aria-label="Close">×</button>
+      <p class="item-detail-kicker" id="item-detail-kicker" hidden>Collected!</p>
+      <div class="item-detail-icon-wrap" id="item-detail-icon-wrap" aria-hidden="true">
+        <span class="item-detail-icon" id="item-detail-icon">🚀</span>
+      </div>
+      <h2 class="item-detail-name" id="item-detail-name">Rocket Fuel Cell</h2>
+      <div class="item-detail-el-row">
+        <span class="item-el-pill" id="item-detail-el">H · 1 · Hydrogen</span>
+      </div>
+      <p class="item-detail-desc" id="item-detail-desc"></p>
+      <button class="btn-primary item-detail-btn" id="item-detail-action">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Scientist unlocked celebration modal -->
+  <div class="modal-backdrop item-detail-backdrop" id="scientist-modal" hidden>
+    <div class="modal-card scientist-unlock-card" role="dialog" aria-modal="true" aria-labelledby="scientist-unlock-title">
+      <p class="item-detail-kicker">New Scientist Unlocked!</p>
+      <div class="scientist-unlock-avatar" id="scientist-unlock-avatar" aria-hidden="true"></div>
+      <h2 class="item-detail-name" id="scientist-unlock-title">You Unlocked Cecilia!</h2>
+      <p class="scientist-unlock-fullname" id="scientist-unlock-fullname">Cecilia Payne-Gaposchkin</p>
+      <p class="item-detail-desc" id="scientist-unlock-bio"></p>
+      <div class="scientist-unlock-actions">
+        <button class="btn-primary" id="scientist-unlock-equip">Play as Cecilia →</button>
+        <button class="btn-secondary" id="scientist-unlock-keep">Continue</button>
+      </div>
     </div>
   </div>
 
@@ -161,11 +265,13 @@
     <button type="button" class="rotate-dismiss-btn" id="rotate-dismiss-btn" aria-label="Dismiss rotate hint">✕</button>
   </div>
 
-  <script src="js/data.js?v=13"></script>
-  <script src="js/levels.js?v=25"></script>
-  <script src="js/audio.js?v=16"></script>
-  <script src="js/renderer.js?v=14"></script>
-  <script src="js/ui.js?v=12"></script>
-  <script src="js/game.js?v=19"></script>
+  <script src="js/data.js?v=14"></script>
+  <script src="js/items.js?v=2"></script>
+  <script src="js/levels.js?v=26"></script>
+  <script src="js/audio.js?v=17"></script>
+  <script src="js/renderer.js?v=15"></script>
+  <script src="js/ui.js?v=13"></script>
+  <script src="js/cutscene.js?v=2"></script>
+  <script src="js/game.js?v=20"></script>
 </body>
 </html>

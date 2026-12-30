@@ -250,25 +250,18 @@
         }
       }
 
-      // Arms (raised overhead when carrying)
-      ctx.strokeStyle = isRobot ? '#94a3b8' : '#e2e8f0';
-      ctx.lineWidth = s * 0.095;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
+      // Arms (only shown raised overhead when carrying an element)
       if (p.carrying !== null) {
+        ctx.strokeStyle = isRobot ? '#94a3b8' : '#e2e8f0';
+        ctx.lineWidth = s * 0.095;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
         ctx.moveTo(drawX - s * 0.22, bodyY);
         ctx.lineTo(drawX - s * 0.24, bodyY - s * 0.34);
         ctx.moveTo(drawX + s * 0.22, bodyY);
         ctx.lineTo(drawX + s * 0.24, bodyY - s * 0.34);
-      } else {
-        const fx = p.fx * s * 0.08;
-        const fy = p.fy * s * 0.08;
-        ctx.moveTo(drawX - s * 0.22, bodyY);
-        ctx.lineTo(drawX - s * 0.26 + fx, bodyY + s * 0.12 + fy);
-        ctx.moveTo(drawX + s * 0.22, bodyY);
-        ctx.lineTo(drawX + s * 0.26 + fx, bodyY + s * 0.12 + fy);
+        ctx.stroke();
       }
-      ctx.stroke();
 
       if (isRobot) {
         // Robot antenna with glowing tip
@@ -460,42 +453,12 @@
           const gx = p.fx * s * 0.045;
           const gy = headY + s * 0.015 + (p.fy > 0 ? s * 0.018 : 0);
 
-          // Soft rosy cheeks
-          ctx.fillStyle = 'rgba(244, 63, 94, 0.15)';
-          ctx.beginPath();
-          ctx.ellipse(drawX - s * 0.09 + gx, gy + s * 0.045, s * 0.036, s * 0.02, 0, 0, Math.PI * 2);
-          ctx.ellipse(drawX + s * 0.09 + gx, gy + s * 0.045, s * 0.036, s * 0.02, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Eyes (sclera + dark iris + specular glint)
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.ellipse(drawX - s * 0.062 + gx, gy, s * 0.033, s * 0.028, 0, 0, Math.PI * 2);
-          ctx.ellipse(drawX + s * 0.062 + gx, gy, s * 0.033, s * 0.028, 0, 0, Math.PI * 2);
-          ctx.fill();
-
+          // Clean retro dot eyes (no sclera, no mouth)
           ctx.fillStyle = '#1e293b';
           ctx.beginPath();
-          ctx.arc(drawX - s * 0.06 + gx * 1.15, gy + s * 0.002, s * 0.02, 0, Math.PI * 2);
-          ctx.arc(drawX + s * 0.06 + gx * 1.15, gy + s * 0.002, s * 0.02, 0, Math.PI * 2);
+          ctx.arc(drawX - s * 0.058 + gx, gy + s * 0.004, s * 0.025, 0, Math.PI * 2);
+          ctx.arc(drawX + s * 0.058 + gx, gy + s * 0.004, s * 0.025, 0, Math.PI * 2);
           ctx.fill();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(drawX - s * 0.068 + gx * 1.15, gy - s * 0.007, s * 0.008, 0, Math.PI * 2);
-          ctx.arc(drawX + s * 0.052 + gx * 1.15, gy - s * 0.007, s * 0.008, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Eyebrows
-          ctx.strokeStyle = ch.id === 'male-einstein' ? '#cbd5e1' : ch.hair;
-          ctx.lineWidth = ch.id === 'niels' || ch.id === 'male-classic' ? 2 : 1.4;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(drawX - s * 0.095 + gx, gy - s * 0.042);
-          ctx.lineTo(drawX - s * 0.032 + gx, gy - s * 0.046);
-          ctx.moveTo(drawX + s * 0.032 + gx, gy - s * 0.046);
-          ctx.lineTo(drawX + s * 0.095 + gx, gy - s * 0.042);
-          ctx.stroke();
 
           // Maxwell contoured Victorian beard & mustache
           if (ch.id === 'maxwell') {
@@ -531,13 +494,6 @@
             ctx.ellipse(drawX + gx, gy + s * 0.082, s * 0.098, s * 0.032, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
-          } else {
-            // Subtle warm smile for Niels, Marie, Cecilia
-            ctx.strokeStyle = ch.id === 'female-bob' || ch.id === 'female-pony' ? '#b56565' : '#9e6b4f';
-            ctx.lineWidth = 1.3;
-            ctx.beginPath();
-            ctx.arc(drawX + gx, gy + s * 0.068, s * 0.042, 0.15 * Math.PI, 0.85 * Math.PI);
-            ctx.stroke();
           }
         }
       }
@@ -551,41 +507,44 @@
     }
 
     function drawFlagTile(x, y, s, open, now) {
-      ctx.fillStyle = open ? '#122b25' : '#0f182e';
+      // Fabrication pedestal (replaces the old checkered flag)
+      ctx.fillStyle = open ? '#112924' : '#0c1428';
       ctx.fillRect(x, y, s, s);
-      ctx.strokeStyle = open ? 'rgba(255, 209, 102, 0.65)' : 'rgba(148, 179, 255, 0.14)';
+      ctx.strokeStyle = open ? 'rgba(255, 209, 102, 0.7)' : 'rgba(148, 179, 255, 0.16)';
       ctx.lineWidth = 2;
       ctx.strokeRect(x + 2, y + 2, s - 4, s - 4);
 
-      const poleX = x + s * 0.34;
-      const poleTop = y + s * 0.18;
-      const poleBot = y + s * 0.82;
-      const wave = Math.sin(now * 0.006) * (s * 0.03);
+      const cx = x + s * 0.5;
+      const cy = y + s * 0.5;
+      const pulse = 0.5 + 0.5 * Math.sin(now * 0.006);
 
-      ctx.fillStyle = open ? '#ffd166' : '#475569';
-      ctx.beginPath();
-      ctx.ellipse(poleX, poleBot, s * 0.14, s * 0.06, 0, 0, Math.PI * 2);
-      ctx.fill();
+      if (open) {
+        const glow = ctx.createRadialGradient(cx, cy, s * 0.05, cx, cy, s * 0.44);
+        glow.addColorStop(0, `rgba(255, 209, 102, ${0.28 + pulse * 0.16})`);
+        glow.addColorStop(1, 'rgba(74, 222, 128, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, s * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 3;
+      // Pedestal ring
+      ctx.save();
+      ctx.strokeStyle = open ? 'rgba(255, 209, 102, 0.85)' : 'rgba(148, 179, 255, 0.28)';
+      ctx.lineWidth = open ? 2.2 : 1.5;
+      if (!open) ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(poleX, poleBot);
-      ctx.lineTo(poleX, poleTop);
+      ctx.arc(cx, cy, s * 0.3, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.restore();
 
-      ctx.fillStyle = open ? '#4ade80' : '#f59e0b';
-      ctx.beginPath();
-      ctx.moveTo(poleX, poleTop);
-      ctx.lineTo(poleX + s * 0.42, poleTop + s * 0.14 + wave);
-      ctx.lineTo(poleX, poleTop + s * 0.3);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#ffd166';
-      ctx.beginPath();
-      ctx.arc(poleX, poleTop, 3.5, 0, Math.PI * 2);
-      ctx.fill();
+      if (!open) {
+        // Subtle inner emitter core when waiting for fabrication
+        ctx.fillStyle = 'rgba(148, 179, 255, 0.22)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, s * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     function drawConveyorTile(x, y, s, cv, powered, now) {
@@ -1123,6 +1082,79 @@
             ctx.arc(x + s * ((gx * 37 + gy * 17) % 60 + 20) / 100, y + s * ((gx * 23 + gy * 41) % 60 + 20) / 100, 1.6, 0, Math.PI * 2);
             ctx.arc(x + s * ((gx * 13 + gy * 53) % 65 + 18) / 100, y + s * ((gx * 47 + gy * 11) % 65 + 18) / 100, 1.1, 0, Math.PI * 2);
             ctx.fill();
+          } else if (api.isWoodDoor(gx, gy)) {
+            // Rickety, tacked-together wooden barricade door (blast with S (16))
+            ctx.fillStyle = '#090d18';
+            ctx.fillRect(x, y, s, s);
+            ctx.save();
+            // Slightly uneven horizontal wooden planks with dark gaps between them
+            const planks = [
+              { py: 0.08, ph: 0.22, px: 0.06, pw: 0.88, rot: -0.025, col: '#92400e' },
+              { py: 0.34, ph: 0.23, px: 0.04, pw: 0.91, rot: 0.02, col: '#78350f' },
+              { py: 0.62, ph: 0.24, px: 0.08, pw: 0.86, rot: -0.018, col: '#9a3412' }
+            ];
+            for (const pl of planks) {
+              ctx.save();
+              ctx.translate(x + (pl.px + pl.pw / 2) * s, y + (pl.py + pl.ph / 2) * s);
+              ctx.rotate(pl.rot);
+              ctx.fillStyle = pl.col;
+              ctx.strokeStyle = '#3b1706';
+              ctx.lineWidth = 1.6;
+              ctx.fillRect((-pl.pw / 2) * s, (-pl.ph / 2) * s, pl.pw * s, pl.ph * s);
+              ctx.strokeRect((-pl.pw / 2) * s, (-pl.ph / 2) * s, pl.pw * s, pl.ph * s);
+              // Subtle wood grain scratch
+              ctx.strokeStyle = 'rgba(254, 215, 170, 0.16)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo((-pl.pw * 0.38) * s, 0);
+              ctx.lineTo((pl.pw * 0.34) * s, 0);
+              ctx.stroke();
+              ctx.restore();
+            }
+            // Crooked diagonal tacked-on cross-brace board
+            ctx.save();
+            ctx.translate(x + s * 0.5, y + s * 0.5);
+            ctx.rotate(-0.68);
+            ctx.fillStyle = '#b45309';
+            ctx.strokeStyle = '#3b1706';
+            ctx.lineWidth = 1.6;
+            ctx.fillRect(-s * 0.48, -s * 0.095, s * 0.96, s * 0.19);
+            ctx.strokeRect(-s * 0.48, -s * 0.095, s * 0.96, s * 0.19);
+            // Silver nail heads tacking the planks together
+            ctx.fillStyle = '#cbd5e1';
+            for (const nx of [-0.36, 0, 0.36]) {
+              ctx.beginPath();
+              ctx.arc(nx * s, 0, 2.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+            ctx.restore();
+          } else if (api.isToxicWater(gx, gy)) {
+            // Bubbling murky acid-green toxic water (purify with Cl (17))
+            const tGrad = ctx.createLinearGradient(x, y, x, y + s);
+            tGrad.addColorStop(0, '#14532d');
+            tGrad.addColorStop(1, '#052e16');
+            ctx.fillStyle = tGrad;
+            ctx.fillRect(x, y, s, s);
+            ctx.strokeStyle = 'rgba(132, 204, 22, 0.24)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
+            const waveShift = Math.sin(now * 0.0035 + gx * 1.1 + gy * 1.4) * 3.5;
+            ctx.strokeStyle = 'rgba(163, 230, 53, 0.42)';
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x + s * 0.18 + waveShift, y + s * 0.34);
+            ctx.quadraticCurveTo(x + s * 0.5 + waveShift, y + s * 0.26, x + s * 0.82 + waveShift, y + s * 0.34);
+            ctx.moveTo(x + s * 0.22 - waveShift, y + s * 0.7);
+            ctx.quadraticCurveTo(x + s * 0.5 - waveShift, y + s * 0.62, x + s * 0.78 - waveShift, y + s * 0.7);
+            ctx.stroke();
+            // Rising toxic lime bubbles
+            const bp = ((now * 0.0012 + gx * 0.37 + gy * 0.61) % 1);
+            ctx.fillStyle = `rgba(190, 242, 100, ${0.65 * (1 - bp)})`;
+            ctx.beginPath();
+            ctx.arc(x + s * (((gx * 29 + gy * 17) % 52 + 24) / 100), y + s * (0.76 - bp * 0.48), 2.3 + bp * 1.4, 0, Math.PI * 2);
+            ctx.fill();
           } else if (api.isWater(gx, gy)) {
             // Shimmering deep-cyan water channel (requires Na (11) to float across)
             const wGrad = ctx.createLinearGradient(x, y, x, y + s);
@@ -1216,6 +1248,45 @@
           b.z,
           1
         );
+      }
+
+      if (state.spawnedItem) {
+        const si = state.spawnedItem;
+        const t = Math.min(1, si.t);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const ix = (si.fromX + (si.x - si.fromX) * ease + 0.5) * s;
+        const arc = Math.sin(t * Math.PI) * s * 0.55;
+        const bob = t >= 1 ? Math.sin(now * 0.006) * 4 : 0;
+        const iy = (si.fromY + (si.y - si.fromY) * ease + 0.5) * s - arc + bob;
+        const el = EF.ELEMENTS[si.z];
+
+        ctx.save();
+        // Warm golden collectible halo
+        const pulse = 0.24 + Math.sin(now * 0.007) * 0.08;
+        ctx.fillStyle = `rgba(255, 209, 102, ${pulse})`;
+        ctx.beginPath();
+        ctx.arc(ix, iy, s * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(10, 17, 34, 0.9)';
+        ctx.strokeStyle = el ? el.bg1 : '#ffd166';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(ix, iy, s * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        const itemImg = EF.getItemImage ? EF.getItemImage(si.item.id) : null;
+        if (itemImg) {
+          const iconSize = s * 0.56;
+          ctx.drawImage(itemImg, ix - iconSize / 2, iy - iconSize / 2, iconSize, iconSize);
+        } else {
+          ctx.font = `${Math.round(s * 0.42)}px system-ui, -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(si.item.icon, ix, iy + 1);
+        }
+        ctx.restore();
       }
 
       drawBots(state.bots, state, s, now);

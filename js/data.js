@@ -5,7 +5,7 @@
 
   EF.GRID_COLS = 13;
   EF.GRID_ROWS = 7;
-  EF.MAX_ELEMENT_Z = 17; // Levels 1-17 cover H through Cl; 18+ coming soon
+  EF.MAX_ELEMENT_Z = 18; // Levels 1-18 cover H through Ar; 19+ coming soon
 
   // Named atomic numbers for element powers & special mechanics
   EF.Z = {
@@ -25,7 +25,8 @@
     Si: 14,
     P: 15,
     S: 16,
-    Cl: 17
+    Cl: 17,
+    Ar: 18
   };
 
   EF.isTouchUI = function isTouchUI() {
@@ -40,99 +41,209 @@
     {
       z: 1, sym: 'H', name: 'Hydrogen', catLabel: 'Reactive Nonmetal',
       bg1: '#b8f6ff', bg2: '#38bdf8', fg: '#042031', glow: 'rgba(56, 189, 248, 0.45)',
-      fact: 'The lightest and most abundant element in the universe — fuel for every star.'
+      fact: 'The lightest and most abundant element in the universe — fuel for every star.',
+      item: {
+        id: 'rocket-fuel',
+        icon: '🚀',
+        name: 'Hydrogen Fuel Tank',
+        desc: 'Pressurized liquid hydrogen fuels real rockets into orbit, leaving only pure water vapor behind.'
+      }
     },
     {
       z: 2, sym: 'He', name: 'Helium', catLabel: 'Noble Gas',
       bg1: '#ffe89e', bg2: '#f59e0b', fg: '#2b1600', glow: 'rgba(245, 158, 11, 0.45)',
       fact: 'Named after Helios, the Greek sun god. Real stars fuse hydrogen into helium!',
-      power: 'Carry Helium to float across gaps.'
+      power: 'Carry Helium to float across gaps.',
+      item: {
+        id: 'helium-balloon',
+        icon: '🎈',
+        name: 'Helium Balloon',
+        desc: 'Lighter than air and completely non-flammable — perfect for party balloons and blimps.'
+      }
     },
     {
       z: 3, sym: 'Li', name: 'Lithium', catLabel: 'Alkali Metal',
       bg1: '#ffc2cc', bg2: '#f43f5e', fg: '#2f030d', glow: 'rgba(244, 63, 94, 0.42)',
       fact: 'The lightest solid metal — forged in trace amounts right after the Big Bang.',
-      power: 'Load into a battery (⚡) to power conveyor belts.'
+      power: 'Load into a battery (⚡) to power conveyor belts.',
+      item: {
+        id: 'lithium-battery',
+        icon: '🔋',
+        name: 'Lithium-Ion Battery',
+        desc: 'Lightweight and energy-dense — rechargeable lithium batteries power phones, laptops, and EVs.'
+      }
     },
     {
       z: 4, sym: 'Be', name: 'Beryllium', catLabel: 'Alkaline Earth',
       bg1: '#b7f7d4', bg2: '#10b981', fg: '#03291b', glow: 'rgba(16, 185, 129, 0.42)',
-      fact: 'In stars, two helium nuclei briefly form beryllium before catching another helium.'
+      fact: 'In stars, two helium nuclei briefly form beryllium before catching another helium.',
+      item: {
+        id: 'emerald-gem',
+        icon: '💎',
+        name: 'Emerald Gem',
+        desc: 'Emeralds and aquamarines are crystals of beryl, a mineral built around beryllium atoms.'
+      }
     },
     {
       z: 5, sym: 'B', name: 'Boron', catLabel: 'Metalloid',
       bg1: '#a7f3e8', bg2: '#14b8a6', fg: '#042925', glow: 'rgba(20, 184, 166, 0.42)',
-      fact: 'Cosmic rays smashing into heavier atoms in space create most of the universe’s boron.'
+      fact: 'Cosmic rays smashing into heavier atoms in space create most of the universe’s boron.',
+      item: {
+        id: 'lab-beaker',
+        icon: '🧪',
+        name: 'Lab Beaker',
+        desc: 'Borosilicate glass uses boron so lab beakers can handle sudden heat without cracking.'
+      }
     },
     {
       z: 6, sym: 'C', name: 'Carbon', catLabel: 'Nonmetal',
       bg1: '#cbd5e1', bg2: '#475569', fg: '#0b1120', glow: 'rgba(148, 163, 184, 0.45)',
       fact: 'The backbone of all known life — forged inside aging stars.',
-      power: 'Carbon Fiber — carry Carbon for a 135% speed boost!'
+      power: 'Carbon Fiber — carry Carbon for a 135% speed boost!',
+      item: {
+        id: 'diamond',
+        icon: '💎',
+        name: 'Carbon Diamond',
+        desc: 'Under extreme heat and pressure deep underground, pure carbon atoms lock into Earth’s hardest crystal.'
+      }
     },
     {
       z: 7, sym: 'N', name: 'Nitrogen', catLabel: 'Nonmetal',
       bg1: '#a5d8ff', bg2: '#2563eb', fg: '#08183d', glow: 'rgba(59, 130, 246, 0.45)',
-      fact: 'Makes up 78% of Earth’s atmosphere and drives the CNO fusion cycle in massive stars.'
+      fact: 'Makes up 78% of Earth’s atmosphere and drives the CNO fusion cycle in massive stars.',
+      item: {
+        id: 'plant-fertilizer',
+        icon: '🌱',
+        name: 'Plant Fertilizer',
+        desc: 'Plants need nitrogen to build leaves and proteins — nitrogen fertilizer helps feed the whole world.'
+      }
     },
     {
       z: 8, sym: 'O', name: 'Oxygen', catLabel: 'Nonmetal',
       bg1: '#99f6e4', bg2: '#0891b2', fg: '#04252e', glow: 'rgba(6, 182, 212, 0.46)',
       fact: 'Essential for breathing and water — the third most abundant element in the cosmos.',
-      power: 'Carry Oxygen to breathe inside starry vacuum rooms.'
+      power: 'Carry Oxygen to breathe inside starry vacuum rooms.',
+      item: {
+        id: 'astronaut-helmet',
+        icon: '👨‍🚀',
+        name: 'Astronaut Helmet',
+        desc: 'Spacesuits pump pure, breathable oxygen inside the helmet so astronauts can explore the vacuum of space.'
+      }
     },
     {
       z: 9, sym: 'F', name: 'Fluorine', catLabel: 'Halogen',
       bg1: '#e6f99f', bg2: '#84cc16', fg: '#1a2a02', glow: 'rgba(132, 204, 22, 0.44)',
-      fact: 'The most chemically reactive element on the entire periodic table.'
+      fact: 'The most chemically reactive element on the entire periodic table.',
+      item: {
+        id: 'fluoride-toothpaste',
+        icon: '🪥',
+        name: 'Fluoride Toothpaste',
+        desc: 'Tiny amounts of fluoride strengthen tooth enamel and help shield teeth against cavities.'
+      }
     },
     {
       z: 10, sym: 'Ne', name: 'Neon', catLabel: 'Noble Gas',
       bg1: '#ffb8df', bg2: '#ec4899', fg: '#2e051a', glow: 'rgba(236, 72, 153, 0.5)',
       fact: 'A noble gas famous for its blazing red-orange glow in glass discharge tubes.',
-      power: 'Carry Neon as a glowing lantern to light up dark rooms.'
+      power: 'Carry Neon as a glowing lantern to light up dark rooms.',
+      item: {
+        id: 'neon-sign',
+        icon: '🦩',
+        name: 'Neon Flamingo Sign',
+        desc: 'Electricity running through neon gas inside bent glass tubes creates a bright, iconic glow.'
+      }
     },
     {
       z: 11, sym: 'Na', name: 'Sodium', catLabel: 'Alkali Metal',
       bg1: '#fecdd3', bg2: '#e11d48', fg: '#310410', glow: 'rgba(225, 29, 72, 0.44)',
       fact: 'A soft, silvery metal that fizzes dramatically on contact with water.',
-      power: 'Carry Sodium to float across water.'
+      power: 'Carry Sodium to float across water.',
+      item: {
+        id: 'salt-shaker',
+        icon: '🧂',
+        name: 'Table Salt Shaker',
+        desc: 'Reactive sodium bonds with chlorine to form sodium chloride — everyday table salt!'
+      }
     },
     {
       z: 12, sym: 'Mg', name: 'Magnesium', catLabel: 'Alkaline Earth',
       bg1: '#bbf7d0', bg2: '#16a34a', fg: '#052e16', glow: 'rgba(22, 163, 74, 0.44)',
-      fact: 'Sits at the heart of every chlorophyll molecule powering photosynthesis.'
+      fact: 'Sits at the heart of every chlorophyll molecule powering photosynthesis.',
+      item: {
+        id: 'magnesium-sparkler',
+        icon: '🎇',
+        name: 'Magnesium Sparkler',
+        desc: 'Burning magnesium shines with a dazzling white brilliance used in fireworks and sparklers.'
+      }
     },
     {
       z: 13, sym: 'Al', name: 'Aluminum', catLabel: 'Post-transition Metal',
       bg1: '#e2e8f0', bg2: '#94a3b8', fg: '#0f172a', glow: 'rgba(148, 163, 184, 0.42)',
-      fact: 'The most abundant metal in Earth’s crust — light, strong, and infinitely recyclable.'
+      fact: 'The most abundant metal in Earth’s crust — light, strong, and infinitely recyclable.',
+      item: {
+        id: 'soda-can',
+        icon: '🥫',
+        name: 'Aluminum Soda Can',
+        desc: 'Feather-light, rust-proof, and infinitely recyclable — billions of drink cans are made of aluminum.'
+      }
     },
     {
       z: 14, sym: 'Si', name: 'Silicon', catLabel: 'Metalloid',
       bg1: '#a5f3fc', bg2: '#0284c7', fg: '#062033', glow: 'rgba(2, 132, 199, 0.46)',
       fact: 'Powers computer chips, solar panels, and most of Earth’s sandy beaches.',
-      power: 'Load into a computer terminal (💻) to activate and control a bulldozer bot.'
+      power: 'Load into a computer terminal (💻) to activate and control a bulldozer bot.',
+      item: {
+        id: 'silicon-chip',
+        icon: '🖥️',
+        name: 'Silicon Microchip',
+        desc: 'Ultra-pure silicon wafers form the microscopic transistors inside every computer and phone.'
+      }
     },
     {
       z: 15, sym: 'P', name: 'Phosphorus', catLabel: 'Nonmetal',
       bg1: '#fed7aa', bg2: '#f97316', fg: '#321202', glow: 'rgba(249, 115, 22, 0.46)',
-      fact: 'Its name means “light-bearer.” It holds together DNA’s sugar-phosphate backbone.'
+      fact: 'Its name means “light-bearer.” It holds together DNA’s sugar-phosphate backbone.',
+      item: {
+        id: 'safety-match',
+        icon: '🔥',
+        name: 'Safety Match',
+        desc: 'Red phosphorus on the striker strip ignites with a quick strike to light safety matches.'
+      }
     },
     {
       z: 16, sym: 'S', name: 'Sulfur', catLabel: 'Nonmetal',
       bg1: '#fef08a', bg2: '#ca8a04', fg: '#2a1d00', glow: 'rgba(234, 179, 8, 0.48)',
-      fact: 'Bright yellow crystals near volcanoes — formed in stars by fusing two oxygen nuclei.'
+      fact: 'Bright yellow crystals near volcanoes — formed in stars by fusing two oxygen nuclei.',
+      power: 'Drop or push Sulfur into rickety wooden doors to blast them open.',
+      item: {
+        id: 'volcano-crystal',
+        icon: '🌋',
+        name: 'Volcanic Sulfur Crystal',
+        desc: 'Bright yellow sulfur crystals form naturally around volcanic vents and hot springs.'
+      }
     },
     {
       z: 17, sym: 'Cl', name: 'Chlorine', catLabel: 'Halogen',
       bg1: '#d9f99d', bg2: '#65a30d', fg: '#1a2e05', glow: 'rgba(101, 163, 13, 0.44)',
-      fact: 'Pairs with sodium to make everyday table salt (NaCl).'
+      fact: 'Pairs with sodium to make everyday table salt (NaCl).',
+      power: 'Drop Chlorine into toxic green water to purify it into safe swimming water.',
+      item: {
+        id: 'vinyl-record',
+        icon: '💿',
+        name: 'Vinyl Record',
+        desc: 'Vinyl records are pressed from PVC (polyvinyl chloride) — a durable plastic made over half from chlorine!'
+      }
     },
     {
       z: 18, sym: 'Ar', name: 'Argon', catLabel: 'Noble Gas',
       bg1: '#ddd6fe', bg2: '#8b5cf6', fg: '#1d0d40', glow: 'rgba(139, 92, 246, 0.48)',
-      fact: 'Almost 1% of the air you breathe is inert argon gas.'
+      fact: 'Almost 1% of the air you breathe is inert argon gas.',
+      item: {
+        id: 'argon-bulb',
+        icon: '💡',
+        name: 'Argon Light Bulb',
+        desc: 'Inert argon gas fills classic light bulbs so the white-hot tungsten filament doesn’t burn up.'
+      }
     },
     {
       z: 19, sym: 'K', name: 'Potassium', catLabel: 'Alkali Metal',
@@ -147,13 +258,41 @@
   ];
 
   EF.CHARACTERS = [
-    { id: 'niels', name: 'Niels', skin: '#f7d5ba', skinStroke: '#a16c49', hair: '#524944', tie: '#475569' },
-    { id: 'male-einstein', name: 'Albert', skin: '#f5d0b5', skinStroke: '#a16207', hair: '#e5e7eb', tie: '#f59e0b' },
-    { id: 'female-bob', name: 'Marie', skin: '#f3d4bc', skinStroke: '#9c6e4e', hair: '#4a2b20', tie: '#14b8a6' },
-    { id: 'female-pony', name: 'Cecilia', skin: '#fde2c4', skinStroke: '#b47449', hair: '#9c6d3b', tie: '#f43f5e' },
-    { id: 'robot', name: 'Unit-E', skin: '#cbd5e1', skinStroke: '#475569', hair: '#38bdf8', tie: '#22d3ee' },
-    { id: 'maxwell', name: 'Maxwell', skin: '#f4cfb3', skinStroke: '#9a6845', hair: '#3f2e25', tie: '#dc2626', unlockLevel: 5 },
-    { id: 'male-classic', name: 'Dmitri', skin: '#f5cfb0', skinStroke: '#9a6b47', hair: '#5c4b41', tie: '#38bdf8', unlockLevel: 12 }
+    {
+      id: 'niels', name: 'Niels', fullName: 'Niels Bohr',
+      bio: 'Built the Bohr model of the hydrogen atom, revealing how electrons jump between energy levels.',
+      skin: '#f7d5ba', skinStroke: '#a16c49', hair: '#524944', tie: '#475569'
+    },
+    {
+      id: 'female-pony', name: 'Cecilia', fullName: 'Cecilia Payne-Gaposchkin',
+      bio: 'Proved that stars are made overwhelmingly of hydrogen and helium, transforming modern astronomy.',
+      skin: '#fde2c4', skinStroke: '#b47449', hair: '#9c6d3b', tie: '#f43f5e', unlockLevel: 2
+    },
+    {
+      id: 'maxwell', name: 'Maxwell', fullName: 'James Clerk Maxwell',
+      bio: 'Unified electricity, magnetism, and light into a single theory of electromagnetic waves.',
+      skin: '#f4cfb3', skinStroke: '#9a6845', hair: '#3f2e25', tie: '#dc2626', unlockLevel: 10
+    },
+    {
+      id: 'robot', name: 'Unit-E', fullName: 'Unit-E',
+      bio: 'A silicon-powered lab automaton built to haul heavy elements and assist with fusion experiments.',
+      skin: '#cbd5e1', skinStroke: '#475569', hair: '#38bdf8', tie: '#22d3ee', unlockLevel: 14
+    },
+    {
+      id: 'male-classic', name: 'Dmitri', fullName: 'Dmitri Mendeleev',
+      bio: 'Created the Periodic Table of Elements and boldly predicted undiscovered elements from its gaps.',
+      skin: '#f5cfb0', skinStroke: '#9a6b47', hair: '#5c4b41', tie: '#38bdf8', unlockLevel: 18
+    },
+    {
+      id: 'female-bob', name: 'Marie', fullName: 'Marie Curie',
+      bio: 'Pioneered research on radioactivity and discovered the elements polonium and radium.',
+      skin: '#f3d4bc', skinStroke: '#9c6e4e', hair: '#4a2b20', tie: '#14b8a6', unlockLevel: 84
+    },
+    {
+      id: 'male-einstein', name: 'Albert', fullName: 'Albert Einstein',
+      bio: 'Showed that mass and energy are linked by E = mc² — the physics that powers fusion inside stars.',
+      skin: '#f5d0b5', skinStroke: '#a16207', hair: '#e5e7eb', tie: '#f59e0b', unlockLevel: 99
+    }
   ];
 
   // Periodic table coordinates: [atomicNumber, symbol, column(1-18), row(1-5)]

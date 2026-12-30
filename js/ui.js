@@ -8,6 +8,8 @@
       viewport: document.getElementById('viewport'),
       canvas: document.getElementById('game-canvas'),
       levelSubtitle: document.getElementById('level-subtitle'),
+      carryChip: document.getElementById('carry-chip'),
+      carryBadge: document.getElementById('carry-badge'),
       speedChip: document.getElementById('speed-chip'),
       carryLabel: document.getElementById('carry-label'),
       speedValue: document.getElementById('speed-value'),
@@ -17,10 +19,18 @@
       discoverSplash: document.getElementById('discover-splash'),
       discoverTile: document.getElementById('discover-tile'),
       discoverTitle: document.getElementById('discover-title'),
+      notesBtn: document.getElementById('notes-btn'),
+      itemsBtn: document.getElementById('items-btn'),
       resetBtn: document.getElementById('reset-btn'),
       levelsBtn: document.getElementById('levels-btn'),
       soundBtn: document.getElementById('sound-btn'),
       soundIcon: document.getElementById('sound-icon'),
+      settingsWrap: document.getElementById('settings-wrap'),
+      settingsBtn: document.getElementById('settings-btn'),
+      settingsMenu: document.getElementById('settings-menu'),
+      settingsSoundBtn: document.getElementById('settings-sound-btn'),
+      settingsReplayIntroBtn: document.getElementById('settings-replay-intro-btn'),
+      settingsResetBtn: document.getElementById('settings-reset-btn'),
       discoveryStrip: document.getElementById('discovery-strip'),
       discoveryCount: document.getElementById('discovery-count'),
       infoModal: document.getElementById('info-modal'),
@@ -30,6 +40,10 @@
       infoMeta: document.getElementById('info-meta'),
       infoFact: document.getElementById('info-fact'),
       infoRecipes: document.getElementById('info-recipes'),
+      infoNav: document.getElementById('info-nav'),
+      infoPrev: document.getElementById('info-prev'),
+      infoNext: document.getElementById('info-next'),
+      infoPos: document.getElementById('info-pos'),
       levelsModal: document.getElementById('levels-modal'),
       levelsClose: document.getElementById('levels-close'),
       levelsTitle: document.getElementById('levels-title'),
@@ -43,6 +57,31 @@
       instructionGraphic: document.getElementById('instruction-graphic'),
       instructionText: document.getElementById('instruction-text'),
       instructionClose: document.getElementById('instruction-close'),
+      notesModal: document.getElementById('notes-modal'),
+      notesClose: document.getElementById('notes-close'),
+      notesTabPowers: document.getElementById('notes-tab-powers'),
+      notesTabTips: document.getElementById('notes-tab-tips'),
+      notesList: document.getElementById('notes-list'),
+      itemsModal: document.getElementById('items-modal'),
+      itemsClose: document.getElementById('items-close'),
+      itemsChest: document.getElementById('items-chest'),
+      itemsFootnote: document.getElementById('items-footnote'),
+      itemDetailModal: document.getElementById('item-detail-modal'),
+      itemDetailClose: document.getElementById('item-detail-close'),
+      itemDetailKicker: document.getElementById('item-detail-kicker'),
+      itemDetailIconWrap: document.getElementById('item-detail-icon-wrap'),
+      itemDetailIcon: document.getElementById('item-detail-icon'),
+      itemDetailName: document.getElementById('item-detail-name'),
+      itemDetailEl: document.getElementById('item-detail-el'),
+      itemDetailDesc: document.getElementById('item-detail-desc'),
+      itemDetailAction: document.getElementById('item-detail-action'),
+      scientistModal: document.getElementById('scientist-modal'),
+      scientistAvatar: document.getElementById('scientist-unlock-avatar'),
+      scientistTitle: document.getElementById('scientist-unlock-title'),
+      scientistFullname: document.getElementById('scientist-unlock-fullname'),
+      scientistBio: document.getElementById('scientist-unlock-bio'),
+      scientistEquipBtn: document.getElementById('scientist-unlock-equip'),
+      scientistKeepBtn: document.getElementById('scientist-unlock-keep'),
       startScreen: document.getElementById('start-screen'),
       startBtn: document.getElementById('start-btn'),
       winModal: document.getElementById('win-modal'),
@@ -87,6 +126,10 @@
         !dom.infoModal.hidden ||
         !dom.levelsModal.hidden ||
         !dom.instructionModal.hidden ||
+        !dom.notesModal.hidden ||
+        !dom.itemsModal.hidden ||
+        !dom.itemDetailModal.hidden ||
+        !dom.scientistModal.hidden ||
         !dom.winModal.hidden
       );
     }
@@ -192,10 +235,7 @@
           <path d="M29.5 31.2 Q33.2 29.6 36.8 31.1" fill="none" stroke="#3f3733" stroke-width="2.1" stroke-linecap="round"/>
           <path d="M43.2 31.1 Q46.8 29.6 50.5 31.2" fill="none" stroke="#3f3733" stroke-width="2.1" stroke-linecap="round"/>
         `;
-        faceDetails = `
-          <path d="M35.5 44.5 Q40 46.6 44.5 44.5" fill="none" stroke="#9e6b4f" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M35 24.5 Q40 23.8 45 24.5" fill="none" stroke="#c89674" stroke-width="0.9" stroke-linecap="round" opacity="0.55"/>
-        `;
+        faceDetails = ``;
         collarDetail = `
           <polygon points="33,57 40,60.5 33,64" fill="${ch.tie}" stroke="#1e293b" stroke-width="0.8"/>
           <polygon points="47,57 40,60.5 47,64" fill="${ch.tie}" stroke="#1e293b" stroke-width="0.8"/>
@@ -258,9 +298,7 @@
           <path d="M30 31.3 Q33.3 29.8 36.5 31.2" fill="none" stroke="#3b2218" stroke-width="1.4" stroke-linecap="round"/>
           <path d="M43.5 31.2 Q46.7 29.8 50 31.3" fill="none" stroke="#3b2218" stroke-width="1.4" stroke-linecap="round"/>
         `;
-        faceDetails = `
-          <path d="M36 44.3 Q40 46.3 44 44.3" fill="none" stroke="#b56565" stroke-width="1.5" stroke-linecap="round"/>
-        `;
+        faceDetails = ``;
         collarDetail = `
           <!-- High Victorian teal collar under coat -->
           <rect x="34" y="51.5" width="12" height="7" rx="2.5" fill="#0f766e"/>
@@ -285,9 +323,7 @@
           <path d="M30 31.3 Q33.2 29.8 36.4 31.1" fill="none" stroke="#6b4420" stroke-width="1.35" stroke-linecap="round"/>
           <path d="M43.6 31.1 Q46.8 29.8 50 31.3" fill="none" stroke="#6b4420" stroke-width="1.35" stroke-linecap="round"/>
         `;
-        faceDetails = `
-          <path d="M35.4 43.8 Q40 47 44.6 43.8" fill="none" stroke="#c25e66" stroke-width="1.6" stroke-linecap="round"/>
-        `;
+        faceDetails = ``;
         collarDetail = `
           <polygon points="36.5,58 43.5,58 42.5,73 40,76 37.5,73" fill="${ch.tie}"/>
           <circle cx="40" cy="60.5" r="2.6" fill="#fb7185"/>
@@ -311,7 +347,6 @@
           <path d="M29 48.5 Q40 53.5 51 48.5" fill="none" stroke="#5c4033" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>
           <!-- Mustache -->
           <path d="M32 43.2 Q36 40.8 40 42 Q44 40.8 48 43.2 Q45 45.4 40 44.3 Q35 45.4 32 43.2 Z" fill="#52392d"/>
-          <path d="M37 45.6 Q40 46.8 43 45.6" fill="none" stroke="#c89072" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>
         `;
         collarDetail = `
           <polygon points="37.5,58 42.5,58 43.8,74 40,77 36.2,74" fill="${ch.tie}"/>
@@ -378,19 +413,9 @@
           <ellipse cx="56.5" cy="35.5" rx="2.6" ry="3.8" fill="${skinShadow}" stroke="${ch.skinStroke}" stroke-width="1"/>
           <!-- Head -->
           <ellipse cx="40" cy="34.5" rx="16.2" ry="17.5" fill="url(#${gid}-skin)" stroke="${ch.skinStroke}" stroke-width="1.2"/>
-          <!-- Subtle warm cheeks -->
-          <ellipse cx="30.5" cy="39.2" rx="3.2" ry="1.8" fill="#f43f5e" opacity="0.14"/>
-          <ellipse cx="49.5" cy="39.2" rx="3.2" ry="1.8" fill="#f43f5e" opacity="0.14"/>
-          <!-- Expressive eyes -->
-          <ellipse cx="33.5" cy="34.8" rx="2.7" ry="2.3" fill="#ffffff"/>
-          <ellipse cx="46.5" cy="34.8" rx="2.7" ry="2.3" fill="#ffffff"/>
-          <circle cx="33.7" cy="34.9" r="1.55" fill="#1e293b"/>
-          <circle cx="46.3" cy="34.9" r="1.55" fill="#1e293b"/>
-          <circle cx="33" cy="34.2" r="0.6" fill="#ffffff"/>
-          <circle cx="45.6" cy="34.2" r="0.6" fill="#ffffff"/>
-          <!-- Nose -->
-          <path d="M40 35.8 L39.2 39.6 Q40 40.4 41 39.6" fill="none" stroke="${ch.skinStroke}" stroke-width="1.15" stroke-linecap="round" opacity="0.72"/>
-          ${brows}
+          <!-- Clean retro dot eyes (no mouth) -->
+          <circle cx="33.5" cy="35" r="2.3" fill="#1e293b"/>
+          <circle cx="46.5" cy="35" r="2.3" fill="#1e293b"/>
           ${hairFront}
           ${faceDetails}
         </g>
@@ -756,6 +781,35 @@
           </div>
         `;
       }
+      if (kind === 'sulfur-blast') {
+        return `
+          <div class="inst-row" style="gap:12px">
+            <div class="inst-tile inst-push-nudge" style="--tile-bg1:#fef08a;--tile-bg2:#ca8a04;--tile-fg:#2a1d00;width:56px;height:56px;border-radius:12px">
+              <span class="el-num">16</span><span class="el-symbol" style="font-size:1.45rem">S</span>
+            </div>
+            <span class="inst-op" style="color:#fef08a">💥</span>
+            <div style="width:54px;height:56px;border-radius:8px;background:#78350f;border:2px solid #3b1706;display:flex;flex-direction:column;justify-content:space-evenly;padding:4px;position:relative;overflow:hidden">
+              <div style="height:10px;background:#92400e;border:1px solid #3b1706;transform:rotate(-2deg)"></div>
+              <div style="height:10px;background:#9a3412;border:1px solid #3b1706;transform:rotate(2deg)"></div>
+              <div style="height:10px;background:#b45309;border:1px solid #3b1706;transform:rotate(-1deg)"></div>
+            </div>
+          </div>
+        `;
+      }
+      if (kind === 'chlorine-pool') {
+        return `
+          <div class="inst-row" style="gap:12px">
+            <div class="inst-tile inst-hover-soft" style="--tile-bg1:#d9f99d;--tile-bg2:#65a30d;--tile-fg:#1a2e05;width:54px;height:54px;border-radius:12px">
+              <span class="el-num">17</span><span class="el-symbol" style="font-size:1.35rem">Cl</span>
+            </div>
+            <span class="inst-op" style="color:#a7f3d0">→</span>
+            <div style="display:flex;border-radius:10px;overflow:hidden;border:1.5px solid rgba(125,211,252,0.5)">
+              <div style="width:54px;height:40px;background:linear-gradient(180deg,#15803d,#052e16);display:grid;place-items:center;color:#bef264;font-size:1rem">≈</div>
+              <div style="width:54px;height:40px;background:linear-gradient(180deg,#0284c7,#082f49);display:grid;place-items:center;color:#bae6fd;font-size:1rem">≈</div>
+            </div>
+          </div>
+        `;
+      }
       return '';
     }
 
@@ -765,7 +819,7 @@
       dom.instructionText.innerHTML = EF.isTouchUI()
         ? instruction.text.replace(/Press Space/g, 'Tap ✋')
         : instruction.text;
-      callbacks.onModalOpen();
+      callbacks.onModalOpen({ keepMusic: true });
       dom.instructionModal.hidden = false;
     }
 
@@ -813,21 +867,68 @@
       const Z = EF.Z;
       const pickupOn = allowPickup !== undefined ? allowPickup : Boolean(level.allowPickup);
       dom.levelSubtitle.textContent = `Level ${level.id} · ${level.title}`;
+
       if (controllingBot) {
+        dom.carryChip.className = 'hud-pill carry-pill is-bot';
+        dom.carryBadge.className = 'carry-badge';
+        dom.carryBadge.removeAttribute('style');
+        dom.carryBadge.textContent = '🤖';
         dom.carryLabel.textContent = 'Remote Bot';
-        dom.speedValue.textContent = 'Push Only';
-        dom.speedChip.className = 'stat-chip speed-chip';
+        dom.carryChip.setAttribute('data-tooltip', 'Controlling bulldozer bot — press Space to exit');
+        dom.carryChip.setAttribute('aria-label', 'Controlling remote bot');
+
+        dom.speedChip.className = 'hud-pill speed-pill is-bot';
+        dom.speedValue.textContent = 'Push';
+        dom.speedChip.setAttribute('data-tooltip', 'Bulldozer bot — push-only mode');
+        dom.speedChip.setAttribute('aria-label', 'Push-only mode');
       } else {
-        dom.speedValue.textContent =
-          carrying === Z.He ? 'Floating!' :
-          carrying === Z.Na ? 'Buoyant!' :
-          carrying === Z.C ? 'Boost!' :
-          carrying === Z.O ? 'Air Suit' :
-          carrying === Z.Ne ? 'Lantern' :
-          `${speedPct}% spd`;
-        dom.carryLabel.textContent = carrying ? `Carrying ${EF.ELEMENTS[carrying].sym}` : 'Hands Free';
-        dom.speedChip.className = 'stat-chip speed-chip' + (carrying ? ' carrying' : '');
+        if (carrying !== null) {
+          const el = EF.ELEMENTS[carrying];
+          const activePowerLabel =
+            carrying === Z.He ? 'Float' :
+            carrying === Z.C ? 'Boost' :
+            carrying === Z.O ? 'Air Suit' :
+            carrying === Z.Ne ? 'Lantern' :
+            carrying === Z.Na ? 'Water Float' :
+            el.name;
+          dom.carryChip.className = 'hud-pill carry-pill carrying';
+          dom.carryBadge.className = 'carry-badge el-mini';
+          dom.carryBadge.style.setProperty('--tile-bg1', el.bg1);
+          dom.carryBadge.style.setProperty('--tile-bg2', el.bg2);
+          dom.carryBadge.style.setProperty('--tile-fg', el.fg);
+          dom.carryBadge.textContent = el.sym;
+          dom.carryLabel.textContent = activePowerLabel;
+          const carryTip = el.power
+            ? `Carrying ${el.name} (${el.z}) — ${el.power}`
+            : `Carrying ${el.name} (${el.z})`;
+          dom.carryChip.setAttribute('data-tooltip', carryTip);
+          dom.carryChip.setAttribute('aria-label', carryTip);
+        } else {
+          dom.carryChip.className = 'hud-pill carry-pill';
+          dom.carryBadge.className = 'carry-badge';
+          dom.carryBadge.removeAttribute('style');
+          dom.carryBadge.textContent = '✋';
+          dom.carryLabel.textContent = 'Hands Free';
+          const emptyTip = pickupOn
+            ? 'Hands free — press Space near an element to lift'
+            : 'Hands free — push elements to move or fuse';
+          dom.carryChip.setAttribute('data-tooltip', emptyTip);
+          dom.carryChip.setAttribute('aria-label', emptyTip);
+        }
+
+        const speedClass =
+          speedPct > 100 ? ' is-boost' :
+          speedPct < 100 ? ' is-slow' : '';
+        dom.speedChip.className = 'hud-pill speed-pill' + speedClass;
+        dom.speedValue.textContent = `${speedPct}%`;
+        const speedTip =
+          speedPct > 100 ? `Walk speed: ${speedPct}% — Carbon Fiber boost!` :
+          speedPct < 100 ? `Walk speed: ${speedPct}% — heavier elements slow you down` :
+          'Walk speed: 100%';
+        dom.speedChip.setAttribute('data-tooltip', speedTip);
+        dom.speedChip.setAttribute('aria-label', speedTip);
       }
+
       dom.actionKeyWrap.hidden = !pickupOn;
       if (dom.touchActionBtn) {
         dom.touchActionBtn.hidden = !pickupOn;
@@ -835,6 +936,9 @@
       }
 
       dom.soundBtn.setAttribute('aria-pressed', String(soundEnabled));
+      if (dom.settingsSoundBtn) {
+        dom.settingsSoundBtn.textContent = soundEnabled ? 'Toggle Sound Off' : 'Toggle Sound On';
+      }
       dom.soundIcon.innerHTML = soundEnabled
         ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:block">
             <path d="M9 18V6l11-2v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -874,7 +978,11 @@
       }
     }
 
+    let discoveredList = [1];
+    let currentInfoZ = null;
+
     function renderDiscovery(discoveredSet) {
+      discoveredList = [...discoveredSet].sort((a, b) => a - b);
       dom.discoveryCount.textContent = `${discoveredSet.size} / ${EF.MAX_ELEMENT_Z}`;
       dom.discoveryStrip.innerHTML = '';
       for (let z = 1; z <= EF.MAX_ELEMENT_Z; z++) {
@@ -898,6 +1006,7 @@
     }
 
     function openInfoModal(z) {
+      currentInfoZ = z;
       const el = EF.ELEMENTS[z];
       dom.infoTile.style.setProperty('--tile-bg1', el.bg1);
       dom.infoTile.style.setProperty('--tile-bg2', el.bg2);
@@ -912,7 +1021,31 @@
       } else {
         dom.infoRecipes.hidden = true;
       }
+
+      const idx = discoveredList.indexOf(z);
+      const hasMulti = discoveredList.length > 1 && idx !== -1;
+      dom.infoNav.hidden = !hasMulti;
+      if (hasMulti) {
+        const prevZ = idx > 0 ? discoveredList[idx - 1] : null;
+        const nextZ = idx < discoveredList.length - 1 ? discoveredList[idx + 1] : null;
+        dom.infoPrev.disabled = prevZ === null;
+        dom.infoNext.disabled = nextZ === null;
+        dom.infoPrev.textContent = prevZ !== null ? `‹ ${EF.ELEMENTS[prevZ].sym} (${prevZ})` : '‹ Prev';
+        dom.infoNext.textContent = nextZ !== null ? `${EF.ELEMENTS[nextZ].sym} (${nextZ}) ›` : 'Next ›';
+        dom.infoPos.textContent = `${idx + 1} / ${discoveredList.length}`;
+      }
+
       dom.infoModal.hidden = false;
+    }
+
+    function stepInfoModal(delta) {
+      if (dom.infoModal.hidden || currentInfoZ === null) return;
+      const idx = discoveredList.indexOf(currentInfoZ);
+      if (idx === -1) return;
+      const nextIdx = idx + delta;
+      if (nextIdx >= 0 && nextIdx < discoveredList.length) {
+        openInfoModal(discoveredList[nextIdx]);
+      }
     }
 
     function closeLevelsModal() {
@@ -934,6 +1067,7 @@
       pendingInstruction = isIntro && currentLvl.instruction ? currentLvl.instruction : null;
       dom.levelsTitle.textContent = isIntro ? '' : 'Choose Room';
       dom.levelsTitle.hidden = isIntro;
+      dom.levelsClose.hidden = isIntro;
       dom.levelsFooter.className = 'levels-footer' + (isIntro ? ' is-intro' : '');
       dom.levelsFooter.textContent = isIntro
         ? `Level ${currentLvl.id}`
@@ -1015,6 +1149,273 @@
       dom.levelsModal.hidden = false;
     }
 
+    let notesActiveTab = 'powers';
+    let lastNotesState = null;
+
+    function closeNotesModal() {
+      dom.notesModal.hidden = true;
+      callbacks.onModalClose();
+    }
+
+    const POWER_SUMMARIES = {
+      2: 'Lets you float across gaps.',
+      3: 'Powers batteries to turn on conveyor belts.',
+      6: 'Gives you a 135% speed boost.',
+      8: 'Lets you breathe inside vacuum rooms.',
+      10: 'Lights up dark rooms like a lantern.',
+      11: 'Lets you float across water.',
+      14: 'Powers terminals to control bulldozer bots.',
+      16: 'Blasts open rickety wooden doors.',
+      17: 'Purifies toxic green water into safe water.'
+    };
+
+    function renderNotesList() {
+      if (!lastNotesState) return;
+      const state = lastNotesState;
+      const touchUI = EF.isTouchUI();
+      const currentLvl = EF.LEVELS[state.levelIndex];
+      const powerEntries = [];
+      const tipEntries = [];
+
+      for (const lvl of EF.LEVELS) {
+        const el = EF.ELEMENTS[lvl.tableZ];
+        const unlockedStart =
+          lvl.instruction &&
+          (state.seenLevels.has(lvl.id) || state.clearedLevels.has(lvl.id) || (currentLvl && lvl.id === currentLvl.id));
+        if (unlockedStart) {
+          tipEntries.push({
+            tag: 'Lab Tip',
+            kind: lvl.instruction.kind,
+            text: lvl.instruction.text
+          });
+        }
+        const unlockedPower =
+          lvl.discoverInstruction &&
+          el &&
+          (state.seenDiscoverInstructions.has(lvl.id) || state.discovered.has(lvl.tableZ));
+        if (unlockedPower) {
+          powerEntries.push({
+            el,
+            text: POWER_SUMMARIES[el.z] || el.power || lvl.discoverInstruction.text
+          });
+        }
+      }
+
+      const isPowers = notesActiveTab === 'powers';
+      dom.notesTabPowers.classList.toggle('is-active', isPowers);
+      dom.notesTabPowers.setAttribute('aria-selected', String(isPowers));
+      dom.notesTabTips.classList.toggle('is-active', !isPowers);
+      dom.notesTabTips.setAttribute('aria-selected', String(!isPowers));
+
+      if (isPowers) {
+        if (powerEntries.length === 0) {
+          dom.notesList.innerHTML = `<p class="notes-empty">No element powers unlocked yet — fuse new elements to discover their abilities!</p>`;
+        } else {
+          dom.notesList.innerHTML = powerEntries
+            .map(({ el, text }) => `
+              <div class="note-power-row">
+                <div class="note-el-tile" style="--tile-bg1:${el.bg1};--tile-bg2:${el.bg2};--tile-fg:${el.fg}" aria-hidden="true">
+                  <span class="el-num">${el.z}</span>
+                  <span class="el-symbol">${el.sym}</span>
+                </div>
+                <div class="note-body">
+                  <span class="note-power-name">${el.name}</span>
+                  <p class="note-text">${text}</p>
+                </div>
+              </div>
+            `)
+            .join('');
+        }
+        return;
+      }
+
+      if (tipEntries.length === 0) {
+        dom.notesList.innerHTML = `<p class="notes-empty">No lab tips logged yet — explore rooms to collect tips!</p>`;
+      } else {
+        dom.notesList.innerHTML = tipEntries
+          .map((e) => {
+            const cleanText = e.text.replace(/<br\s*\/?>/gi, ' ');
+            const text = touchUI ? cleanText.replace(/Press Space/g, 'Tap ✋') : cleanText;
+            return `
+              <div class="note-entry">
+                <div class="note-graphic" aria-hidden="true">${buildInstructionGraphic(e.kind)}</div>
+                <p class="note-text">${text}</p>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function openNotesModal(state) {
+      lastNotesState = state;
+      notesActiveTab = 'powers';
+      renderNotesList();
+      callbacks.onModalOpen();
+      dom.notesModal.hidden = false;
+    }
+
+    function closeItemsModal() {
+      dom.itemsModal.hidden = true;
+      callbacks.onModalClose();
+    }
+
+    let itemDetailOnContinue = null;
+
+    function closeItemDetailModal() {
+      dom.itemDetailModal.hidden = true;
+      const cb = itemDetailOnContinue;
+      itemDetailOnContinue = null;
+      if (cb) {
+        cb();
+        return;
+      }
+      if (!isAnyModalOpen()) callbacks.onModalClose();
+    }
+
+    function openItemDetailModal(z, opts = {}) {
+      const el = EF.ELEMENTS[z];
+      if (!el || !el.item) return;
+      const newly = Boolean(opts.newlyCollected);
+      itemDetailOnContinue = typeof opts.onContinue === 'function' ? opts.onContinue : null;
+
+      dom.itemDetailKicker.hidden = !newly;
+      dom.itemDetailIconWrap.style.setProperty('--item-accent', el.bg1);
+      dom.itemDetailIconWrap.style.setProperty('--item-glow', el.glow);
+      const itemSvg = EF.getItemSVG ? EF.getItemSVG(el.item.id) : null;
+      if (itemSvg) {
+        dom.itemDetailIcon.innerHTML = itemSvg;
+      } else {
+        dom.itemDetailIcon.textContent = el.item.icon;
+      }
+      dom.itemDetailName.textContent = el.item.name;
+      dom.itemDetailEl.style.setProperty('--tile-bg1', el.bg1);
+      dom.itemDetailEl.style.setProperty('--tile-bg2', el.bg2);
+      dom.itemDetailEl.style.setProperty('--tile-fg', el.fg);
+      dom.itemDetailEl.textContent = `${el.sym} (${el.z}) · ${el.name}`;
+      dom.itemDetailDesc.textContent = el.item.desc;
+      dom.itemDetailAction.textContent = newly ? 'Continue →' : 'Close';
+
+      callbacks.onModalOpen();
+      dom.itemDetailModal.hidden = false;
+    }
+
+    function openItemsModal(state) {
+      const itemElements = EF.ELEMENTS.filter((el) => el && el.item);
+      const collected = state && state.collectedItems ? state.collectedItems : new Set();
+      const foundCount = itemElements.filter((el) => collected.has(el.z)).length;
+
+      dom.itemsChest.innerHTML = '';
+      dom.itemsFootnote.textContent =
+        foundCount === 0
+          ? 'Complete room loaders to fabricate and collect items.'
+          : 'Click any collected item to inspect it.';
+
+      for (const el of itemElements) {
+        const has = collected.has(el.z);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inv-slot' + (has ? ' collected' : '');
+        if (has) {
+          btn.style.setProperty('--item-accent', el.bg1);
+          btn.style.setProperty('--item-glow', el.glow);
+          btn.title = `${el.item.name} (${el.sym} ${el.z})`;
+          btn.setAttribute('aria-label', `${el.item.name}, made from ${el.name}`);
+          const itemSvg = EF.getItemSVG ? EF.getItemSVG(el.item.id) : null;
+          btn.innerHTML = itemSvg
+            ? `<span class="item-svg-wrap" aria-hidden="true">${itemSvg}</span>`
+            : `<span aria-hidden="true">${el.item.icon}</span>`;
+          btn.addEventListener('click', () => openItemDetailModal(el.z));
+        } else {
+          btn.disabled = true;
+          btn.title = `Locked — Level ${el.z}`;
+          btn.setAttribute('aria-label', `Locked item for element ${el.z}`);
+          btn.innerHTML = `<span aria-hidden="true">?</span>`;
+        }
+        dom.itemsChest.appendChild(btn);
+      }
+
+      // Pad out to complete the 6-column cubby cabinet row cleanly
+      const rem = itemElements.length % 6;
+      if (rem !== 0) {
+        for (let i = 0; i < 6 - rem; i++) {
+          const filler = document.createElement('div');
+          filler.className = 'inv-slot is-filler';
+          filler.setAttribute('aria-hidden', 'true');
+          dom.itemsChest.appendChild(filler);
+        }
+      }
+
+      callbacks.onModalOpen();
+      dom.itemsModal.hidden = false;
+    }
+
+    let scientistUnlockChar = null;
+    let scientistUnlockOnContinue = null;
+
+    function closeScientistModal(equip) {
+      dom.scientistModal.hidden = true;
+      const ch = scientistUnlockChar;
+      const cb = scientistUnlockOnContinue;
+      scientistUnlockChar = null;
+      scientistUnlockOnContinue = null;
+      if (equip && ch) {
+        currentSelectedCharId = ch.id;
+        callbacks.onSelectCharacter(ch.id);
+      }
+      if (cb) {
+        cb();
+        return;
+      }
+      if (!isAnyModalOpen()) callbacks.onModalClose();
+    }
+
+    function openScientistUnlockModal(ch, opts = {}) {
+      if (!ch) return;
+      scientistUnlockChar = ch;
+      scientistUnlockOnContinue = typeof opts.onContinue === 'function' ? opts.onContinue : null;
+
+      dom.scientistAvatar.innerHTML = buildCharacterSVG(ch, 'unlock');
+      dom.scientistTitle.textContent = `You Unlocked ${ch.name}!`;
+      dom.scientistFullname.textContent = ch.fullName && ch.fullName !== ch.name ? ch.fullName : '';
+      dom.scientistFullname.hidden = !ch.fullName || ch.fullName === ch.name;
+      dom.scientistBio.textContent = ch.bio || '';
+      const activeCharId = opts.currentCharId || currentSelectedCharId;
+      const curChar = EF.CHARACTERS.find((c) => c.id === activeCharId) || EF.CHARACTERS[0];
+      dom.scientistEquipBtn.textContent = `Play as ${ch.name} →`;
+      dom.scientistKeepBtn.textContent = curChar ? `Continue as ${curChar.name}` : 'Continue';
+
+      callbacks.onModalOpen();
+      dom.scientistModal.hidden = false;
+    }
+
+    let resetConfirmTimer = null;
+    let resetArmed = false;
+
+    function disarmResetBtn() {
+      clearTimeout(resetConfirmTimer);
+      resetConfirmTimer = null;
+      resetArmed = false;
+      dom.settingsResetBtn.classList.remove('is-armed');
+      dom.settingsResetBtn.textContent = 'Reset Game';
+    }
+
+    function closeSettingsMenu() {
+      disarmResetBtn();
+      dom.settingsMenu.hidden = true;
+      dom.settingsBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleSettingsMenu() {
+      if (dom.settingsMenu.hidden) {
+        disarmResetBtn();
+        dom.settingsMenu.hidden = false;
+        dom.settingsBtn.setAttribute('aria-expanded', 'true');
+      } else {
+        closeSettingsMenu();
+      }
+    }
+
     function openWinModal(rewardZs) {
       const count = EF.LEVELS.length;
       const maxEl = EF.ELEMENTS[EF.MAX_ELEMENT_Z] || EF.ELEMENTS[count];
@@ -1048,6 +1449,24 @@
         }
         return true;
       }
+      if (!dom.scientistModal.hidden) {
+        if (key === 'enter' || key === ' ') {
+          closeScientistModal(true);
+          return true;
+        }
+        if (key === 'escape') {
+          closeScientistModal(false);
+          return true;
+        }
+        return true;
+      }
+      if (!dom.itemDetailModal.hidden) {
+        if (key === 'escape' || key === 'enter' || key === ' ') {
+          closeItemDetailModal();
+          return true;
+        }
+        return true;
+      }
       if (!dom.instructionModal.hidden) {
         if (key === 'escape' || key === 'enter' || key === ' ') {
           closeInstructionModal();
@@ -1055,9 +1474,27 @@
         }
         return true;
       }
+      if (!dom.infoModal.hidden) {
+        if (key === 'arrowleft' || key === 'a') {
+          stepInfoModal(-1);
+          return true;
+        }
+        if (key === 'arrowright' || key === 'd') {
+          stepInfoModal(1);
+          return true;
+        }
+        if (key === 'escape') {
+          dom.infoModal.hidden = true;
+          return true;
+        }
+        return true;
+      }
       if (key === 'escape') {
         dom.infoModal.hidden = true;
-        if (!dom.levelsModal.hidden) closeLevelsModal();
+        if (!dom.levelsModal.hidden && levelsModalMode !== 'intro') closeLevelsModal();
+        if (!dom.notesModal.hidden) closeNotesModal();
+        if (!dom.itemsModal.hidden) closeItemsModal();
+        if (!dom.settingsMenu.hidden) closeSettingsMenu();
         return true;
       }
       if (!dom.levelsModal.hidden && levelsModalMode === 'intro' && (key === ' ' || key === 'enter')) {
@@ -1068,10 +1505,57 @@
     }
 
     // Wire UI buttons
+    dom.notesBtn.addEventListener('click', callbacks.onOpenNotes);
+    dom.itemsBtn.addEventListener('click', callbacks.onOpenItems);
     dom.resetBtn.addEventListener('click', callbacks.onReset);
     dom.levelsBtn.addEventListener('click', callbacks.onOpenLevels);
     dom.soundBtn.addEventListener('click', callbacks.onToggleSound);
+    dom.settingsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleSettingsMenu();
+    });
+    dom.settingsSoundBtn.addEventListener('click', () => {
+      callbacks.onToggleSound();
+      closeSettingsMenu();
+    });
+    dom.settingsReplayIntroBtn.addEventListener('click', () => {
+      closeSettingsMenu();
+      if (callbacks.onReplayIntro) callbacks.onReplayIntro();
+    });
+    dom.settingsResetBtn.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        dom.settingsResetBtn.classList.add('is-armed');
+        dom.settingsResetBtn.textContent = 'Confirm Reset?';
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(disarmResetBtn, 4000);
+        return;
+      }
+      closeSettingsMenu();
+      if (callbacks.onResetAll) callbacks.onResetAll();
+    });
+    document.addEventListener('click', (e) => {
+      if (!dom.settingsMenu.hidden && !dom.settingsWrap.contains(e.target)) {
+        closeSettingsMenu();
+      }
+    });
     dom.infoClose.addEventListener('click', () => (dom.infoModal.hidden = true));
+    dom.infoPrev.addEventListener('click', () => stepInfoModal(-1));
+    dom.infoNext.addEventListener('click', () => stepInfoModal(1));
+    dom.notesClose.addEventListener('click', closeNotesModal);
+    dom.notesTabPowers.addEventListener('click', () => {
+      notesActiveTab = 'powers';
+      renderNotesList();
+    });
+    dom.notesTabTips.addEventListener('click', () => {
+      notesActiveTab = 'tips';
+      renderNotesList();
+    });
+    dom.itemsClose.addEventListener('click', closeItemsModal);
+    dom.itemDetailClose.addEventListener('click', closeItemDetailModal);
+    dom.itemDetailAction.addEventListener('click', closeItemDetailModal);
+    dom.scientistEquipBtn.addEventListener('click', () => closeScientistModal(true));
+    dom.scientistKeepBtn.addEventListener('click', () => closeScientistModal(false));
     dom.levelsClose.addEventListener('click', closeLevelsModal);
     dom.levelsPlayBtn.addEventListener('click', closeLevelsModal);
     dom.levelsCharToggle.addEventListener('click', (e) => {
@@ -1085,10 +1569,19 @@
       if (e.target === dom.infoModal) dom.infoModal.hidden = true;
     });
     dom.levelsModal.addEventListener('click', (e) => {
-      if (e.target === dom.levelsModal) closeLevelsModal();
+      if (e.target === dom.levelsModal && levelsModalMode !== 'intro') closeLevelsModal();
     });
     dom.instructionModal.addEventListener('click', (e) => {
       if (e.target === dom.instructionModal) closeInstructionModal();
+    });
+    dom.notesModal.addEventListener('click', (e) => {
+      if (e.target === dom.notesModal) closeNotesModal();
+    });
+    dom.itemsModal.addEventListener('click', (e) => {
+      if (e.target === dom.itemsModal) closeItemsModal();
+    });
+    dom.itemDetailModal.addEventListener('click', (e) => {
+      if (e.target === dom.itemDetailModal) closeItemDetailModal();
     });
     dom.winReplayBtn.addEventListener('click', () => callbacks.onSelectLevel(EF.LEVELS.length - 1));
     dom.winRestartBtn.addEventListener('click', () => callbacks.onSelectLevel(0));
@@ -1107,6 +1600,10 @@
       setActionHint,
       renderDiscovery,
       openLevelsModal,
+      openNotesModal,
+      openItemsModal,
+      openItemDetailModal,
+      openScientistUnlockModal,
       openInstructionModal,
       openStartScreen,
       openWinModal,

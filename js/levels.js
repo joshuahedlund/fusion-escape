@@ -568,7 +568,7 @@
         text: 'Load Silicon (Si) into a terminal to power it on.<br>Press Space at the terminal to connect.'
       },
       spawn: { x: 14, y: 5 },
-      flag: { x: 21, y: 8 },
+      flag: { x: 21, y: 5 },
       goals: [{ z: 14, count: 2 }],
       canisters: [
         { x: 20, y: 5, z: 14, count: 2 }
@@ -620,7 +620,7 @@
       rows: 13,
       allowPickup: true,
       spawn: { x: 3, y: 2 },
-      flag: { x: 21, y: 2 },
+      flag: { x: 21, y: 6 },
       goals: [{ z: 15, count: 1 }],
       canisters: [
         { x: 20, y: 6, z: 15, count: 1 }
@@ -707,16 +707,19 @@
         kind: 'turn-drop',
         text: 'Tip: When you pick up an item, you can turn and drop it<br>in a different direction without moving squares.'
       },
+      discoverInstruction: {
+        kind: 'sulfur-blast',
+        text: 'Drop or push Sulfur (S) into rickety wooden doors<br>to blast them open!'
+      },
       spawn: { x: 1, y: 8 },
       flag: { x: 21, y: 8 },
       goals: [{ z: 16, count: 1 }],
       canisters: [
         { x: 20, y: 8, z: 16, count: 1 }
       ],
-      portals: [
-        // Portal from North Chamber (12,1) straight into the walled-off East Tunnel 4 (14,8)
-        { id: 'p1', pairId: 'p2', x: 12, y: 1, color: '#a855f7' },
-        { id: 'p2', pairId: 'p1', x: 14, y: 8, color: '#a855f7' }
+      woodDoors: [
+        // Rickety wooden mine barricade sealing off the East Gallery from the North Chamber
+        { x: 13, y: 2 }
       ],
       vacuums: [
         // Tunnel 3 (North): starry vacuum shaft requiring Oxygen (O) from Tunnel 2
@@ -724,17 +727,19 @@
       ],
       pits: [],
       walls: (() => {
-        // Carve the 4-tunnel cross mine out of solid rock (x=1..19, y=1..16)
+        // Carve the mine tunnels out of solid rock (x=1..19, y=1..16)
         const open = new Set();
         // Central hub (x=10..12, y=7..9)
         for (let y = 7; y <= 9; y++) for (let x = 10; x <= 12; x++) open.add(`${x},${y}`);
         // Tunnel 1 (West, y=8, x=1..9)
         for (let x = 1; x <= 9; x++) open.add(`${x},8`);
-        // Tunnel 4 (East, walled off from Central Hub at x=13! Starts at p2 (14,8) -> loader (20,8))
-        for (let x = 14; x <= 19; x++) open.add(`${x},8`);
         // Tunnel 3 (North vacuum shaft x=11, y=3..6 + pressurized North Chamber x=10..12, y=1..2)
         for (let y = 3; y <= 6; y++) open.add(`11,${y}`);
         for (let y = 1; y <= 2; y++) for (let x = 10; x <= 12; x++) open.add(`${x},${y}`);
+        // Wooden door doorway at (13,2) + East Mine Gallery down to East Chamber & loader (20,8)
+        for (let x = 13; x <= 17; x++) open.add(`${x},2`);
+        for (let y = 2; y <= 8; y++) open.add(`17,${y}`);
+        for (let y = 7; y <= 9; y++) for (let x = 15; x <= 19; x++) open.add(`${x},${y}`);
         // Tunnel 2 (South, x=11, y=10..16): 1-wide entrance at (11,10), then alternating right/left cubbies
         for (let y = 10; y <= 16; y++) open.add(`11,${y}`);
         open.add('12,11');
@@ -766,34 +771,76 @@
         { x: 11, y: 14, z: 11 },
         { x: 11, y: 15, z: 11 },
         { x: 11, y: 16, z: 8 },
-        // North Chamber (past vacuum tunnel): 2nd O (8) -> fuse with your O (8) = S (16), then portal to Tunnel 4!
-        { x: 10, y: 1, z: 8 }
+        // North Chamber (past vacuum tunnel): 2nd O (8) -> fuse with your O (8) = S (16), then blast the wooden door!
+        { x: 10, y: 1, z: 8 },
+        // East Chamber (beyond blasted door): B (5) + Na (11) = S (16) for the loader!
+        { x: 16, y: 7, z: 5 },
+        { x: 18, y: 9, z: 11 }
       ]
     },
     {
       id: 17,
       tableZ: 17,
-      title: 'Chlorine Shadows',
+      title: 'Chlorine Pool',
       capZ: 17,
       cols: 23,
       rows: 11,
       allowPickup: true,
-      spawn: { x: 2, y: 7 },
-      flag: { x: 21, y: 8 },
+      discoverInstruction: {
+        kind: 'chlorine-pool',
+        text: 'Drop Chlorine (Cl) into toxic green water<br>to purify it so you can swim with Sodium (Na)!'
+      },
+      spawn: { x: 2, y: 5 },
+      flag: { x: 21, y: 5 },
       goals: [{ z: 17, count: 1 }],
       canisters: [
         { x: 20, y: 5, z: 17, count: 1 }
       ],
+      walls: [
+        // Pool-deck divider separating the upper Cl bay from the lower Na bay
+        { x: 5, y: 5 }, { x: 6, y: 5 }, { x: 7, y: 5 }, { x: 8, y: 5 }, { x: 9, y: 5 },
+        // Decorative rocks inside the toxic pool
+        { x: 11, y: 2 }, { x: 12, y: 8 }
+      ],
+      toxicWaters: Array.from({ length: 9 }, (_, ry) =>
+        Array.from({ length: 4 }, (_, rx) => ({ x: 10 + rx, y: 1 + ry }))
+      ).flat().filter((w) => !((w.x === 11 && w.y === 2) || (w.x === 12 && w.y === 8))),
+      pits: [],
+      blocks: [
+        // Upper West Bay: O (8) + F (9) = Cl (17) to purify the toxic green pool!
+        { x: 4, y: 2, z: 8 },
+        { x: 7, y: 2, z: 9 },
+        // Lower West Bay: B (5) + C (6) = Na (11) to float across the purified blue water!
+        { x: 4, y: 8, z: 5 },
+        { x: 7, y: 8, z: 6 },
+        // East Pool Deck: fuse your Na (11) + C (6) = Cl (17) for the loader!
+        { x: 16, y: 5, z: 6 }
+      ]
+    },
+    {
+      id: 18,
+      tableZ: 18,
+      title: 'Argon Shadows',
+      capZ: 18,
+      cols: 23,
+      rows: 11,
+      allowPickup: true,
+      spawn: { x: 2, y: 7 },
+      flag: { x: 21, y: 5 },
+      goals: [{ z: 18, count: 1 }],
+      canisters: [
+        { x: 20, y: 5, z: 18, count: 1 }
+      ],
       batteries: [
-        { x: 17, y: 3, z: 3, powerId: 'belt17' }
+        { x: 17, y: 3, z: 3, powerId: 'belt18' }
       ],
       conveyors: [
-        // Delivery belt inside Room 3's upper vault: pushes N (7) right and down onto (19, 4)
-        { x: 16, y: 2, dx: 1, dy: 0, powerId: 'belt17' },
-        { x: 17, y: 2, dx: 1, dy: 0, powerId: 'belt17' },
-        { x: 18, y: 2, dx: 1, dy: 0, powerId: 'belt17' },
-        { x: 19, y: 2, dx: 0, dy: 1, powerId: 'belt17' },
-        { x: 19, y: 3, dx: 0, dy: 1, powerId: 'belt17' }
+        // Delivery belt inside Room 3's upper vault: pushes O (8) right and down onto (19, 4)
+        { x: 16, y: 2, dx: 1, dy: 0, powerId: 'belt18' },
+        { x: 17, y: 2, dx: 1, dy: 0, powerId: 'belt18' },
+        { x: 18, y: 2, dx: 1, dy: 0, powerId: 'belt18' },
+        { x: 19, y: 2, dx: 0, dy: 1, powerId: 'belt18' },
+        { x: 19, y: 3, dx: 0, dy: 1, powerId: 'belt18' }
       ],
       portals: [
         // Purple portal: Room 1 upper island -> Room 2 darkroom maze entrance
@@ -830,8 +877,8 @@
         { x: 3, y: 7, z: 2 },
         { x: 2, y: 2, z: 6 },
         { x: 4, y: 2, z: 2 },
-        // Room 3: fuse H (1) + He (2) = Li (3) to power belt17 and release N (7) -> Ne (10) + N (7) = Cl (17)
-        { x: 16, y: 2, z: 7 },
+        // Room 3: fuse H (1) + He (2) = Li (3) to power belt18 and release O (8) -> Ne (10) + O (8) = Ar (18)
+        { x: 16, y: 2, z: 8 },
         { x: 16, y: 5, z: 1 },
         { x: 18, y: 6, z: 2 }
       ]
@@ -974,7 +1021,7 @@
       cols: 19,
       rows: 11,
       nest: 0,
-      flagY: 2,
+      flagY: 5,
       parts: [1, 1, 1, 2, 2],
       instruction: {
         kind: 'weight-tip',

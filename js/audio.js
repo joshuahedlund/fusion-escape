@@ -234,6 +234,20 @@
         'F2!', null, 'f2', null, 'D3!', null, 'd3', null,
         'G2!', null, 'g2', null, 'C3', null, null, null
       ]
+    },
+    cutscene: {
+      // Cozy, melody-free museum-lab ambient pad + soft clock-tick pulse (distinct from puzzle tracks)
+      bpm: 76,
+      drums: [
+        'h', null, null, null, 'h', null, null, null,
+        'h', null, null, null, 'h', null, null, null
+      ],
+      pad: [
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, null, null, null, null,
+        ['F3', 'A3', 'C4'], null, null, null, null, null, null, null,
+        ['G3', 'B3', 'D4'], null, null, null, null, null, null, null
+      ]
     }
   };
 
@@ -573,6 +587,27 @@
         clearInterval(this.musicTimer);
         this.musicTimer = null;
       }
+    }
+
+    talkBlip(excited = false) {
+      if (!this.enabled) return;
+      const ctx = this.ensure();
+      if (!ctx || ctx.state !== 'running') return;
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const base = excited ? 350 : 255;
+      const jitter = (Math.random() - 0.5) * 44;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(base + jitter, t);
+      osc.frequency.exponentialRampToValueAtTime((base + jitter) * 0.86, t + 0.032);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(excited ? 0.045 : 0.032, t + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.036);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.042);
     }
 
     playMusic(trackId) {

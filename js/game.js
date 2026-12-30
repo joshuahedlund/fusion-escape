@@ -38,6 +38,8 @@
     pits: new Set(),
     vacuums: new Set(),
     waters: new Set(),
+    toxicWaters: new Set(),
+    woodDoors: new Set(),
     botZones: new Set(),
     darks: new Set(),
     darkList: [],
@@ -47,6 +49,9 @@
     clearedLevels: new Set(),
     seenLevels: new Set(),
     seenDiscoverInstructions: new Set(),
+    seenIntroCutscene: false,
+    collectedItems: new Set(),
+    spawnedItem: null,
     unlockedMaxLevel: 1,
     characterId: 'niels',
     doorOpen: false,
@@ -84,6 +89,8 @@
           discovered: [...state.discovered],
           seenLevels: [...state.seenLevels],
           seenDiscoverInstructions: [...state.seenDiscoverInstructions],
+          seenIntroCutscene: state.seenIntroCutscene,
+          collectedItems: [...state.collectedItems],
           seenBotInstruction: state.seenBotInstruction,
           characterId: state.characterId,
           soundEnabled: sfx.enabled
@@ -118,8 +125,14 @@
       if (Array.isArray(data.seenDiscoverInstructions)) {
         state.seenDiscoverInstructions = new Set(data.seenDiscoverInstructions.filter((id) => id >= 1 && id <= LEVELS.length));
       }
+      if (Array.isArray(data.collectedItems)) {
+        state.collectedItems = new Set(data.collectedItems.filter((z) => z >= 1 && z <= MAX_ELEMENT_Z));
+      }
       if (typeof data.seenBotInstruction === 'boolean') {
         state.seenBotInstruction = data.seenBotInstruction;
+      }
+      if (typeof data.seenIntroCutscene === 'boolean') {
+        state.seenIntroCutscene = data.seenIntroCutscene;
       }
       if (typeof data.characterId === 'string') {
         const ch = EF.CHARACTERS.find((c) => c.id === data.characterId);
@@ -139,6 +152,19 @@
   const ui = EF.createUI({
     onReset: () => loadLevel(state.levelIndex),
     onOpenLevels: () => ui.openLevelsModal('choose', state),
+    onOpenNotes: () => ui.openNotesModal(state),
+    onOpenItems: () => ui.openItemsModal(state),
+    onResetAll: () => resetAllProgress(),
+    onReplayIntro: () => {
+      if (!cutscene) return;
+      sfx.stopMusic();
+      cutscene.play(() => {
+        if (!state.levelWon && !ui.isStartScreenOpen()) {
+          sfx.playMusic(currentLevel().id);
+        }
+        ui.dom.canvas.focus({ preventScroll: true });
+      });
+    },
     onSelectLevel: (idx) => loadLevel(idx),
     onSelectCharacter: (id) => {
       state.characterId = id;
@@ -146,6 +172,15 @@
     },
     onStartGame: () => {
       sfx.ensure();
+      if (state.unlockedMaxLevel === 1 && !state.seenIntroCutscene && cutscene) {
+        sfx.stopMusic();
+        cutscene.play(() => {
+          state.seenIntroCutscene = true;
+          saveProgress();
+          loadLevel(0, { skipIntro: true, showInstruction: true });
+        });
+        return;
+      }
       const idx = Math.max(0, Math.min(LEVELS.length - 1, state.unlockedMaxLevel - 1));
       loadLevel(idx);
     },
@@ -167,10 +202,16 @@
       }
       syncHUD();
     },
-    onModalOpen: () => {
+    onModalOpen: (opts) => {
       keys.clear();
       clearTouchDir();
-      sfx.stopMusic();
+      if (opts && opts.keepMusic) {
+        if (!state.levelWon && !ui.isStartScreenOpen()) {
+          sfx.playMusic(currentLevel().id);
+        }
+      } else {
+        sfx.stopMusic();
+      }
     },
     onModalClose: () => {
       keys.clear();
@@ -294,6 +335,14 @@
     return state.waters.has(`${gx},${gy}`);
   }
 
+  function isToxicWater(gx, gy) {
+    return state.toxicWaters.has(`${gx},${gy}`);
+  }
+
+  function isWoodDoor(gx, gy) {
+    return state.woodDoors.has(`${gx},${gy}`);
+  }
+
   function isDark(gx, gy) {
     return state.darks.has(`${gx},${gy}`);
   }
@@ -336,7 +385,8 @@
       carrying,
       speedPct: Math.round(speedMultiplier(carrying) * 100),
       soundEnabled: soundOn,
-      controllingBot: state.activeBotId !== null
+      controllingBot: state.activeBotId !== null,
+      collectedCount: state.collectedItems.size
     });
   }
 
@@ -386,7 +436,24 @@
     state.doorOpen = allOpen;
     if (newlyAllOpen) {
       sfx.doorOpen();
-      ui.showToast('Gate open! Walk to the flag →', 'discover');
+      const el = ELEMENTS[currentLevel().tableZ];
+      if (el && el.item) {
+        const src = state.canisters[0] || currentFlag();
+        const flag = currentFlag();
+        state.spawnedItem = {
+          z: el.z,
+          item: el.item,
+          fromX: src.x,
+          fromY: src.y,
+          x: flag.x,
+          y: flag.y,
+          t: 0
+        };
+        spawnBurst(flag.x, flag.y, '#ffd166', true);
+        ui.showToast(`Fabricated ${el.item.icon} ${el.item.name}!`, 'discover');
+      } else {
+        ui.showToast('Gate open! Walk to the exit →', 'discover');
+      }
       syncHUD();
     }
   }
@@ -513,9 +580,65 @@
     return true;
   }
 
+  function purifyToxicPool(startX, startY) {
+    const queue = [[startX, startY]];
+    const visited = new Set([`${startX},${startY}`]);
+    let count = 0;
+    while (queue.length > 0) {
+      const [cx, cy] = queue.shift();
+      const key = `${cx},${cy}`;
+      if (!state.toxicWaters.has(key)) continue;
+      state.toxicWaters.delete(key);
+      state.waters.add(key);
+      count++;
+      if (count <= 14 || count % 3 === 0) {
+        spawnBurst(cx, cy, '#67e8f9', false);
+      }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        const nk = `${nx},${ny}`;
+        if (!visited.has(nk) && state.toxicWaters.has(nk)) {
+          visited.add(nk);
+          queue.push([nx, ny]);
+        }
+      }
+    }
+    return count;
+  }
+
   // Single source of truth for delivering an element (z) onto a tile (tx, ty):
   // returns 'consumed' (loaded/fused), 'blocked' (wrong element/full/cap), or 'empty' (no interactive target).
   function interactElementWithTile(z, tx, ty) {
+    if (isWoodDoor(tx, ty)) {
+      if (z === Z.S) {
+        state.woodDoors.delete(`${tx},${ty}`);
+        state.screenShake = 0.28;
+        spawnBurst(tx, ty, '#f59e0b', true);
+        spawnBurst(tx, ty, '#b45309', true);
+        spawnFloater(tx, ty, 'BOOM! 💥', '#fef08a');
+        sfx.fuse(Z.S, true);
+        sfx.doorOpen();
+        ui.showToast('Kaboom! Wooden door blasted open!', 'discover');
+        return 'consumed';
+      }
+      sfx.blocked();
+      ui.showToast('Rickety wooden door! Use S (16) to blast it open.', 'warn');
+      return 'blocked';
+    }
+    if (isToxicWater(tx, ty)) {
+      if (z === Z.Cl) {
+        purifyToxicPool(tx, ty);
+        state.screenShake = 0.2;
+        spawnFloater(tx, ty, 'Purified! ✨', '#a7f3d0');
+        sfx.doorOpen();
+        ui.showToast('Pool purified! Float across with Na (11).', 'discover');
+        return 'consumed';
+      }
+      sfx.blocked();
+      ui.showToast('Toxic water! Drop Cl (17) to purify it first.', 'warn');
+      return 'blocked';
+    }
     const battery = getBatteryAt(tx, ty);
     if (battery) return loadIntoBattery(z, battery) ? 'consumed' : 'blocked';
 
@@ -558,7 +681,7 @@
     for (const [ox, oy] of dirs) {
       const tx = dest.x + ox;
       const ty = dest.y + oy;
-      if (!isWall(tx, ty) && !isPit(tx, ty) && !isVacuum(tx, ty) && !isWater(tx, ty) && !getBlockAt(tx, ty) && !getPortalAt(tx, ty)) {
+      if (!isWall(tx, ty) && !isWoodDoor(tx, ty) && !isPit(tx, ty) && !isVacuum(tx, ty) && !isWater(tx, ty) && !isToxicWater(tx, ty) && !getBlockAt(tx, ty) && !getPortalAt(tx, ty)) {
         block.x = tx;
         block.y = ty;
         block.onBelt = false;
@@ -766,6 +889,16 @@
     if (state.player.carrying !== Z.Na && isWater(tgt.x, tgt.y)) {
       return { text: 'Need Na (11) to float', color: '#bae6fd', border: '#38bdf8' };
     }
+    if (isWoodDoor(tgt.x, tgt.y)) {
+      return state.player.carrying === Z.S
+        ? { text: 'Blast door! 💥', color: '#fef08a', border: '#eab308' }
+        : { text: 'Blast with S (16)', color: '#fed7aa', border: '#f97316' };
+    }
+    if (isToxicWater(tgt.x, tgt.y)) {
+      return state.player.carrying === Z.Cl
+        ? { text: 'Purify pool! ✨', color: '#d9f99d', border: '#84cc16' }
+        : { text: 'Purify with Cl (17)', color: '#bbf7d0', border: '#22c55e' };
+    }
     return null;
   }
 
@@ -807,7 +940,7 @@
 
   // ---------- Movement & Loop ----------
   function canEnter(gx, gy, actor = state.player) {
-    if (isWall(gx, gy)) return false;
+    if (isWall(gx, gy) || isWoodDoor(gx, gy) || isToxicWater(gx, gy)) return false;
     const isBot = actor !== state.player;
     if (isBot) {
       if (isPit(gx, gy) || isVacuum(gx, gy) || isWater(gx, gy) || getPortalAt(gx, gy) || getConveyorAt(gx, gy)) return false;
@@ -823,17 +956,9 @@
     return true;
   }
 
-  function advanceLevel() {
-    if (state.levelWon) return;
-    const clearedId = currentLevel().id;
-    state.clearedLevels.add(clearedId);
-    state.unlockedMaxLevel = Math.max(state.unlockedMaxLevel, Math.min(LEVELS.length, clearedId + 1));
-    const newlyUnlockedChar = EF.CHARACTERS.find((c) => c.unlockLevel === clearedId);
-    saveProgress();
-    if (newlyUnlockedChar) {
-      ui.showToast(`Unlocked scientist: ${newlyUnlockedChar.name}!`, 'discover');
-    }
+  function proceedAfterClear() {
     if (state.levelIndex < LEVELS.length - 1) {
+      state.levelWon = false;
       sfx.stopMusic();
       sfx.doorOpen();
       loadLevel(state.levelIndex + 1);
@@ -845,6 +970,53 @@
       sfx.win();
       ui.openWinModal();
     }
+  }
+
+  function finishAdvanceLevel(clearedId, wasAlreadyCleared) {
+    const newlyUnlockedChar = !wasAlreadyCleared
+      ? EF.CHARACTERS.find((c) => c.unlockLevel === clearedId)
+      : null;
+    if (newlyUnlockedChar) {
+      state.levelWon = true;
+      sfx.fuse(clearedId, true);
+      ui.openScientistUnlockModal(newlyUnlockedChar, {
+        currentCharId: state.characterId,
+        onContinue: () => proceedAfterClear()
+      });
+      return;
+    }
+    proceedAfterClear();
+  }
+
+  function advanceLevel() {
+    if (state.levelWon) return;
+    const lvl = currentLevel();
+    const clearedId = lvl.id;
+    const wasAlreadyCleared = state.clearedLevels.has(clearedId);
+    const el = ELEMENTS[lvl.tableZ];
+    const isFirstCollect = Boolean(el && el.item && !state.collectedItems.has(el.z));
+
+    if (el && el.item) {
+      state.collectedItems.add(el.z);
+    }
+    state.spawnedItem = null;
+    state.clearedLevels.add(clearedId);
+    state.unlockedMaxLevel = Math.max(state.unlockedMaxLevel, Math.min(LEVELS.length, clearedId + 1));
+    saveProgress();
+    syncHUD();
+
+    if (isFirstCollect) {
+      state.levelWon = true;
+      ui.clearDiscoverySplash();
+      sfx.fuse(el.z, true);
+      ui.openItemDetailModal(el.z, {
+        newlyCollected: true,
+        onContinue: () => finishAdvanceLevel(clearedId, wasAlreadyCleared)
+      });
+      return;
+    }
+
+    finishAdvanceLevel(clearedId, wasAlreadyCleared);
   }
 
   const BELT_STEP = 0.14;
@@ -884,7 +1056,7 @@
         const occupiedByActor =
           (state.player.gx === nx && state.player.gy === ny) ||
           Boolean(getBotAt(nx, ny));
-        if (!isWall(nx, ny) && !isPit(nx, ny) && !isVacuum(nx, ny) && !isWater(nx, ny) && !occupiedByActor) {
+        if (!isWall(nx, ny) && !isWoodDoor(nx, ny) && !isPit(nx, ny) && !isVacuum(nx, ny) && !isWater(nx, ny) && !isToxicWater(nx, ny) && !occupiedByActor) {
           b.beltFromX = b.x;
           b.beltFromY = b.y;
           b.x = nx;
@@ -1108,6 +1280,10 @@
       else f.y -= dt * 38;
     }
 
+    if (state.spawnedItem && state.spawnedItem.t < 1) {
+      state.spawnedItem.t = Math.min(1, state.spawnedItem.t + dt * 2.4);
+    }
+
     camX += (targetCamX() - camX) * Math.min(1, dt * 10);
     camY += (targetCamY() - camY) * Math.min(1, dt * 10);
     updateActionHint();
@@ -1187,12 +1363,15 @@
     state.pits = new Set((lvl.pits || []).map((pt) => `${pt.x},${pt.y}`));
     state.vacuums = new Set((lvl.vacuums || []).map((v) => `${v.x},${v.y}`));
     state.waters = new Set((lvl.waters || []).map((w) => `${w.x},${w.y}`));
+    state.toxicWaters = new Set((lvl.toxicWaters || []).map((w) => `${w.x},${w.y}`));
+    state.woodDoors = new Set((lvl.woodDoors || []).map((d) => `${d.x},${d.y}`));
     state.botZones = new Set((lvl.botZones || []).map((z) => `${z.x},${z.y}`));
     state.darkList = (lvl.darks || []).map((d) => ({ x: d.x, y: d.y }));
     state.darks = new Set(state.darkList.map((d) => `${d.x},${d.y}`));
     state.push = { blockId: null, dx: 0, dy: 0, progress: 0 };
     state.doorOpen = false;
     state.levelWon = false;
+    state.spawnedItem = null;
     state.particles = [];
     state.rings = [];
     state.floaters = [];
@@ -1225,6 +1404,10 @@
       saveProgress();
       sfx.stopMusic();
       ui.openLevelsModal('intro', state);
+    } else if (opts.showInstruction && lvl.instruction) {
+      state.seenLevels.add(lvl.id);
+      saveProgress();
+      ui.openInstructionModal(lvl.instruction);
     } else {
       if (!ui.isStartScreenOpen()) {
         sfx.playMusic(lvl.id);
@@ -1232,6 +1415,19 @@
       ui.dom.canvas.focus({ preventScroll: true });
     }
   }
+
+  const cutscene = EF.createCutscene
+    ? EF.createCutscene({
+        canvas: document.getElementById('cutscene-canvas'),
+        layer: document.getElementById('cutscene-layer'),
+        speakerEl: document.getElementById('cutscene-speaker'),
+        textEl: document.getElementById('cutscene-text'),
+        portraitEl: document.getElementById('cutscene-portrait'),
+        nextEl: document.getElementById('cutscene-next'),
+        skipBtn: document.getElementById('cutscene-skip'),
+        sfx
+      })
+    : null;
 
   const renderer = EF.createRenderer(ctx, {
     levelCols,
@@ -1248,6 +1444,8 @@
     isPit,
     isVacuum,
     isWater,
+    isToxicWater,
+    isWoodDoor,
     isBotZone,
     isDark,
     targetTile,
@@ -1275,6 +1473,9 @@
     state.discovered = new Set([1]);
     state.seenLevels = new Set();
     state.seenDiscoverInstructions = new Set();
+    state.seenIntroCutscene = false;
+    state.collectedItems = new Set();
+    state.spawnedItem = null;
     state.seenBotInstruction = false;
     state.characterId = 'niels';
     sfx.stopMusic();
@@ -1297,7 +1498,13 @@
     const k = e.key.toLowerCase();
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
     if (e.shiftKey && k === 'r') {
+      if (cutscene && cutscene.isActive()) cutscene.skip();
       resetAllProgress();
+      return;
+    }
+    if (cutscene && cutscene.isActive()) {
+      if (k === 'escape') cutscene.skip();
+      else if (k === ' ' || k === 'enter') cutscene.advance();
       return;
     }
     if (ui.handleModalKey(k)) return;
