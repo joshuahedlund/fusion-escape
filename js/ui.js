@@ -1088,7 +1088,7 @@
         dom.levelsGrid.appendChild(cell);
       }
 
-      callbacks.onModalOpen();
+      callbacks.onModalOpen({ keepMusic: !isIntro });
       dom.levelsModal.hidden = false;
     }
 
@@ -1182,7 +1182,7 @@
       lastNotesState = state;
       notesActiveTab = 'powers';
       renderNotesList();
-      callbacks.onModalOpen();
+      callbacks.onModalOpen({ keepMusic: true });
       dom.notesModal.hidden = false;
     }
 
@@ -1227,7 +1227,7 @@
       dom.itemDetailDesc.textContent = el.item.desc;
       dom.itemDetailAction.textContent = newly ? 'Continue →' : 'Close';
 
-      callbacks.onModalOpen();
+      callbacks.onModalOpen({ keepMusic: !newly });
       dom.itemDetailModal.hidden = false;
     }
 
@@ -1277,7 +1277,7 @@
         }
       }
 
-      callbacks.onModalOpen();
+      callbacks.onModalOpen({ keepMusic: true });
       dom.itemsModal.hidden = false;
     }
 

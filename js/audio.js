@@ -253,12 +253,8 @@
       ]
     },
     cutscene: {
-      // Cozy, melody-free museum-lab ambient pad + soft clock-tick pulse (distinct from puzzle tracks)
+      // Cozy, melody-free museum-lab ambient pad wash (distinct from puzzle tracks)
       bpm: 76,
-      drums: [
-        'h', null, null, null, 'h', null, null, null,
-        'h', null, null, null, 'h', null, null, null
-      ],
       pad: [
         ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
         ['A3', 'C4', 'E4'], null, null, null, null, null, null, null,
