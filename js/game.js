@@ -6,6 +6,12 @@
 
   const STORAGE_KEY = 'element-fusion-progress-v1';
 
+  function trackEvent(name, params = {}) {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', name, params);
+    }
+  }
+
   const sfx = new EF.SoundFX();
   const keys = new Set();
 
@@ -150,7 +156,11 @@
 
   // ---------- UI & Renderer ----------
   const ui = EF.createUI({
-    onReset: () => loadLevel(state.levelIndex),
+    onReset: () => {
+      const lvl = currentLevel();
+      trackEvent('level_reset', { level_id: lvl.id, level_title: lvl.title });
+      loadLevel(state.levelIndex);
+    },
     onOpenLevels: () => ui.openLevelsModal('choose', state),
     onOpenNotes: () => ui.openNotesModal(state),
     onOpenItems: () => ui.openItemsModal(state),
@@ -967,6 +977,7 @@
       ui.clearDiscoverySplash();
       sfx.stopMusic();
       sfx.win();
+      trackEvent('game_complete', { total_levels: LEVELS.length });
       ui.openWinModal();
     }
   }
@@ -1002,6 +1013,7 @@
     state.unlockedMaxLevel = Math.max(state.unlockedMaxLevel, Math.min(LEVELS.length, clearedId + 1));
     saveProgress();
     syncHUD();
+    trackEvent('level_complete', { level_id: clearedId, level_title: lvl.title });
 
     if (isFirstCollect) {
       state.levelWon = true;
@@ -1401,6 +1413,9 @@
     syncHUD();
     ui.renderDiscovery(state.discovered);
 
+    if (!ui.isStartScreenOpen()) {
+      trackEvent('level_start', { level_id: lvl.id, level_title: lvl.title });
+    }
     if (!opts.skipIntro && !state.seenLevels.has(lvl.id)) {
       state.seenLevels.add(lvl.id);
       saveProgress();
