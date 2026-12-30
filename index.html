@@ -153,10 +153,6 @@
       <div class="ptable-grid" id="levels-grid" role="grid" aria-label="Periodic table levels"></div>
       <p class="levels-footer" id="levels-footer">Select a highlighted element to jump to its room.</p>
       <div class="levels-char-wrap" id="levels-char-wrap">
-        <button type="button" class="char-toggle-btn" id="levels-char-toggle" aria-expanded="false" aria-controls="levels-char-picker">
-          <span id="levels-char-toggle-text">Scientist: Niels</span>
-          <span class="char-toggle-arrow" aria-hidden="true">▾</span>
-        </button>
         <div class="char-picker levels-char-picker" id="levels-char-picker" role="radiogroup" aria-label="Choose your scientist"></div>
       </div>
       <button class="btn-primary levels-play-btn" id="levels-play-btn" hidden>Start Level</button>
@@ -224,10 +220,7 @@
       <h2 class="item-detail-name" id="scientist-unlock-title">You Unlocked Cecilia!</h2>
       <p class="scientist-unlock-fullname" id="scientist-unlock-fullname">Cecilia Payne-Gaposchkin</p>
       <p class="item-detail-desc" id="scientist-unlock-bio"></p>
-      <div class="scientist-unlock-actions">
-        <button class="btn-primary" id="scientist-unlock-equip">Play as Cecilia →</button>
-        <button class="btn-secondary" id="scientist-unlock-keep">Continue</button>
-      </div>
+      <button class="btn-primary item-detail-btn" id="scientist-unlock-continue">Continue →</button>
     </div>
   </div>
 
@@ -272,7 +265,7 @@
   <script src="js/levels.js?v=26"></script>
   <script src="js/audio.js?v=17"></script>
   <script src="js/renderer.js?v=15"></script>
-  <script src="js/ui.js?v=14"></script>
+  <script src="js/ui.js?v=17"></script>
   <script src="js/cutscene.js?v=3"></script>
   <script src="js/game.js?v=20"></script>
 </body>

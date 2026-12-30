@@ -49,8 +49,6 @@
       levelsTitle: document.getElementById('levels-title'),
       levelsGrid: document.getElementById('levels-grid'),
       levelsFooter: document.getElementById('levels-footer'),
-      levelsCharToggle: document.getElementById('levels-char-toggle'),
-      levelsCharToggleText: document.getElementById('levels-char-toggle-text'),
       levelsCharPicker: document.getElementById('levels-char-picker'),
       levelsPlayBtn: document.getElementById('levels-play-btn'),
       instructionModal: document.getElementById('instruction-modal'),
@@ -80,8 +78,7 @@
       scientistTitle: document.getElementById('scientist-unlock-title'),
       scientistFullname: document.getElementById('scientist-unlock-fullname'),
       scientistBio: document.getElementById('scientist-unlock-bio'),
-      scientistEquipBtn: document.getElementById('scientist-unlock-equip'),
-      scientistKeepBtn: document.getElementById('scientist-unlock-keep'),
+      scientistContinueBtn: document.getElementById('scientist-unlock-continue'),
       startScreen: document.getElementById('start-screen'),
       startBtn: document.getElementById('start-btn'),
       winModal: document.getElementById('win-modal'),
@@ -102,20 +99,7 @@
     let levelsModalMode = 'choose';
     let pendingInstruction = null;
     let lastActionHint = '';
-    let levelsCharExpanded = false;
     let currentSelectedCharId = 'niels';
-
-    function updateLevelsCharToggle() {
-      const ch = EF.CHARACTERS.find((c) => c.id === currentSelectedCharId) || EF.CHARACTERS[0];
-      dom.levelsCharPicker.hidden = !levelsCharExpanded;
-      dom.levelsCharToggle.setAttribute('aria-expanded', String(levelsCharExpanded));
-      dom.levelsCharToggle.classList.remove('has-new');
-      if (levelsCharExpanded) {
-        dom.levelsCharToggleText.textContent = `Choose Your Scientist · ${ch.name}`;
-      } else {
-        dom.levelsCharToggleText.textContent = `Scientist: ${ch.name}`;
-      }
-    }
 
     function isAnyModalOpen() {
       return (
@@ -441,7 +425,6 @@
             currentSelectedCharId = ch.id;
             callbacks.onSelectCharacter(ch.id);
             renderCharacterPicker(container, ch.id, clearedLevels, opts);
-            if (container === dom.levelsCharPicker) updateLevelsCharToggle();
           });
         }
         container.appendChild(btn);
@@ -1063,19 +1046,16 @@
       dom.levelsTitle.hidden = isIntro;
       dom.levelsClose.hidden = isIntro;
       dom.levelsFooter.className = 'levels-footer' + (isIntro ? ' is-intro' : '');
-      dom.levelsFooter.textContent = isIntro
-        ? `Level ${currentLvl.id}`
-        : 'Select a filled element to jump to its room.';
+      dom.levelsFooter.textContent = isIntro ? `Level ${currentLvl.id}` : '';
+      dom.levelsFooter.hidden = !isIntro;
       dom.levelsPlayBtn.hidden = !isIntro;
       if (isIntro) {
         dom.levelsPlayBtn.textContent = `Start Level ${currentLvl.id}`;
       }
       currentSelectedCharId = state.characterId;
-      levelsCharExpanded = false;
       renderCharacterPicker(dom.levelsCharPicker, state.characterId, state.clearedLevels, {
         idPrefix: 'lvl'
       });
-      updateLevelsCharToggle();
 
       const levelByZ = new Map(EF.LEVELS.map((lvl, idx) => [lvl.tableZ, { lvl, idx }]));
       dom.levelsGrid.innerHTML = '';
@@ -1340,19 +1320,12 @@
       dom.itemsModal.hidden = false;
     }
 
-    let scientistUnlockChar = null;
     let scientistUnlockOnContinue = null;
 
-    function closeScientistModal(equip) {
+    function closeScientistModal() {
       dom.scientistModal.hidden = true;
-      const ch = scientistUnlockChar;
       const cb = scientistUnlockOnContinue;
-      scientistUnlockChar = null;
       scientistUnlockOnContinue = null;
-      if (equip && ch) {
-        currentSelectedCharId = ch.id;
-        callbacks.onSelectCharacter(ch.id);
-      }
       if (cb) {
         cb();
         return;
@@ -1362,7 +1335,6 @@
 
     function openScientistUnlockModal(ch, opts = {}) {
       if (!ch) return;
-      scientistUnlockChar = ch;
       scientistUnlockOnContinue = typeof opts.onContinue === 'function' ? opts.onContinue : null;
 
       dom.scientistAvatar.innerHTML = buildCharacterSVG(ch, 'unlock');
@@ -1370,10 +1342,6 @@
       dom.scientistFullname.textContent = ch.fullName && ch.fullName !== ch.name ? ch.fullName : '';
       dom.scientistFullname.hidden = !ch.fullName || ch.fullName === ch.name;
       dom.scientistBio.textContent = ch.bio || '';
-      const activeCharId = opts.currentCharId || currentSelectedCharId;
-      const curChar = EF.CHARACTERS.find((c) => c.id === activeCharId) || EF.CHARACTERS[0];
-      dom.scientistEquipBtn.textContent = `Play as ${ch.name} →`;
-      dom.scientistKeepBtn.textContent = curChar ? `Continue as ${curChar.name}` : 'Continue';
 
       callbacks.onModalOpen();
       dom.scientistModal.hidden = false;
@@ -1440,12 +1408,8 @@
         return true;
       }
       if (!dom.scientistModal.hidden) {
-        if (key === 'enter' || key === ' ') {
-          closeScientistModal(true);
-          return true;
-        }
-        if (key === 'escape') {
-          closeScientistModal(false);
+        if (key === 'enter' || key === ' ' || key === 'escape') {
+          closeScientistModal();
           return true;
         }
         return true;
@@ -1544,15 +1508,9 @@
     dom.itemsClose.addEventListener('click', closeItemsModal);
     dom.itemDetailClose.addEventListener('click', closeItemDetailModal);
     dom.itemDetailAction.addEventListener('click', closeItemDetailModal);
-    dom.scientistEquipBtn.addEventListener('click', () => closeScientistModal(true));
-    dom.scientistKeepBtn.addEventListener('click', () => closeScientistModal(false));
+    dom.scientistContinueBtn.addEventListener('click', closeScientistModal);
     dom.levelsClose.addEventListener('click', closeLevelsModal);
     dom.levelsPlayBtn.addEventListener('click', closeLevelsModal);
-    dom.levelsCharToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      levelsCharExpanded = !levelsCharExpanded;
-      updateLevelsCharToggle();
-    });
     dom.instructionClose.addEventListener('click', closeInstructionModal);
     dom.startBtn.addEventListener('click', closeStartScreen);
     dom.infoModal.addEventListener('click', (e) => {
