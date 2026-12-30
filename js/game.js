@@ -1454,10 +1454,15 @@
     getContextBadge
   });
 
+  const portraitPhoneQuery = window.matchMedia
+    ? window.matchMedia('(hover: none) and (pointer: coarse) and (orientation: portrait) and (max-width: 640px)')
+    : null;
+
   function loop(now) {
     const dt = Math.min((now - lastFrame) / 1000, 0.05);
     lastFrame = now;
-    const paused = document.hidden || ui.isStartScreenOpen() || (cutscene && cutscene.isActive());
+    const isPortraitBlocked = Boolean(portraitPhoneQuery && portraitPhoneQuery.matches);
+    const paused = document.hidden || isPortraitBlocked || ui.isStartScreenOpen() || (cutscene && cutscene.isActive());
     if (!paused) {
       update(dt);
       renderer.drawWorld(state, { tileSize, viewW, viewH, camX, camY, roomTransition }, now);

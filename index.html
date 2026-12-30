@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Fusion Escape</title>
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=16" />
 </head>
 <body>
   <div class="app">
@@ -111,15 +111,14 @@
   <!-- Start game home screen -->
   <div class="modal-backdrop start-screen" id="start-screen">
     <div class="start-card" role="dialog" aria-modal="true" aria-labelledby="start-title">
-      <div class="start-tiles" aria-hidden="true">
-        <div class="inst-tile h inst-hover-soft" style="width:52px;height:52px;animation-delay:0s"><span class="el-num">1</span><span class="el-symbol" style="font-size:1.3rem">H</span></div>
-        <div class="inst-tile he inst-hover-soft" style="width:56px;height:56px;animation-delay:0.2s"><span class="el-num">2</span><span class="el-symbol" style="font-size:1.4rem">He</span></div>
-        <div class="inst-tile li inst-hover-soft" style="width:54px;height:54px;animation-delay:0.4s"><span class="el-num">3</span><span class="el-symbol" style="font-size:1.35rem">Li</span></div>
-        <div class="inst-tile be inst-hover-soft" style="width:54px;height:54px;animation-delay:0.6s"><span class="el-num">4</span><span class="el-symbol" style="font-size:1.3rem">Be</span></div>
-        <div class="inst-tile b inst-hover-soft" style="width:56px;height:56px;animation-delay:0.8s"><span class="el-num">5</span><span class="el-symbol" style="font-size:1.4rem">B</span></div>
-        <div class="inst-tile c inst-hover-soft" style="width:52px;height:52px;animation-delay:1s"><span class="el-num">6</span><span class="el-symbol" style="font-size:1.3rem">C</span></div>
+      <div class="start-tiles" aria-label="Fusion">
+        <div class="inst-tile inst-hover-soft" style="--tile-bg1:#e6f99f;--tile-bg2:#84cc16;--tile-fg:#1a2a02;width:60px;height:60px;animation-delay:0s"><span class="el-num">9</span><span class="el-symbol" style="font-size:1.55rem">F</span></div>
+        <div class="inst-tile inst-hover-soft" style="--tile-bg1:#fde68a;--tile-bg2:#f59e0b;--tile-fg:#2b1600;width:60px;height:60px;animation-delay:0.15s"><span class="el-num">92</span><span class="el-symbol" style="font-size:1.55rem">U</span></div>
+        <div class="inst-tile inst-hover-soft" style="--tile-bg1:#a5f3fc;--tile-bg2:#0284c7;--tile-fg:#062033;width:60px;height:60px;animation-delay:0.3s"><span class="el-num">14</span><span class="el-symbol" style="font-size:1.55rem">Si</span></div>
+        <div class="inst-tile inst-hover-soft" style="--tile-bg1:#99f6e4;--tile-bg2:#0891b2;--tile-fg:#04252e;width:60px;height:60px;animation-delay:0.45s"><span class="el-num">8</span><span class="el-symbol" style="font-size:1.55rem">O</span></div>
+        <div class="inst-tile inst-hover-soft" style="--tile-bg1:#a5d8ff;--tile-bg2:#2563eb;--tile-fg:#08183d;width:60px;height:60px;animation-delay:0.6s"><span class="el-num">7</span><span class="el-symbol" style="font-size:1.55rem">N</span></div>
       </div>
-      <h1 class="start-title" id="start-title">Fusion Escape</h1>
+      <h1 class="start-title" id="start-title">Escape</h1>
       <button class="btn-primary start-btn" id="start-btn">Start Game</button>
     </div>
   </div>
@@ -253,11 +252,20 @@
     </button>
   </div>
 
-  <!-- Gentle portrait orientation hint on mobile -->
-  <div class="rotate-hint" id="rotate-hint" role="status" aria-live="polite">
-    <span class="rotate-hint-icon" aria-hidden="true">📱↻</span>
-    <span>Rotate to landscape for the best experience</span>
-    <button type="button" class="rotate-dismiss-btn" id="rotate-dismiss-btn" aria-label="Dismiss rotate hint">✕</button>
+  <!-- Full-screen landscape requirement overlay on portrait phones (tablets unaffected) -->
+  <div class="rotate-gate" id="rotate-gate" role="alert" aria-live="polite">
+    <div class="rotate-gate-card">
+      <div class="rotate-phone-icon" aria-hidden="true">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+          <rect x="19" y="8" width="26" height="48" rx="5" stroke="#5cd3ff" stroke-width="3" fill="rgba(92,211,255,0.12)"/>
+          <line x1="28" y1="49" x2="36" y2="49" stroke="#5cd3ff" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M51 22 A18 18 0 0 1 46 44" stroke="#ffd166" stroke-width="2.6" stroke-linecap="round"/>
+          <polyline points="46,38 46,44 52,44" stroke="#ffd166" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2 class="rotate-gate-title">Rotate to Landscape</h2>
+      <p class="rotate-gate-desc">Please turn your phone sideways to play <strong>Fusion Escape</strong>.</p>
+    </div>
   </div>
 
   <script src="js/data.js?v=15"></script>
@@ -265,8 +273,8 @@
   <script src="js/levels.js?v=27"></script>
   <script src="js/audio.js?v=18"></script>
   <script src="js/renderer.js?v=16"></script>
-  <script src="js/ui.js?v=18"></script>
+  <script src="js/ui.js?v=19"></script>
   <script src="js/cutscene.js?v=3"></script>
-  <script src="js/game.js?v=22"></script>
+  <script src="js/game.js?v=23"></script>
 </body>
 </html>

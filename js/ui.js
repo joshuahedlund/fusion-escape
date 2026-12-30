@@ -89,9 +89,7 @@
       winRestartBtn: document.getElementById('win-restart-btn'),
       touchDpad: document.getElementById('touch-dpad'),
       touchActionBtn: document.getElementById('touch-action-btn'),
-      touchActionLabel: document.getElementById('touch-action-label'),
-      rotateHint: document.getElementById('rotate-hint'),
-      rotateDismissBtn: document.getElementById('rotate-dismiss-btn')
+      touchActionLabel: document.getElementById('touch-action-label')
     };
 
     let toastTimer = null;
@@ -1496,9 +1494,6 @@
     });
     dom.winReplayBtn.addEventListener('click', () => callbacks.onSelectLevel(EF.LEVELS.length - 1));
     dom.winRestartBtn.addEventListener('click', () => callbacks.onSelectLevel(0));
-    if (dom.rotateDismissBtn && dom.rotateHint) {
-      dom.rotateDismissBtn.addEventListener('click', () => dom.rotateHint.classList.add('dismissed'));
-    }
 
     return {
       dom,

@@ -1239,14 +1239,17 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 2px;
+  flex-wrap: nowrap;
 }
 
 .start-title {
-  font-size: clamp(2rem, 5vw, 3rem);
+  margin-top: -8px;
+  font-size: clamp(1.9rem, 4.6vw, 2.75rem);
   font-weight: 900;
-  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
   background: linear-gradient(135deg, #e0f7ff, #ffd166);
   -webkit-background-clip: text;
   background-clip: text;
@@ -2329,39 +2332,52 @@ body.cutscene-active .touch-controls {
   white-space: nowrap;
 }
 
-.rotate-hint {
+.rotate-gate {
   display: none;
   position: fixed;
-  left: 50%;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 95;
+  inset: 0;
+  z-index: 120;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(500px 360px at 50% 42%, rgba(56, 130, 246, 0.2), #060a16 74%);
+  text-align: center;
+}
+
+.rotate-gate-card {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px 8px 14px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.92);
-  border: 1px solid rgba(92, 211, 255, 0.45);
-  color: var(--text);
-  font-size: 0.78rem;
-  font-weight: 650;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-  white-space: nowrap;
+  gap: 12px;
+  max-width: 300px;
+  padding: 28px 24px;
+  border-radius: 22px;
+  background: rgba(13, 20, 38, 0.94);
+  border: 1.5px solid rgba(92, 211, 255, 0.4);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
 }
 
-.rotate-hint.dismissed {
-  display: none !important;
+.rotate-phone-icon {
+  animation: rotatePhoneHint 2.2s ease-in-out infinite;
 }
 
-.rotate-dismiss-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.12);
+@keyframes rotatePhoneHint {
+  0%, 15% { transform: rotate(0deg); }
+  45%, 70% { transform: rotate(-90deg); }
+  90%, 100% { transform: rotate(0deg); }
+}
+
+.rotate-gate-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 850;
   color: var(--text);
-  font-size: 0.75rem;
-  cursor: pointer;
+}
+
+.rotate-gate-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--text-dim);
 }
 
 @media (hover: none) and (pointer: coarse) {
@@ -2375,8 +2391,12 @@ body.cutscene-active .touch-controls {
 }
 
 @media (hover: none) and (pointer: coarse) and (orientation: portrait) and (max-width: 640px) {
-  .rotate-hint {
-    display: flex;
+  .rotate-gate {
+    display: grid;
+  }
+
+  .touch-controls {
+    display: none !important;
   }
 }
 
