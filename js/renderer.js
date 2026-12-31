@@ -3,16 +3,182 @@
 
   const EF = (window.EF = window.EF || {});
 
+  function roundRectOnCtx(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawWoodDoorTile(ctx, x, y, s) {
+    // Rickety, tacked-together wooden barricade door (blast with S (16))
+    ctx.fillStyle = '#090d18';
+    ctx.fillRect(x, y, s, s);
+    ctx.save();
+    const planks = [
+      { py: 0.08, ph: 0.22, px: 0.06, pw: 0.88, rot: -0.025, col: '#92400e' },
+      { py: 0.34, ph: 0.23, px: 0.04, pw: 0.91, rot: 0.02, col: '#78350f' },
+      { py: 0.62, ph: 0.24, px: 0.08, pw: 0.86, rot: -0.018, col: '#9a3412' }
+    ];
+    for (const pl of planks) {
+      ctx.save();
+      ctx.translate(x + (pl.px + pl.pw / 2) * s, y + (pl.py + pl.ph / 2) * s);
+      ctx.rotate(pl.rot);
+      ctx.fillStyle = pl.col;
+      ctx.strokeStyle = '#3b1706';
+      ctx.lineWidth = 1.6;
+      ctx.fillRect((-pl.pw / 2) * s, (-pl.ph / 2) * s, pl.pw * s, pl.ph * s);
+      ctx.strokeRect((-pl.pw / 2) * s, (-pl.ph / 2) * s, pl.pw * s, pl.ph * s);
+      ctx.strokeStyle = 'rgba(254, 215, 170, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo((-pl.pw * 0.38) * s, 0);
+      ctx.lineTo((pl.pw * 0.34) * s, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(x + s * 0.5, y + s * 0.5);
+    ctx.rotate(-0.68);
+    ctx.fillStyle = '#b45309';
+    ctx.strokeStyle = '#3b1706';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(-s * 0.48, -s * 0.095, s * 0.96, s * 0.19);
+    ctx.strokeRect(-s * 0.48, -s * 0.095, s * 0.96, s * 0.19);
+    ctx.fillStyle = '#cbd5e1';
+    for (const nx of [-0.36, 0, 0.36]) {
+      ctx.beginPath();
+      ctx.arc(nx * s, 0, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawToxicWaterTile(ctx, x, y, s, gx, gy, now, sharedGrad) {
+    let grad = sharedGrad;
+    if (!grad) {
+      grad = ctx.createLinearGradient(0, y, 0, y + s);
+      grad.addColorStop(0, '#14532d');
+      grad.addColorStop(1, '#052e16');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, s, s);
+    ctx.strokeStyle = 'rgba(132, 204, 22, 0.24)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
+    const waveShift = Math.sin(now * 0.0035 + gx * 1.1 + gy * 1.4) * 3.5;
+    ctx.strokeStyle = 'rgba(163, 230, 53, 0.42)';
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + s * 0.18 + waveShift, y + s * 0.34);
+    ctx.quadraticCurveTo(x + s * 0.5 + waveShift, y + s * 0.26, x + s * 0.82 + waveShift, y + s * 0.34);
+    ctx.moveTo(x + s * 0.22 - waveShift, y + s * 0.7);
+    ctx.quadraticCurveTo(x + s * 0.5 - waveShift, y + s * 0.62, x + s * 0.78 - waveShift, y + s * 0.7);
+    ctx.stroke();
+    const bp = ((now * 0.0012 + gx * 0.37 + gy * 0.61) % 1);
+    ctx.fillStyle = `rgba(190, 242, 100, ${0.65 * (1 - bp)})`;
+    ctx.beginPath();
+    ctx.arc(x + s * (((gx * 29 + gy * 17) % 52 + 24) / 100), y + s * (0.76 - bp * 0.48), 2.3 + bp * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawWaterTile(ctx, x, y, s, gx, gy, now, sharedGrad) {
+    let grad = sharedGrad;
+    if (!grad) {
+      grad = ctx.createLinearGradient(0, y, 0, y + s);
+      grad.addColorStop(0, '#0c4a6e');
+      grad.addColorStop(1, '#082f49');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, s, s);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
+    const waveShift = Math.sin(now * 0.003 + gx * 0.9 + gy * 1.3) * 3.5;
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.34)';
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + s * 0.18 + waveShift, y + s * 0.34);
+    ctx.quadraticCurveTo(x + s * 0.5 + waveShift, y + s * 0.26, x + s * 0.82 + waveShift, y + s * 0.34);
+    ctx.moveTo(x + s * 0.22 - waveShift, y + s * 0.68);
+    ctx.quadraticCurveTo(x + s * 0.5 - waveShift, y + s * 0.6, x + s * 0.78 - waveShift, y + s * 0.68);
+    ctx.stroke();
+  }
+
+  function drawPortalTileOnCtx(ctx, x, y, s, color, now) {
+    const cx = x + s / 2;
+    const cy = y + s / 2;
+    const spin = now * 0.003;
+    const pulse = 0.72 + Math.sin(now * 0.006) * 0.25;
+
+    ctx.save();
+    ctx.fillStyle = '#0e0b22';
+    ctx.fillRect(x, y, s, s);
+
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10 + pulse * 10;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    roundRectOnCtx(ctx, x + 4, y + 4, s - 8, s - 8, s * 0.22);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.translate(cx, cy);
+    ctx.rotate(spin);
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.3, 0, Math.PI * 1.4);
+    ctx.stroke();
+
+    ctx.rotate(-spin * 2.2);
+    ctx.strokeStyle = '#e9d5ff';
+    ctx.globalAlpha = 0.7;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.2, 0, Math.PI * 1.25);
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.35 + pulse * 0.25;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Single source of truth: renders the exact in-game tile art to a cached data URL for modals & Lab Tips
+  const tileIconCache = new Map();
+  EF.getTileIconURL = function getTileIconURL(kind, size = 56) {
+    const key = `${kind}:${size}`;
+    if (tileIconCache.has(key)) return tileIconCache.get(key);
+    const dpr = 2;
+    const c = document.createElement('canvas');
+    c.width = size * dpr;
+    c.height = size * dpr;
+    const g = c.getContext('2d');
+    if (!g) return '';
+    g.scale(dpr, dpr);
+    if (kind === 'wood-door') drawWoodDoorTile(g, 0, 0, size);
+    else if (kind === 'toxic-water') drawToxicWaterTile(g, 0, 0, size, 1, 2, 240, null);
+    else if (kind === 'water') drawWaterTile(g, 0, 0, size, 1, 2, 240, null);
+    else if (kind === 'portal') drawPortalTileOnCtx(g, 0, 0, size, '#a855f7', 420);
+    const url = c.toDataURL('image/png');
+    tileIconCache.set(key, url);
+    return url;
+  };
+
   EF.createRenderer = function createRenderer(ctx, api) {
     function roundRect(x, y, w, h, r) {
-      const rr = Math.min(r, w / 2, h / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + rr, y);
-      ctx.arcTo(x + w, y, x + w, y + h, rr);
-      ctx.arcTo(x + w, y + h, x, y + h, rr);
-      ctx.arcTo(x, y + h, x, y, rr);
-      ctx.arcTo(x, y, x + w, y, rr);
-      ctx.closePath();
+      roundRectOnCtx(ctx, x, y, w, h, r);
     }
 
     function drawElementBlock(cx, cy, size, z, alpha = 1) {
@@ -578,49 +744,7 @@
     }
 
     function drawPortalTile(x, y, s, portal, now) {
-      const cx = x + s / 2;
-      const cy = y + s / 2;
-      const spin = now * 0.003;
-      const pulse = 0.72 + Math.sin(now * 0.006) * 0.25;
-
-      ctx.save();
-      ctx.fillStyle = '#0e0b22';
-      ctx.fillRect(x, y, s, s);
-
-      // Glowing outer pad border
-      ctx.shadowColor = portal.color;
-      ctx.shadowBlur = 10 + pulse * 10;
-      ctx.strokeStyle = portal.color;
-      ctx.lineWidth = 2.5;
-      roundRect(x + 4, y + 4, s - 8, s - 8, s * 0.22);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      // Swirling quantum rings
-      ctx.translate(cx, cy);
-      ctx.rotate(spin);
-      ctx.strokeStyle = portal.color;
-      ctx.globalAlpha = 0.85;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(0, 0, s * 0.3, 0, Math.PI * 1.4);
-      ctx.stroke();
-
-      ctx.rotate(-spin * 2.2);
-      ctx.strokeStyle = '#e9d5ff';
-      ctx.globalAlpha = 0.7;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, s * 0.2, 0, Math.PI * 1.25);
-      ctx.stroke();
-
-      // Soft glowing purple core circle
-      ctx.fillStyle = portal.color;
-      ctx.globalAlpha = 0.35 + pulse * 0.25;
-      ctx.beginPath();
-      ctx.arc(0, 0, s * 0.12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      drawPortalTileOnCtx(ctx, x, y, s, portal.color, now);
     }
 
     function drawBatteries(batteries, s, now) {
@@ -1085,103 +1209,21 @@
             ctx.arc(x + s * ((gx * 13 + gy * 53) % 65 + 18) / 100, y + s * ((gx * 47 + gy * 11) % 65 + 18) / 100, 1.1, 0, Math.PI * 2);
             ctx.fill();
           } else if (api.isWoodDoor(gx, gy)) {
-            // Rickety, tacked-together wooden barricade door (blast with S (16))
-            ctx.fillStyle = '#090d18';
-            ctx.fillRect(x, y, s, s);
-            ctx.save();
-            // Slightly uneven horizontal wooden planks with dark gaps between them
-            const planks = [
-              { py: 0.08, ph: 0.22, px: 0.06, pw: 0.88, rot: -0.025, col: '#92400e' },
-              { py: 0.34, ph: 0.23, px: 0.04, pw: 0.91, rot: 0.02, col: '#78350f' },
-              { py: 0.62, ph: 0.24, px: 0.08, pw: 0.86, rot: -0.018, col: '#9a3412' }
-            ];
-            for (const pl of planks) {
-              ctx.save();
-              ctx.translate(x + (pl.px + pl.pw / 2) * s, y + (pl.py + pl.ph / 2) * s);
-              ctx.rotate(pl.rot);
-              ctx.fillStyle = pl.col;
-              ctx.strokeStyle = '#3b1706';
-              ctx.lineWidth = 1.6;
-              ctx.fillRect((-pl.pw / 2) * s, (-pl.ph / 2) * s, pl.pw * s, pl.ph * s);
-              ctx.strokeRect((-pl.pw / 2) * s, (-pl.ph / 2) * s, pl.pw * s, pl.ph * s);
-              // Subtle wood grain scratch
-              ctx.strokeStyle = 'rgba(254, 215, 170, 0.16)';
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              ctx.moveTo((-pl.pw * 0.38) * s, 0);
-              ctx.lineTo((pl.pw * 0.34) * s, 0);
-              ctx.stroke();
-              ctx.restore();
-            }
-            // Crooked diagonal tacked-on cross-brace board
-            ctx.save();
-            ctx.translate(x + s * 0.5, y + s * 0.5);
-            ctx.rotate(-0.68);
-            ctx.fillStyle = '#b45309';
-            ctx.strokeStyle = '#3b1706';
-            ctx.lineWidth = 1.6;
-            ctx.fillRect(-s * 0.48, -s * 0.095, s * 0.96, s * 0.19);
-            ctx.strokeRect(-s * 0.48, -s * 0.095, s * 0.96, s * 0.19);
-            // Silver nail heads tacking the planks together
-            ctx.fillStyle = '#cbd5e1';
-            for (const nx of [-0.36, 0, 0.36]) {
-              ctx.beginPath();
-              ctx.arc(nx * s, 0, 2.1, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            ctx.restore();
-            ctx.restore();
+            drawWoodDoorTile(ctx, x, y, s);
           } else if (api.isToxicWater(gx, gy)) {
-            // Bubbling murky acid-green toxic water (purify with Cl (17))
             if (!rowToxicGrad) {
               rowToxicGrad = ctx.createLinearGradient(0, y, 0, y + s);
               rowToxicGrad.addColorStop(0, '#14532d');
               rowToxicGrad.addColorStop(1, '#052e16');
             }
-            ctx.fillStyle = rowToxicGrad;
-            ctx.fillRect(x, y, s, s);
-            ctx.strokeStyle = 'rgba(132, 204, 22, 0.24)';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
-            const waveShift = Math.sin(now * 0.0035 + gx * 1.1 + gy * 1.4) * 3.5;
-            ctx.strokeStyle = 'rgba(163, 230, 53, 0.42)';
-            ctx.lineWidth = 1.6;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(x + s * 0.18 + waveShift, y + s * 0.34);
-            ctx.quadraticCurveTo(x + s * 0.5 + waveShift, y + s * 0.26, x + s * 0.82 + waveShift, y + s * 0.34);
-            ctx.moveTo(x + s * 0.22 - waveShift, y + s * 0.7);
-            ctx.quadraticCurveTo(x + s * 0.5 - waveShift, y + s * 0.62, x + s * 0.78 - waveShift, y + s * 0.7);
-            ctx.stroke();
-            // Rising toxic lime bubbles
-            const bp = ((now * 0.0012 + gx * 0.37 + gy * 0.61) % 1);
-            ctx.fillStyle = `rgba(190, 242, 100, ${0.65 * (1 - bp)})`;
-            ctx.beginPath();
-            ctx.arc(x + s * (((gx * 29 + gy * 17) % 52 + 24) / 100), y + s * (0.76 - bp * 0.48), 2.3 + bp * 1.4, 0, Math.PI * 2);
-            ctx.fill();
+            drawToxicWaterTile(ctx, x, y, s, gx, gy, now, rowToxicGrad);
           } else if (api.isWater(gx, gy)) {
-            // Shimmering deep-cyan water channel (requires Na (11) to float across)
             if (!rowWaterGrad) {
               rowWaterGrad = ctx.createLinearGradient(0, y, 0, y + s);
               rowWaterGrad.addColorStop(0, '#0c4a6e');
               rowWaterGrad.addColorStop(1, '#082f49');
             }
-            ctx.fillStyle = rowWaterGrad;
-            ctx.fillRect(x, y, s, s);
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
-            // Animated gentle water ripples
-            const waveShift = Math.sin(now * 0.003 + gx * 0.9 + gy * 1.3) * 3.5;
-            ctx.strokeStyle = 'rgba(125, 211, 252, 0.34)';
-            ctx.lineWidth = 1.6;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(x + s * 0.18 + waveShift, y + s * 0.34);
-            ctx.quadraticCurveTo(x + s * 0.5 + waveShift, y + s * 0.26, x + s * 0.82 + waveShift, y + s * 0.34);
-            ctx.moveTo(x + s * 0.22 - waveShift, y + s * 0.68);
-            ctx.quadraticCurveTo(x + s * 0.5 - waveShift, y + s * 0.6, x + s * 0.78 - waveShift, y + s * 0.68);
-            ctx.stroke();
+            drawWaterTile(ctx, x, y, s, gx, gy, now, rowWaterGrad);
           } else if (api.isBotZone(gx, gy)) {
             // Distinct industrial slate-amber floor for push-only Bulldozer Bot zones
             ctx.fillStyle = (gx + gy) % 2 === 0 ? '#1b1d2b' : '#222436';

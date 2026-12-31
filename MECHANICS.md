@@ -68,21 +68,35 @@ Legend: **`★`** = Introduces power/mechanic · **`●`** = Uses/reinforces it
 
 ---
 
-## 3. Untapped Combos to Explore (Levels 19+)
+## 3. Untapped Combos to Explore (Levels 25+)
 
-- **Bulldozer Bot (`Si`) + Anything Else:** Bot has only appeared on L14!
-  - Bot pushing blocks through a **Portal** (or into a **Li Battery** inside a sealed bay)
-  - Bot pushing **`S (16)`** into a **Wooden Door** to let the scientist enter the Bot Bay!
-  - Bot pushing **`Cl (17)`** into a **Toxic Pool** from across a barrier
-  - Two bots in separate bays (two `Si` terminals!)
-- **Sulfur (`S`) + Other Hazards:**
-  - Wooden door hidden inside a **Darkroom (`Ne`)**
-  - Wooden door across a **Water (`Na`)** or **Pit (`He`)** gap (requires bringing the ingredients across first!)
-- **Water (`Na`) + Pits (`He`) / Portals:**
-  - Switching between `He (2)` for pits and `Na (11)` for water in the same puzzle
-  - Pushing/teleporting a `Cl (17)` block through a **Portal** or **Conveyor** directly into a walled-off **Toxic Pool**
-- **Future Element Power Ideas (Period 4: K 19 – Kr 36):**
-  - **K (19) Potassium:** Bigger water reaction / explosive splash?
-  - **Ca (20) Calcium:** Build a temporary bridge tile over a pit or water?
-  - **Fe (26) Iron:** Magnetic pull/push?
-  - **Cu (29) Copper:** Power conduits / remote switches?
+- **Bulldozer Bot (`Si`) Remixes:**
+  - **Bot + `S (16)` Wooden Door:** Bot pushes `S (16)` into a wooden door from inside its bay to break open a wall and let the scientist in (or free a trapped block).
+  - **Bot + `Cl (17)` Toxic Pool:** Bot pushes `Cl (17)` into a walled-off toxic pool so the scientist can swim across.
+  - **Bot + `Li (3)` Battery:** Bot pushes `Li (3)` into a battery inside a sealed bay to power a conveyor for the scientist.
+  - **Dual Bots:** Two separate `Si (14)` terminals controlling two bots that pass blocks to each other via chutes or portals.
+- **Conveyor Loop (`L24` style) Remixes:**
+  - **Loop + `Li (3)` Switchable Spur:** Hop off the main loop to power a `Li` battery that activates a secondary belt or reverses flow.
+  - **Loop + Portals:** Riding a conveyor straight into a portal that shoots you onto a second loop moving in the opposite direction.
+- **Darkroom (`Ne`) Remixes:**
+  - **Darkroom + Water (`Na`) / Vacuum (`O`):** Scout a darkroom with `Ne (10)` to map the safe dry path or narrow bridge, then cross carrying `Na (11)` or `O (8)` using the faint grid & silhouette!
+  - **Darkroom + Bulldozer Bot (`Si`):** Scientist scouts the dark bot bay with `Ne (10)` from an adjacent hallway, then pilots the bot through the dark.
+- **Hazard Switching:**
+  - **Pit (`He`) + Water (`Na`) + Vacuum (`O`) in one continuous relay** (without bots — forcing you to ferry blocks across alternating terrains).
+  - **Wooden Door across Water/Pit:** Must ferry `O + O` (or `S`) across a gap using belts/portals before blasting the door on the far shore.
+
+---
+
+## 4. Future Element Power Ideas (Levels 25–50)
+
+Aiming for **1 new power every ~4–6 levels** so each power gets plenty of room to breathe and remix with earlier mechanics:
+
+| Z | Element | Proposed Power | Puzzle / Gameplay Hook |
+|---:|---|---|---|
+| **26** | **Fe (Iron)** | **Magnetic Pull** | Press Action facing a block (even across a 1-tile gap/wall or stuck in a corner) to pull it toward you — the inverse of pushing! Opens up clever "pull out of a dead end" and remote-retrieval puzzles. |
+| **29** | **Cu (Copper)** | **Circuit Bridge** | Drop `Cu (29)` onto a broken floor wire node to bridge a circuit between a `Li (3)` battery and a distant conveyor, gate, or terminal. (Pairs naturally with `Li` and `Si`!) |
+| **35** | **Br (Bromine)** | **Acid Etch** *(or Heavy Liquid)* | Dissolves **metal grates / corroded locks** that `S (16)` can't blast — or melts fragile seals from afar via portals/belts. |
+| **36** | **Kr (Krypton)** | **Photo-Flash / Beacon** | Unlike `Ne (10)` (handheld lantern), dropping `Kr (36)` casts a **permanent light radius** on the floor (or triggers light-sensitive photo-switches in darkrooms!). |
+| **40** | **Zr (Zirconium)** | **Heat Shield** | Ultra-high melting point — lets you walk safely across glowing **Lava / Plasma** tiles (a new Period 5 hazard!). |
+| **47** | **Ag (Silver)** | **Laser Mirror** | Silver is the most reflective metal — place `Ag (47)` in a laser beam's path to bounce it 90° around corners into a receiver that opens a gate or powers a belt! |
+| **50** | **Sn (Tin)** | **Solder / Bridge** | Drop `Sn (50)` onto a pit or broken track to **permanently bridge** 1 tile so heavier elements (or bots!) can cross without `He (2)`. |

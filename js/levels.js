@@ -777,13 +777,13 @@
         for (let x = 13; x <= 17; x++) open.add(`${x},2`);
         for (let y = 2; y <= 8; y++) open.add(`17,${y}`);
         for (let y = 7; y <= 9; y++) for (let x = 15; x <= 19; x++) open.add(`${x},${y}`);
-        // Tunnel 2 (South, x=11, y=10..16): 1-wide entrance at (11,10), then alternating right/left cubbies
+        // Tunnel 2 (South, x=11, y=10..16): alternating right/left cubbies aligned with standing tiles (y=10..14)
         for (let y = 10; y <= 16; y++) open.add(`11,${y}`);
-        open.add('12,11');
-        open.add('10,12');
-        open.add('12,13');
-        open.add('10,14');
-        open.add('12,15');
+        open.add('12,10');
+        open.add('10,11');
+        open.add('12,12');
+        open.add('10,13');
+        open.add('12,14');
 
         const result = [];
         for (let y = 1; y <= 16; y++) {
@@ -1064,7 +1064,7 @@
       title: 'Scandium Dispatch',
       capZ: 21,
       cols: 23,
-      rows: 14,
+      rows: 13,
       allowPickup: true,
       spawn: { x: 18, y: 5 },
       flag: { x: 21, y: 6 },
@@ -1082,7 +1082,7 @@
       ],
       botZones: [
         ...Array.from({ length: 7 }, (_, dx) =>
-          Array.from({ length: 12 }, (_, dy) => ({ x: 1 + dx, y: 1 + dy }))
+          Array.from({ length: 11 }, (_, dy) => ({ x: 1 + dx, y: 1 + dy }))
         ).flat()
       ],
       conveyors: [
@@ -1097,29 +1097,28 @@
       ],
       pits: [
         // Room 1 (Top, y=3): Pit gap (float across with He (2))
-        { x: 12, y: 3 }, { x: 13, y: 3 }, { x: 14, y: 3 }
+        { x: 11, y: 3 }, { x: 12, y: 3 }, { x: 13, y: 3 }, { x: 14, y: 3 }
       ],
       vacuums: [
         // Room 2 (Middle, y=7): Starry vacuum gap (breathe across with O (8))
-        { x: 12, y: 7 }, { x: 13, y: 7 }, { x: 14, y: 7 }
+        { x: 11, y: 7 }, { x: 12, y: 7 }, { x: 13, y: 7 }, { x: 14, y: 7 }
       ],
       waters: [
         // Room 3 (Bottom, y=11): Shimmering water gap (float across with Na (11))
-        { x: 12, y: 11 }, { x: 13, y: 11 }, { x: 14, y: 11 }
+        { x: 11, y: 11 }, { x: 12, y: 11 }, { x: 13, y: 11 }, { x: 14, y: 11 }
       ],
       walls: [
         // Bot Bay east divider wall (x=8), open at chutes (8,3), (8,7), (8,11) and terminal (8,5)
         { x: 8, y: 1 }, { x: 8, y: 2 }, { x: 8, y: 4 }, { x: 8, y: 6 },
-        { x: 8, y: 8 }, { x: 8, y: 9 }, { x: 8, y: 10 }, { x: 8, y: 12 },
+        { x: 8, y: 8 }, { x: 8, y: 9 }, { x: 8, y: 10 },
         // Room 1 top wall (y=2, entry chute at 10,2) & bottom seal wall (y=4)
         { x: 9, y: 2 }, { x: 11, y: 2 }, { x: 12, y: 2 }, { x: 13, y: 2 }, { x: 14, y: 2 }, { x: 15, y: 2 }, { x: 16, y: 2 },
         { x: 9, y: 4 }, { x: 10, y: 4 }, { x: 11, y: 4 }, { x: 12, y: 4 }, { x: 13, y: 4 }, { x: 14, y: 4 }, { x: 15, y: 4 }, { x: 16, y: 4 },
         // Room 2 top wall (y=6, entry chute at 10,6) & bottom seal wall (y=8)
         { x: 9, y: 6 }, { x: 11, y: 6 }, { x: 12, y: 6 }, { x: 13, y: 6 }, { x: 14, y: 6 }, { x: 15, y: 6 }, { x: 16, y: 6 },
         { x: 9, y: 8 }, { x: 10, y: 8 }, { x: 11, y: 8 }, { x: 12, y: 8 }, { x: 13, y: 8 }, { x: 14, y: 8 }, { x: 15, y: 8 }, { x: 16, y: 8 },
-        // Room 3 top wall (y=10, entry chute at 10,10) & bottom seal wall (y=12)
-        { x: 9, y: 10 }, { x: 11, y: 10 }, { x: 12, y: 10 }, { x: 13, y: 10 }, { x: 14, y: 10 }, { x: 15, y: 10 }, { x: 16, y: 10 },
-        { x: 9, y: 12 }, { x: 10, y: 12 }, { x: 11, y: 12 }, { x: 12, y: 12 }, { x: 13, y: 12 }, { x: 14, y: 12 }, { x: 15, y: 12 }, { x: 16, y: 12 }
+        // Room 3 top wall (y=10, entry chute at 10,10); uses the bottom border wall (y=12) as its bottom wall
+        { x: 9, y: 10 }, { x: 11, y: 10 }, { x: 12, y: 10 }, { x: 13, y: 10 }, { x: 14, y: 10 }, { x: 15, y: 10 }, { x: 16, y: 10 }
       ],
       blocks: [
         // East Lab: fuse N (7) + N (7) = Si (14) to power the bot terminal at (8,5)
@@ -1128,7 +1127,7 @@
         // West Bot Bay (scrambled order!): sort He (2) -> Top, O (8) -> Middle, Na (11) -> Bottom -> fuse 2+8+11 = Sc (21)!
         { x: 4, y: 3, z: 11 },
         { x: 5, y: 7, z: 2 },
-        { x: 4, y: 11, z: 8 }
+        { x: 4, y: 10, z: 8 }
       ]
     },
     {

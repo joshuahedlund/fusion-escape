@@ -718,6 +718,19 @@ body {
   color: #ffffff;
 }
 
+.icon-btn.is-armed {
+  background: #e11d48;
+  border-color: #fda4af;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(225, 29, 72, 0.45);
+}
+
+.inst-tile-img {
+  border-radius: 10px;
+  display: block;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+}
+
 .items-footnote {
   margin: 2px 0 0;
   text-align: center;

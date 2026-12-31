@@ -525,17 +525,19 @@
         `;
       }
       if (kind === 'portal-drop') {
+        const portalUrl = EF.getTileIconURL ? EF.getTileIconURL('portal', 52) : '';
+        const toxicUrl = EF.getTileIconURL ? EF.getTileIconURL('toxic-water', 52) : '';
         return `
           <div class="inst-row" style="gap:10px">
             <div class="inst-tile inst-hover-soft" style="--tile-bg1:#d9f99d;--tile-bg2:#65a30d;--tile-fg:#1a2e05;width:54px;height:54px">
               <span class="el-num">17</span><span class="el-symbol" style="font-size:1.2rem">Cl</span>
             </div>
             <span class="inst-op" style="color:#c084fc">→</span>
-            <div style="width:46px;height:46px;border-radius:50%;border:3px solid #a855f7;background:radial-gradient(circle,#e9d5ff 0%,#9333ea 55%,#3b0764 100%);box-shadow:0 0 14px rgba(168,85,247,0.6)"></div>
+            <img class="inst-tile-img" src="${portalUrl}" width="52" height="52" alt="" aria-hidden="true">
             <span class="inst-op" style="color:#c084fc;font-size:1.1rem">···</span>
-            <div style="width:46px;height:46px;border-radius:50%;border:3px solid #a855f7;background:radial-gradient(circle,#e9d5ff 0%,#9333ea 55%,#3b0764 100%);box-shadow:0 0 14px rgba(168,85,247,0.6)"></div>
+            <img class="inst-tile-img" src="${portalUrl}" width="52" height="52" alt="" aria-hidden="true">
             <span class="inst-op" style="color:#67e8f9">→</span>
-            <div style="width:52px;height:52px;border-radius:11px;border:2px solid #22c55e;background:linear-gradient(145deg,#15803d,#064e3b);display:grid;place-items:center;font-size:1.25rem;color:#86efac">≈</div>
+            <img class="inst-tile-img" src="${toxicUrl}" width="52" height="52" alt="" aria-hidden="true">
           </div>
         `;
       }
@@ -665,20 +667,15 @@
         `;
       }
       if (kind === 'portal') {
+        const portalUrl = EF.getTileIconURL ? EF.getTileIconURL('portal', 56) : '';
         return `
           <div class="inst-row" style="gap:18px">
-            <div class="inst-portal">
-              <div class="inst-portal-ring"></div>
-              <div class="inst-portal-core"></div>
-            </div>
+            <img class="inst-tile-img" src="${portalUrl}" width="56" height="56" alt="" aria-hidden="true">
             <div class="inst-portal-bridge">
               <span class="inst-warp-arc">⤳</span>
               <div class="inst-wall-bar"></div>
             </div>
-            <div class="inst-portal">
-              <div class="inst-portal-ring"></div>
-              <div class="inst-portal-core"></div>
-            </div>
+            <img class="inst-tile-img" src="${portalUrl}" width="56" height="56" alt="" aria-hidden="true">
           </div>
         `;
       }
@@ -735,33 +732,35 @@
         `;
       }
       if (kind === 'sodium-water') {
+        const waterUrl = EF.getTileIconURL ? EF.getTileIconURL('water', 52) : '';
         return `
           <div class="inst-col" style="gap:0;align-items:center">
             <div class="inst-tile inst-hover-soft" style="--tile-bg1:#fecdd3;--tile-bg2:#e11d48;--tile-fg:#310410;width:58px;height:58px;border-radius:12px;margin-bottom:-8px;position:relative;z-index:2">
               <span class="el-num">11</span><span class="el-symbol" style="font-size:1.4rem">Na</span>
             </div>
-            <div style="width:170px;height:28px;border-radius:10px;background:linear-gradient(180deg,#0284c7,#082f49);border:1.5px solid rgba(125,211,252,0.55);display:flex;align-items:center;justify-content:space-around;color:rgba(186,230,253,0.75);font-size:1rem;letter-spacing:4px">
-              <span>≈</span><span>≈</span><span>≈</span>
+            <div style="display:flex;border-radius:10px;overflow:hidden;border:1.5px solid rgba(125,211,252,0.45)">
+              <img src="${waterUrl}" width="52" height="36" style="object-fit:cover;display:block" alt="" aria-hidden="true">
+              <img src="${waterUrl}" width="52" height="36" style="object-fit:cover;display:block" alt="" aria-hidden="true">
+              <img src="${waterUrl}" width="52" height="36" style="object-fit:cover;display:block" alt="" aria-hidden="true">
             </div>
           </div>
         `;
       }
       if (kind === 'sulfur-blast') {
+        const doorUrl = EF.getTileIconURL ? EF.getTileIconURL('wood-door', 56) : '';
         return `
           <div class="inst-row" style="gap:12px">
             <div class="inst-tile inst-push-nudge" style="--tile-bg1:#fef08a;--tile-bg2:#ca8a04;--tile-fg:#2a1d00;width:56px;height:56px;border-radius:12px">
               <span class="el-num">16</span><span class="el-symbol" style="font-size:1.45rem">S</span>
             </div>
             <span class="inst-op" style="color:#fef08a">💥</span>
-            <div style="width:54px;height:56px;border-radius:8px;background:#78350f;border:2px solid #3b1706;display:flex;flex-direction:column;justify-content:space-evenly;padding:4px;position:relative;overflow:hidden">
-              <div style="height:10px;background:#92400e;border:1px solid #3b1706;transform:rotate(-2deg)"></div>
-              <div style="height:10px;background:#9a3412;border:1px solid #3b1706;transform:rotate(2deg)"></div>
-              <div style="height:10px;background:#b45309;border:1px solid #3b1706;transform:rotate(-1deg)"></div>
-            </div>
+            <img class="inst-tile-img" src="${doorUrl}" width="56" height="56" alt="" aria-hidden="true">
           </div>
         `;
       }
       if (kind === 'chlorine-pool') {
+        const toxicUrl = EF.getTileIconURL ? EF.getTileIconURL('toxic-water', 52) : '';
+        const waterUrl = EF.getTileIconURL ? EF.getTileIconURL('water', 52) : '';
         return `
           <div class="inst-row" style="gap:12px">
             <div class="inst-tile inst-hover-soft" style="--tile-bg1:#d9f99d;--tile-bg2:#65a30d;--tile-fg:#1a2e05;width:54px;height:54px;border-radius:12px">
@@ -769,8 +768,8 @@
             </div>
             <span class="inst-op" style="color:#a7f3d0">→</span>
             <div style="display:flex;border-radius:10px;overflow:hidden;border:1.5px solid rgba(125,211,252,0.5)">
-              <div style="width:54px;height:40px;background:linear-gradient(180deg,#15803d,#052e16);display:grid;place-items:center;color:#bef264;font-size:1rem">≈</div>
-              <div style="width:54px;height:40px;background:linear-gradient(180deg,#0284c7,#082f49);display:grid;place-items:center;color:#bae6fd;font-size:1rem">≈</div>
+              <img src="${toxicUrl}" width="52" height="52" style="display:block" alt="" aria-hidden="true">
+              <img src="${waterUrl}" width="52" height="52" style="display:block" alt="" aria-hidden="true">
             </div>
           </div>
         `;
@@ -1434,10 +1433,36 @@
       return false;
     }
 
+    // Two-tap room reset confirmation (works for both Reset button and R key)
+    let roomResetArmed = false;
+    let roomResetTimer = null;
+    const resetBtnLabel = dom.resetBtn.querySelector('.btn-text');
+
+    function disarmRoomReset() {
+      roomResetArmed = false;
+      clearTimeout(roomResetTimer);
+      dom.resetBtn.classList.remove('is-armed');
+      if (resetBtnLabel) resetBtnLabel.textContent = 'Reset';
+    }
+
+    function triggerRoomReset() {
+      if (!roomResetArmed) {
+        roomResetArmed = true;
+        dom.resetBtn.classList.add('is-armed');
+        if (resetBtnLabel) resetBtnLabel.textContent = 'Confirm?';
+        showToast(EF.isTouchUI() ? 'Tap Reset again to restart this room' : 'Click Reset (or press R) again to restart room', 'warn');
+        clearTimeout(roomResetTimer);
+        roomResetTimer = setTimeout(disarmRoomReset, 3500);
+        return;
+      }
+      disarmRoomReset();
+      if (callbacks.onReset) callbacks.onReset();
+    }
+
     // Wire UI buttons
     dom.notesBtn.addEventListener('click', callbacks.onOpenNotes);
     dom.itemsBtn.addEventListener('click', callbacks.onOpenItems);
-    dom.resetBtn.addEventListener('click', callbacks.onReset);
+    dom.resetBtn.addEventListener('click', triggerRoomReset);
     dom.levelsBtn.addEventListener('click', callbacks.onOpenLevels);
     dom.soundBtn.addEventListener('click', callbacks.onToggleSound);
     dom.settingsBtn.addEventListener('click', (e) => {
@@ -1529,7 +1554,9 @@
       openStartScreen,
       openWinModal,
       hideWinModal,
-      handleModalKey
+      handleModalKey,
+      triggerRoomReset,
+      disarmRoomReset
     };
   };
 })();

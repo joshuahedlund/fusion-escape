@@ -459,7 +459,6 @@
           t: 0
         };
         spawnBurst(flag.x, flag.y, '#ffd166', true);
-        ui.showToast(`Fabricated ${el.item.icon} ${el.item.name}!`, 'discover');
       } else {
         ui.showToast('Gate open! Walk to the exit →', 'discover');
       }
@@ -1437,6 +1436,7 @@
     state.doorOpen = false;
     state.levelWon = false;
     state.spawnedItem = null;
+    ui.disarmRoomReset();
     state.particles = [];
     state.rings = [];
     state.floaters = [];
@@ -1613,7 +1613,7 @@
       return;
     }
     if (k === 'r') {
-      loadLevel(state.levelIndex);
+      ui.triggerRoomReset();
       return;
     }
     if ((k === ' ' || k === 'e') && !e.repeat) {
