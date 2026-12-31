@@ -26,7 +26,13 @@
     P: 15,
     S: 16,
     Cl: 17,
-    Ar: 18
+    Ar: 18,
+    K: 19,
+    Ca: 20,
+    Sc: 21,
+    Ti: 22,
+    V: 23,
+    Cr: 24
   };
 
   EF.isTouchUI = function isTouchUI() {
@@ -248,12 +254,68 @@
     {
       z: 19, sym: 'K', name: 'Potassium', catLabel: 'Alkali Metal',
       bg1: '#fbcfe8', bg2: '#db2777', fg: '#310519', glow: 'rgba(219, 39, 119, 0.45)',
-      fact: 'Vital for nerve impulses and heartbeat rhythm in living cells.'
+      fact: 'Vital for nerve impulses and heartbeat rhythm in living cells.',
+      item: {
+        id: 'banana',
+        icon: '🍌',
+        name: 'Potassium Banana',
+        desc: 'Bananas are famously rich in potassium — an essential electrolyte your nerves and muscles rely on!'
+      }
     },
     {
       z: 20, sym: 'Ca', name: 'Calcium', catLabel: 'Alkaline Earth',
       bg1: '#dcfce7', bg2: '#059669', fg: '#022c22', glow: 'rgba(5, 150, 105, 0.46)',
-      fact: 'Builds bones, shells, and coral reefs across the oceans.'
+      fact: 'Builds bones, shells, and coral reefs across the oceans.',
+      item: {
+        id: 'seashell',
+        icon: '🐚',
+        name: 'Calcium Seashell',
+        desc: 'Ocean mollusks build their sturdy, ribbed shells almost entirely out of calcium carbonate crystals.'
+      }
+    },
+    {
+      z: 21, sym: 'Sc', name: 'Scandium', catLabel: 'Transition Metal',
+      bg1: '#e0e7ff', bg2: '#6366f1', fg: '#1e1b4b', glow: 'rgba(99, 102, 241, 0.46)',
+      fact: 'A rare, silvery transition metal named after Scandinavia — predicted by Mendeleev before its discovery!',
+      item: {
+        id: 'alloy-bat',
+        icon: '⚾',
+        name: 'Scandium Baseball Bat',
+        desc: 'Blending a pinch of scandium into aluminum creates an ultra-light, super-strong alloy used in pro bats and aircraft.'
+      }
+    },
+    {
+      z: 22, sym: 'Ti', name: 'Titanium', catLabel: 'Transition Metal',
+      bg1: '#e2e8f0', bg2: '#64748b', fg: '#0f172a', glow: 'rgba(148, 163, 184, 0.48)',
+      fact: 'Named after the Titans of Greek mythology — as strong as steel, yet nearly half the weight and impervious to rust.',
+      item: {
+        id: 'titanium-watch',
+        icon: '⌚',
+        name: 'Titanium Watch',
+        desc: 'Feather-light, scratch-resistant, and rust-proof — titanium makes rugged watches, spacecraft frames, and jet engines.'
+      }
+    },
+    {
+      z: 23, sym: 'V', name: 'Vanadium', catLabel: 'Transition Metal',
+      bg1: '#c4b5fd', bg2: '#7c3aed', fg: '#1e1038', glow: 'rgba(124, 58, 237, 0.48)',
+      fact: 'Named after Vanadis, the Norse goddess of beauty, for the vivid rainbow colors of its chemical compounds.',
+      item: {
+        id: 'vanadium-wrench',
+        icon: '🔧',
+        name: 'Vanadium Steel Wrench',
+        desc: 'Adding vanadium to steel creates ultra-tough chrome-vanadium alloys used in heavy-duty wrenches and gears.'
+      }
+    },
+    {
+      z: 24, sym: 'Cr', name: 'Chromium', catLabel: 'Transition Metal',
+      bg1: '#f1f5f9', bg2: '#0284c7', fg: '#082f49', glow: 'rgba(56, 189, 248, 0.5)',
+      fact: 'Named from the Greek “chroma” (color) — it gives rubies their red glow and chrome plating its mirror shine.',
+      item: {
+        id: 'chrome-trophy',
+        icon: '🏆',
+        name: 'Chrome Trophy',
+        desc: 'Electroplated chromium forms an ultra-hard, mirror-bright finish that resists tarnish and shines for decades.'
+      }
     }
   ];
 

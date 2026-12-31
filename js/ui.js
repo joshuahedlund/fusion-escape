@@ -524,6 +524,21 @@
           </div>
         `;
       }
+      if (kind === 'portal-drop') {
+        return `
+          <div class="inst-row" style="gap:10px">
+            <div class="inst-tile inst-hover-soft" style="--tile-bg1:#d9f99d;--tile-bg2:#65a30d;--tile-fg:#1a2e05;width:54px;height:54px">
+              <span class="el-num">17</span><span class="el-symbol" style="font-size:1.2rem">Cl</span>
+            </div>
+            <span class="inst-op" style="color:#c084fc">→</span>
+            <div style="width:46px;height:46px;border-radius:50%;border:3px solid #a855f7;background:radial-gradient(circle,#e9d5ff 0%,#9333ea 55%,#3b0764 100%);box-shadow:0 0 14px rgba(168,85,247,0.6)"></div>
+            <span class="inst-op" style="color:#c084fc;font-size:1.1rem">···</span>
+            <div style="width:46px;height:46px;border-radius:50%;border:3px solid #a855f7;background:radial-gradient(circle,#e9d5ff 0%,#9333ea 55%,#3b0764 100%);box-shadow:0 0 14px rgba(168,85,247,0.6)"></div>
+            <span class="inst-op" style="color:#67e8f9">→</span>
+            <div style="width:52px;height:52px;border-radius:11px;border:2px solid #22c55e;background:linear-gradient(145deg,#15803d,#064e3b);display:grid;place-items:center;font-size:1.25rem;color:#86efac">≈</div>
+          </div>
+        `;
+      }
       if (kind === 'turn-drop') {
         return `
           <div class="inst-col" style="gap:8px">

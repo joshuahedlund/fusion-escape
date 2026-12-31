@@ -3,8 +3,9 @@
 
   const EF = (window.EF = window.EF || {});
 
-  // Pitch frequencies (Hz) for C major lead + bass voices
+  // Pitch frequencies (Hz) for C major lead, bass, and harmony pad voices
   const NOTE = {
+    E2: 82.41,
     F2: 87.31,
     G2: 98.0,
     A2: 110.0,
@@ -13,6 +14,8 @@
     D3: 146.83,
     E3: 164.81,
     F3: 174.61,
+    G3: 196.0,
+    A3: 220.0,
     B3: 246.94,
     C4: 261.63,
     D4: 293.66,
@@ -21,7 +24,9 @@
     G4: 392.0,
     A4: 440.0,
     B4: 493.88,
-    C5: 523.25
+    C5: 523.25,
+    D5: 587.33,
+    E5: 659.25
   };
 
   // 5-Row Periodic Table Soundtrack Architecture:
@@ -250,6 +255,222 @@
         'A2!', null, 'c3', null, 'E3!', null, 'd3', null,
         'F3!', null, 'f2', null, 'D3!', null, 'a2', null,
         'G2!', null, 'b2', null, 'C3!', null, null, null
+      ]
+    },
+    19: {
+      // Row 4 / Shell 4 (1/18 — K): 64-step A-B form; introduces Voice 4 Harmony Pads (1 chord: C major) — Demolition Order
+      drums: ROW1_DRUMS,
+      lead: [
+        // Phrase A (bars 1-4)
+        'E4!', null, 'G4', 'a4', 'C5!', null, 'G4', null,
+        'A4', null, 'G4', 'e4', 'D4', null, 'E4', null,
+        'C4!', null, 'E4', 'g4', 'A4!', null, 'G4', 'e4',
+        'F4', null, 'E4', 'd4', 'E4', null, null, null,
+        // Phrase B (bars 5-8 — melodic lift & cadence)
+        'G4!', null, 'A4', 'b4', 'C5!', null, 'D5', 'c5',
+        'E5!', null, 'D5', 'c5', 'A4', null, 'G4', null,
+        'A4!', null, 'C5', 'a4', 'G4!', null, 'E4', 'g4',
+        'F4', null, 'D4', 'e4', 'C4!', null, null, null
+      ],
+      bass: [
+        'C3!', null, 'c3', null, 'E3!', null, 'e3', null,
+        'A2!', null, 'a2', null, 'G2', null, 'd3', null,
+        'F2!', null, 'f2', null, 'D3!', null, 'b2', null,
+        'G2!', null, 'g2', null, 'G2', null, 'b2', null,
+        'C3!', null, 'g2', null, 'E3!', null, 'c3', null,
+        'A2!', null, 'e3', null, 'G2!', null, 'd3', null,
+        'F2!', null, 'c3', null, 'E3!', null, 'g2', null,
+        'D3!', null, 'g2', null, 'C3!', null, null, null
+      ],
+      pad: [
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null
+      ]
+    },
+    20: {
+      // Row 4 / Shell 4 (2/18 — Ca): 64-step A-B form; Harmony Pads expands to 2 chords (C maj, A min) — Remote Purify
+      drums: ROW1_DRUMS,
+      lead: [
+        // Phrase A (bars 1-4)
+        'G4!', null, 'E4', 'g4', 'A4!', null, 'C5', null,
+        'B4', null, 'A4', 'g4', 'E4', null, 'D4', null,
+        'E4!', null, 'G4', 'a4', 'C5!', null, 'A4', 'g4',
+        'E4', null, 'D4', 'e4', 'G4', null, null, null,
+        // Phrase B (bars 5-8 — shimmering upper-register answer)
+        'C5!', null, 'D5', 'c5', 'E5!', null, 'C5', null,
+        'A4!', null, 'C5', 'b4', 'A4', null, 'G4', null,
+        'E4!', null, 'A4', 'c5', 'D5!', null, 'C5', 'a4',
+        'G4', null, 'E4', 'd4', 'C4!', null, null, null
+      ],
+      bass: [
+        'C3!', null, 'g2', null, 'A2!', null, 'e3', null,
+        'F2!', null, 'c3', null, 'G2!', null, 'd3', null,
+        'C3!', null, 'e3', null, 'A2!', null, 'c3', null,
+        'F2!', null, 'g2', null, 'G2', null, 'b2', null,
+        'C3!', null, 'e3', null, 'C3!', null, 'g2', null,
+        'A2!', null, 'e3', null, 'A2!', null, 'c3', null,
+        'F2!', null, 'a2', null, 'D3!', null, 'f2', null,
+        'G2!', null, 'd3', null, 'C3!', null, null, null
+      ],
+      pad: [
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, null, null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, null, null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, null, null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null
+      ]
+    },
+    21: {
+      // Row 4 / Shell 4 (3/18 — Sc): 64-step A-B form; Harmony Pads expands to 3 chords (C maj, A min, F maj) — Scandium Dispatch
+      drums: ROW1_DRUMS,
+      lead: [
+        // Phrase A (bars 1-4)
+        'C5!', null, 'B4', 'a4', 'G4!', null, 'E4', 'g4',
+        'A4!', null, 'C5', 'b4', 'A4', null, 'G4', null,
+        'F4!', null, 'A4', 'c5', 'B4!', null, 'G4', 'e4',
+        'D4', null, 'F4', 'e4', 'G4', null, null, null,
+        // Phrase B (bars 5-8 — upbeat factory stride)
+        'E5!', null, 'D5', 'c5', 'A4!', null, 'C5', null,
+        'D5!', null, 'C5', 'a4', 'G4', null, 'E4', 'g4',
+        'A4!', null, 'F4', 'a4', 'C5!', null, 'A4', 'g4',
+        'E4', null, 'D4', 'e4', 'C4!', null, null, null
+      ],
+      bass: [
+        'C3!', null, 'e3', null, 'A2!', null, 'c3', null,
+        'F2!', null, 'a2', null, 'G2!', null, 'b2', null,
+        'C3!', null, 'g2', null, 'F2!', null, 'c3', null,
+        'D3!', null, 'g2', null, 'G2', null, 'd3', null,
+        'C3!', null, 'g2', null, 'A2!', null, 'e3', null,
+        'F2!', null, 'c3', null, 'C3!', null, 'g2', null,
+        'F2!', null, 'a2', null, 'A2!', null, 'e3', null,
+        'D3!', null, 'g2', null, 'C3!', null, null, null
+      ],
+      pad: [
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, null, null, null, null,
+        ['F3', 'A3', 'C4'], null, null, null, null, null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        ['F3', 'A3', 'C4'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, null, null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null
+      ]
+    },
+    22: {
+      // Row 4 / Shell 4 (4/18 — Ti): 64-step A-B form; Harmony Pads expands to 4 chords (C, Am, F, G) — Blast in the Dark
+      drums: ROW1_DRUMS,
+      lead: [
+        // Phrase A (bars 1-4)
+        'E4!', null, 'G4', 'b4', 'C5!', null, 'A4', null,
+        'G4', null, 'E4', 'g4', 'A4!', null, 'E4', null,
+        'F4!', null, 'A4', 'c5', 'B4', null, 'G4', 'd4',
+        'E4', null, 'G4', 'a4', 'B4', null, null, null,
+        // Phrase B (bars 5-8 — mysterious Am lift resolving bright)
+        'A4!', null, 'C5', 'e5', 'D5!', null, 'C5', 'b4',
+        'A4!', null, 'G4', 'e4', 'F4', null, 'A4', null,
+        'G4!', null, 'B4', 'd5', 'C5!', null, 'A4', 'g4',
+        'E4', null, 'D4', 'g4', 'C5!', null, null, null
+      ],
+      bass: [
+        'C3!', null, 'g2', null, 'A2!', null, 'e3', null,
+        'F2!', null, 'c3', null, 'A2!', null, 'e2', null,
+        'F2!', null, 'a2', null, 'G2!', null, 'd3', null,
+        'G2!', null, 'b2', null, 'G2', null, 'd3', null,
+        'A2!', null, 'e3', null, 'A2!', null, 'c3', null,
+        'F2!', null, 'c3', null, 'F2!', null, 'a2', null,
+        'G2!', null, 'd3', null, 'G2!', null, 'b2', null,
+        'G2!', null, 'd3', null, 'C3!', null, null, null
+      ],
+      pad: [
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, null, null, null, null,
+        ['F3', 'A3', 'C4'], null, null, null, null, null, null, null,
+        ['G3', 'B3', 'D4'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, null, null, null, null,
+        ['F3', 'A3', 'C4'], null, null, null, null, null, null, null,
+        ['G3', 'B3', 'D4'], null, null, null, null, null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null
+      ]
+    },
+    23: {
+      // Row 4 / Shell 4 (5/18 — V): 64-step A-B form; Harmony Pads expands to 5 chords (C, Am, Em, F, G) — Bulldozer Shift
+      drums: ROW1_DRUMS,
+      lead: [
+        // Phrase A (bars 1-4)
+        'G4!', null, 'A4', 'g4', 'E4!', null, 'C4', 'e4',
+        'G4!', null, 'B4', 'a4', 'G4', null, 'E4', null,
+        'A4!', null, 'C5', 'b4', 'A4!', null, 'F4', 'a4',
+        'G4', null, 'B4', 'd4', 'G4', null, null, null,
+        // Phrase B (bars 5-8 — playful Em->F->Am->G bridge)
+        'B4!', null, 'G4', 'b4', 'E5!', null, 'D5', 'b4',
+        'C5!', null, 'A4', 'c5', 'D5', null, 'C5', null,
+        'E5!', null, 'C5', 'a4', 'B4!', null, 'G4', 'b4',
+        'A4', null, 'G4', 'd4', 'C5!', null, null, null
+      ],
+      bass: [
+        'C3!', null, 'e3', null, 'A2!', null, 'c3', null,
+        'E3!', null, 'b2', null, 'E2', null, 'g2', null,
+        'F2!', null, 'a2', null, 'D3!', null, 'f2', null,
+        'G2!', null, 'b2', null, 'G2', null, 'd3', null,
+        'E2!', null, 'b2', null, 'E3!', null, 'g2', null,
+        'F2!', null, 'c3', null, 'F2!', null, 'a2', null,
+        'A2!', null, 'e3', null, 'G2!', null, 'd3', null,
+        'G2!', null, 'b2', null, 'C3!', null, null, null
+      ],
+      pad: [
+        ['C4', 'E4', 'G4'], null, null, null, ['A3', 'C4', 'E4'], null, null, null,
+        ['E3', 'G3', 'B3'], null, null, null, null, null, null, null,
+        ['F3', 'A3', 'C4'], null, null, null, null, null, null, null,
+        ['G3', 'B3', 'D4'], null, null, null, null, null, null, null,
+        ['E3', 'G3', 'B3'], null, null, null, null, null, null, null,
+        ['F3', 'A3', 'C4'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, ['G3', 'B3', 'D4'], null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null
+      ]
+    },
+    24: {
+      // Row 4 / Shell 4 (6/18 — Cr): 64-step A-B carousel groove; Harmony Pads expands to 6 chords (C, Am, Em, F, Dm, G) — Carbon Loop
+      drums: ROW1_DRUMS,
+      lead: [
+        // Phrase A (bars 1-4 — spinning carousel motif)
+        'C5!', null, 'G4', 'e4', 'G4!', null, 'A4', 'b4',
+        'C5!', null, 'E5', 'd5', 'C5', null, 'A4', null,
+        'F4!', null, 'A4', 'c5', 'D5!', null, 'C5', 'a4',
+        'G4!', null, 'B4', 'a4', 'G4', null, null, null,
+        // Phrase B (bars 5-8 — soaring loop answer & turnaround)
+        'E5!', null, 'D5', 'c5', 'B4!', null, 'G4', 'b4',
+        'C5!', null, 'A4', 'f4', 'A4', null, 'D5', null,
+        'C5!', null, 'A4', 'c5', 'B4!', null, 'G4', 'd4',
+        'E4', null, 'G4', 'b4', 'C5!', null, null, null
+      ],
+      bass: [
+        'C3!', null, 'g2', null, 'E3!', null, 'c3', null,
+        'A2!', null, 'e3', null, 'A2!', null, 'c3', null,
+        'F2!', null, 'c3', null, 'D3!', null, 'a2', null,
+        'G2!', null, 'd3', null, 'G2!', null, 'b2', null,
+        'E2!', null, 'b2', null, 'E3!', null, 'g2', null,
+        'F2!', null, 'a2', null, 'D3!', null, 'f2', null,
+        'A2!', null, 'e3', null, 'G2!', null, 'd3', null,
+        'G2!', null, 'b2', null, 'C3!', null, null, null
+      ],
+      pad: [
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, null, null, null, null,
+        ['F3', 'A3', 'C4'], null, null, null, ['D3', 'F3', 'A3'], null, null, null,
+        ['G3', 'B3', 'D4'], null, null, null, null, null, null, null,
+        ['E3', 'G3', 'B3'], null, null, null, null, null, null, null,
+        ['F3', 'A3', 'C4'], null, null, null, ['D3', 'F3', 'A3'], null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, ['G3', 'B3', 'D4'], null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null
       ]
     },
     cutscene: {

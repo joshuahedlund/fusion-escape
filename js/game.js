@@ -840,6 +840,30 @@
       return;
     }
 
+    const dropPortal = getPortalAt(t.x, t.y);
+    if (dropPortal) {
+      const tempBlock = {
+        id: state.nextBlockId++,
+        x: t.x,
+        y: t.y,
+        z: carrying,
+        drawX: t.x,
+        drawY: t.y,
+        pop: 0.7,
+        shake: 0
+      };
+      state.blocks.push(tempBlock);
+      if (teleportBlockThroughPortal(tempBlock, dropPortal, state.player.fx, state.player.fy)) {
+        state.player.carrying = null;
+        syncHUD();
+      } else {
+        state.blocks = state.blocks.filter((b) => b.id !== tempBlock.id);
+        sfx.blocked();
+        ui.showToast('Exit portal is blocked!', 'warn');
+      }
+      return;
+    }
+
     state.blocks.push({
       id: state.nextBlockId++,
       x: t.x,
@@ -952,7 +976,7 @@
     if (isWall(gx, gy) || isWoodDoor(gx, gy) || isToxicWater(gx, gy)) return false;
     const isBot = actor !== state.player;
     if (isBot) {
-      if (isPit(gx, gy) || isVacuum(gx, gy) || isWater(gx, gy) || getPortalAt(gx, gy) || getConveyorAt(gx, gy)) return false;
+      if (isPit(gx, gy) || isVacuum(gx, gy) || isWater(gx, gy) || getConveyorAt(gx, gy)) return false;
       if (gx === state.player.gx && gy === state.player.gy) return false;
       if (getBotAt(gx, gy, actor.id)) return false;
     } else {
@@ -1135,13 +1159,27 @@
             advanceLevel();
             return;
           }
+        }
 
-          // Quantum portal teleportation (scientist only; bots push blocks into portals instead)
-          const portal = getPortalAt(actor.gx, actor.gy);
-          if (portal) {
-            if (actor.ignorePortalId !== portal.id) {
-              const dest = getPortalPair(portal);
-              if (dest && !getBlockAt(dest.x, dest.y)) {
+        // Quantum portal teleportation (works for both scientist and bulldozer bots)
+        const portal = getPortalAt(actor.gx, actor.gy);
+        if (portal) {
+          if (actor.ignorePortalId !== portal.id) {
+            const dest = getPortalPair(portal);
+            const destOccupied =
+              !dest ||
+              Boolean(getBlockAt(dest.x, dest.y)) ||
+              (actor !== state.player && state.player.gx === dest.x && state.player.gy === dest.y) ||
+              Boolean(getBotAt(dest.x, dest.y, actor !== state.player ? actor.id : null));
+            if (!destOccupied) {
+              const hasPlayerExit = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) =>
+                canEnter(dest.x + dx, dest.y + dy, actor)
+              );
+              if (!hasPlayerExit) {
+                sfx.blocked();
+                ui.showToast('Tight exit! Drop or push an element into the portal instead.', 'warn');
+                actor.ignorePortalId = portal.id;
+              } else {
                 spawnBurst(portal.x, portal.y, portal.color, true);
                 actor.gx = dest.x;
                 actor.gy = dest.y;
@@ -1155,24 +1193,40 @@
                 sfx.portal();
               }
             }
-          } else {
-            actor.ignorePortalId = null;
           }
+        } else {
+          actor.ignorePortalId = null;
         }
 
-        // Seamlessly chain to the next conveyor tile on the same frame (no pause or bounce)
+        // Seamlessly chain to the next conveyor tile on the same frame (no pause or bounce),
+        // while allowing the scientist to steer perpendicular onto an off-ramp if holding a side key!
         const nextCv = getConveyorAt(actor.gx, actor.gy);
         if (nextCv && isConveyorPowered(nextCv) && !modalOpen && !state.levelWon) {
-          const nx = actor.gx + nextCv.dx;
-          const ny = actor.gy + nextCv.dy;
+          let steerDx = 0;
+          let steerDy = 0;
+          if (!isBot) {
+            if (keys.has('arrowleft') || keys.has('a')) steerDx = -1;
+            else if (keys.has('arrowright') || keys.has('d')) steerDx = 1;
+            else if (keys.has('arrowup') || keys.has('w')) steerDy = -1;
+            else if (keys.has('arrowdown') || keys.has('s')) steerDy = 1;
+          }
+          const isPerp =
+            (steerDx !== 0 || steerDy !== 0) &&
+            steerDx * nextCv.dx + steerDy * nextCv.dy === 0 &&
+            canEnter(actor.gx + steerDx, actor.gy + steerDy, actor);
+
+          const stepDx = isPerp ? steerDx : nextCv.dx;
+          const stepDy = isPerp ? steerDy : nextCv.dy;
+          const nx = actor.gx + stepDx;
+          const ny = actor.gy + stepDy;
           if (canEnter(nx, ny, actor)) {
             actor.stepFromX = actor.gx;
             actor.stepFromY = actor.gy;
             actor.gx = nx;
             actor.gy = ny;
-            actor.fx = nextCv.dx;
-            actor.fy = nextCv.dy;
-            actor.onConveyor = true;
+            actor.fx = stepDx;
+            actor.fy = stepDy;
+            actor.onConveyor = !isPerp;
             actor.stepT = Math.min(0.99, Math.max(0, overflow));
             actor.x = actor.stepFromX + 0.5 + (actor.gx - actor.stepFromX) * actor.stepT;
             actor.y = actor.stepFromY + 0.5 + (actor.gy - actor.stepFromY) * actor.stepT;
@@ -1358,7 +1412,8 @@
       fx: b.fx !== undefined ? b.fx : 1,
       fy: b.fy !== undefined ? b.fy : 0,
       moving: false,
-      onConveyor: false
+      onConveyor: false,
+      ignorePortalId: null
     }));
     state.activeBotId = null;
     state.conveyors = (lvl.conveyors || []).map((cv) => ({ ...cv }));
@@ -1509,11 +1564,21 @@
 
   function unlockAllLevels() {
     state.unlockedMaxLevel = LEVELS.length;
-    // Allow re-testing intro & instruction modals for any un-cleared level
-    state.seenLevels = new Set(state.clearedLevels);
-    state.seenDiscoverInstructions = new Set(state.clearedLevels);
+    state.seenBotInstruction = true;
+    for (const lvl of LEVELS) {
+      state.clearedLevels.add(lvl.id);
+      state.seenLevels.add(lvl.id);
+      state.seenDiscoverInstructions.add(lvl.id);
+      if (ELEMENTS[lvl.tableZ] && ELEMENTS[lvl.tableZ].item) {
+        state.collectedItems.add(lvl.tableZ);
+      }
+    }
+    for (let z = 1; z <= EF.MAX_ELEMENT_Z; z++) {
+      state.discovered.add(z);
+    }
     saveProgress();
-    ui.showToast(`All ${LEVELS.length} levels unlocked!`, 'discover');
+    syncHUD();
+    ui.showToast(`All ${LEVELS.length} levels, items & notebook tips unlocked!`, 'discover');
   }
 
   // ---------- Input ----------

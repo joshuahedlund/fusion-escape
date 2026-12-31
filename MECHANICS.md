@@ -10,15 +10,15 @@ Living design reference for tracking element powers, environmental mechanics, re
 
 | Element | Action / Power | Intro Level | Levels Used On | Count | Status |
 |---|---|---|---|---|---|
-| **He (2)** | Carry to float across pit gaps | L2 | 2, 4, 5, 8, 15, 18 | 6 | Well reinforced |
-| **Li (3)** | Power batteries to run conveyor belts | L3 | 3, 5, 13, 18 | 4 | Well reinforced |
-| **C (6)** | Carbon Fiber 135% speed boost *(featured)* | L6 | 6, 9, 12 *(usable anytime)* | 3 | Moderate |
-| **O (8)** | Carry to breathe inside starry vacuum rooms | L8 | 8, 11, 13, 16 | 4 | Well reinforced |
-| **Ne (10)** | Carry as a lantern to light up dark rooms | L10 | 10, 18 | 2 | Could use 1 more |
-| **Na (11)** | Carry to float across clean blue water | L11 | 11, 17 *(after purify)* | 2 | Could use 1–2 more |
-| **Si (14)** | Power terminals to control push-only bulldozer bots | L14 | 14 | 1 | **High priority to reinforce** |
-| **S (16)** | Blast open rickety wooden doors | L16 | 16 | 1 | New — reinforce in 19+ |
-| **Cl (17)** | Drop into toxic green water to purify into clean water | L17 | 17 | 1 | New — reinforce in 19+ |
+| **He (2)** | Carry to float across pit gaps | L2 | 2, 4, 5, 8, 15, 21 | 6 | Well reinforced |
+| **Li (3)** | Power batteries to run conveyor belts | L3 | 3, 5, 13, 18, 19, 20 | 6 | Well reinforced |
+| **C (6)** | Carbon Fiber 135% speed boost *(featured)* | L6 | 6, 9, 12, 24 *(usable anytime)* | 4 | Well reinforced |
+| **O (8)** | Carry to breathe inside starry vacuum rooms | L8 | 8, 11, 13, 16, 21 | 5 | Well reinforced |
+| **Ne (10)** | Carry as a lantern to light up dark rooms | L10 | 10, 18, 22 | 3 | Well reinforced |
+| **Na (11)** | Carry to float across clean blue water | L11 | 11, 17 *(after purify)*, 20 *(after purify)*, 21 | 4 | Well reinforced |
+| **Si (14)** | Power terminals to control push-only bulldozer bots | L14 | 14, 21, 23 | 3 | Well reinforced |
+| **S (16)** | Blast open rickety wooden doors | L16 | 16, 19, 22, 24 | 4 | Well reinforced |
+| **Cl (17)** | Drop into toxic green water to purify into clean water | L17 | 17, 20 | 2 | Good |
 
 ### Element-Agnostic Mechanics & Concepts
 
@@ -34,7 +34,7 @@ Living design reference for tracking element powers, environmental mechanics, re
 
 ---
 
-## 2. Level-by-Level Power Distribution Matrix (Levels 1–18)
+## 2. Level-by-Level Power Distribution Matrix (Levels 1–24)
 
 Legend: **`★`** = Introduces power/mechanic · **`●`** = Uses/reinforces it
 
@@ -57,8 +57,14 @@ Legend: **`★`** = Introduces power/mechanic · **`●`** = Uses/reinforces it
 | 15 | **P** | Phosphorus Spiral | ● | | | | | | | | | ● | ● | |
 | 16 | **S** | Sulfur Mines | | | | ● | | | | **★** | | | | |
 | 17 | **Cl** | Chlorine Pool | | | | | | ● | | | **★** | | | |
-| 18 | **Ar** | Argon Shadows | ● | ● | | | ● | | | | | ● | ● | **Dmitri** |
-| | | **Total** | **6** | **4** | **3** | **4** | **2** | **2** | **1** | **1** | **1** | **4** | **8** | |
+| 18 | **Ar** | Argon Shadows | | ● | | | ● | | | | | ● | ● | **Dmitri** |
+| 19 | **K** | Demolition Order | | ● | | | | | | ● | | | ● | |
+| 20 | **Ca** | Remote Purify | | ● | | | | ● | | | ● | ● | ● | |
+| 21 | **Sc** | Scandium Dispatch | ● | | | ● | | ● | ● | | | | ● | |
+| 22 | **Ti** | Blast in the Dark | | | | | ● | | | ● | | | | |
+| 23 | **V** | Bulldozer Shift | | | | | | | ● | | | ● | ● | |
+| 24 | **Cr** | Carbon Loop | | | ● | | | | | ● | | | ● | |
+| | | **Total** | **6** | **6** | **4** | **5** | **3** | **4** | **3** | **4** | **2** | **6** | **13** | |
 
 ---
 

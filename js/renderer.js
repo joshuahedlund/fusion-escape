@@ -1303,7 +1303,7 @@
         const hasNeon = state.player.carrying === EF.Z.Ne;
         const px = state.player.x * s;
         const py = state.player.y * s;
-        const lightRadius = s * 2.85;
+        const lightRadius = s * 3.05;
 
         for (const d of state.darkList) {
           const gx = d.x;
@@ -1314,15 +1314,21 @@
           const cx = tx + s / 2;
           const cy = ty + s / 2;
 
-          let alpha = 0.94;
+          let alpha = 1;
           if (hasNeon) {
             const dist = Math.hypot(cx - px, cy - py);
-            if (dist <= lightRadius * 0.55) alpha = 0;
-            else if (dist < lightRadius) alpha = ((dist - lightRadius * 0.55) / (lightRadius * 0.45)) * 0.94;
+            if (dist <= lightRadius * 0.6) alpha = 0;
+            else if (dist < lightRadius) alpha = (dist - lightRadius * 0.6) / (lightRadius * 0.4);
           }
           if (alpha > 0.01) {
-            ctx.fillStyle = `rgba(5, 7, 15, ${alpha})`;
+            ctx.fillStyle = alpha >= 0.995 ? '#05070f' : `rgba(5, 7, 15, ${alpha})`;
             ctx.fillRect(tx, ty, s, s);
+            // Faint square-counting grid over pure dark tiles (hides walls/items while letting players count steps)
+            if (alpha > 0.35) {
+              ctx.strokeStyle = `rgba(148, 163, 184, ${(0.11 * alpha).toFixed(3)})`;
+              ctx.lineWidth = 1;
+              ctx.strokeRect(tx + 0.5, ty + 0.5, s - 1, s - 1);
+            }
           }
         }
 
@@ -1334,6 +1340,27 @@
           ctx.beginPath();
           ctx.arc(px, py, lightRadius, 0, Math.PI * 2);
           ctx.fill();
+        } else if (state.darks.has(`${state.player.gx},${state.player.gy}`)) {
+          // Soft scientist silhouette outline in pure darkness so you can count squares without losing yourself
+          ctx.save();
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.62)';
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.12)';
+          ctx.lineWidth = 2;
+          // Head outline
+          ctx.beginPath();
+          ctx.arc(px, py - s * 0.14, s * 0.17, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Torso outline
+          roundRect(px - s * 0.21, py + s * 0.04, s * 0.42, s * 0.27, s * 0.11);
+          ctx.fill();
+          ctx.stroke();
+          // Facing direction dot
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.85)';
+          ctx.beginPath();
+          ctx.arc(px + state.player.fx * s * 0.32, py + state.player.fy * s * 0.32, s * 0.055, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
       }
 

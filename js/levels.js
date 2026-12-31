@@ -887,10 +887,7 @@
         { id: 'c1', pairId: 'c2', x: 13, y: 9, color: '#22d3ee' },
         { id: 'c2', pairId: 'c1', x: 15, y: 8, color: '#22d3ee' }
       ],
-      pits: [
-        // Room 1 horizontal gap separating start floor from the upper Neon island
-        { x: 1, y: 4 }, { x: 2, y: 4 }, { x: 3, y: 4 }, { x: 4, y: 4 }, { x: 5, y: 4 }, { x: 6, y: 4 }
-      ],
+      pits: [],
       darks: [
         // Full-height darkroom maze in Room 2 (x=8..13, y=1..9)
         ...Array.from({ length: 6 }, (_, dx) =>
@@ -910,7 +907,7 @@
         { x: 15, y: 3 }, { x: 16, y: 3 }, { x: 18, y: 3 }
       ],
       blocks: [
-        // Room 1: float He (2) across the gap to fuse He (2) + He (2) + C (6) = Ne (10)
+        // Room 1: fuse He (2) + He (2) + C (6) = Ne (10) to light up the darkroom maze
         { x: 3, y: 7, z: 2 },
         { x: 2, y: 2, z: 6 },
         { x: 4, y: 2, z: 2 },
@@ -918,6 +915,406 @@
         { x: 16, y: 2, z: 8 },
         { x: 16, y: 5, z: 1 },
         { x: 18, y: 6, z: 2 }
+      ]
+    },
+    {
+      id: 19,
+      tableZ: 19,
+      title: 'Demolition Order',
+      capZ: 19,
+      cols: 19,
+      rows: 13,
+      allowPickup: true,
+      spawn: { x: 6, y: 6 },
+      flag: { x: 17, y: 6 },
+      goals: [{ z: 19, count: 1 }],
+      canisters: [
+        { x: 16, y: 6, z: 19, count: 1 }
+      ],
+      batteries: [
+        // Embedded in the North Vault west wall right next to the hopper belt (6,2)
+        { x: 7, y: 2, z: 3, powerId: 'belt19' }
+      ],
+      conveyors: [
+        // Sealed top-left hopper belt: all start OFF; delivers O (8) + O (8) -> auto-fuses into S (16) in the hub!
+        { x: 2, y: 2, dx: 1, dy: 0, powerId: 'belt19' },
+        { x: 3, y: 2, dx: 1, dy: 0, powerId: 'belt19' },
+        { x: 4, y: 2, dx: 1, dy: 0, powerId: 'belt19' },
+        { x: 5, y: 2, dx: 1, dy: 0, powerId: 'belt19' },
+        { x: 6, y: 2, dx: 0, dy: 1, powerId: 'belt19' },
+        { x: 6, y: 3, dx: 0, dy: 1, powerId: 'belt19' },
+        { x: 6, y: 4, dx: 0, dy: 1, powerId: 'belt19' }
+      ],
+      woodDoors: [
+        // Three rickety wooden doors — blast South -> North -> East!
+        { x: 10, y: 3 },
+        { x: 10, y: 9 },
+        { x: 13, y: 6 }
+      ],
+      pits: [],
+      walls: [
+        // Top-left sealed Sulfur hopper (x=1..5, y=1..3; belt exits at 5,2)
+        { x: 1, y: 3 }, { x: 2, y: 3 }, { x: 3, y: 3 }, { x: 4, y: 3 }, { x: 5, y: 3 },
+        { x: 5, y: 1 },
+        // North Vault (x=7..12, y=1..3; Li battery embedded at 7,2; door at 10,3)
+        { x: 7, y: 1 }, { x: 7, y: 3 },
+        { x: 8, y: 3 }, { x: 9, y: 3 }, { x: 11, y: 3 }, { x: 12, y: 3 },
+        { x: 12, y: 1 }, { x: 12, y: 2 },
+        // South Vault (x=7..12, y=9..11; door at 10,9)
+        { x: 7, y: 9 }, { x: 7, y: 10 }, { x: 7, y: 11 },
+        { x: 8, y: 9 }, { x: 9, y: 9 }, { x: 11, y: 9 }, { x: 12, y: 9 },
+        { x: 12, y: 10 }, { x: 12, y: 11 },
+        // East Vault (x=13..15, y=4..8; door at 13,6; K loader embedded in standard exit wall at 16,6)
+        { x: 13, y: 4 }, { x: 13, y: 5 }, { x: 13, y: 7 }, { x: 13, y: 8 },
+        { x: 14, y: 4 }, { x: 15, y: 4 },
+        { x: 14, y: 8 }, { x: 15, y: 8 }
+      ],
+      blocks: [
+        // Hub: starting O (8) + O (8) = first S (16)
+        { x: 3, y: 5, z: 8 },
+        { x: 3, y: 7, z: 8 },
+        // Sealed top-left hopper: O (8) + O (8) = third S (16) once Li powers belt19
+        { x: 2, y: 2, z: 8 },
+        { x: 4, y: 2, z: 8 },
+        // North Vault: half of K (19)
+        { x: 11, y: 2, z: 8 },
+        // South Vault: Li (3) key for North battery, Na (11) half of K (19), and second S (16) refill
+        { x: 8, y: 10, z: 3 },
+        { x: 11, y: 10, z: 11 },
+        { x: 9, y: 11, z: 8 },
+        { x: 11, y: 11, z: 8 }
+      ]
+    },
+    {
+      id: 20,
+      tableZ: 20,
+      title: 'Remote Purify',
+      capZ: 20,
+      cols: 20,
+      rows: 12,
+      allowPickup: true,
+      instruction: {
+        kind: 'portal-drop',
+        text: 'Drop or push an element straight into a portal<br>to send it through without stepping in yourself!'
+      },
+      spawn: { x: 2, y: 7 },
+      flag: { x: 18, y: 8 },
+      goals: [{ z: 20, count: 1 }],
+      canisters: [
+        { x: 17, y: 8, z: 20, count: 1 }
+      ],
+      batteries: [
+        // Embedded in the Hopper wall: fuse H (1) + He (2) = Li (3) to dump Cl (17) #1 into Pool 1
+        { x: 3, y: 3, z: 3, powerId: 'belt20' }
+      ],
+      conveyors: [
+        // Hopper belt carrying Cl (17) #1 straight into Toxic Pool 1 at (6,2)
+        { x: 2, y: 2, dx: 1, dy: 0, powerId: 'belt20' },
+        { x: 3, y: 2, dx: 1, dy: 0, powerId: 'belt20' },
+        { x: 4, y: 2, dx: 1, dy: 0, powerId: 'belt20' },
+        { x: 5, y: 2, dx: 1, dy: 0, powerId: 'belt20' }
+      ],
+      portals: [
+        // Purple portal: North-East Island niche -> South Lab shore right beside Toxic Pool 2 (8,6)
+        { id: 'p1', pairId: 'p2', x: 15, y: 2, color: '#a855f7' },
+        { id: 'p2', pairId: 'p1', x: 7, y: 6, color: '#a855f7' }
+      ],
+      toxicWaters: [
+        // Pool 1 (North): blocks access from West Lab to North-East Island (purify via Hopper belt!)
+        { x: 6, y: 1 }, { x: 7, y: 1 }, { x: 8, y: 1 },
+        { x: 6, y: 2 }, { x: 7, y: 2 }, { x: 8, y: 2 },
+        { x: 6, y: 3 }, { x: 7, y: 3 }, { x: 8, y: 3 },
+        { x: 6, y: 4 }, { x: 7, y: 4 }, { x: 8, y: 4 },
+        // Pool 2 (South): blocks access to the Ca (20) East Vault (purify via Portal p1 -> p2!)
+        { x: 8, y: 6 }, { x: 9, y: 6 }, { x: 10, y: 6 },
+        { x: 8, y: 7 }, { x: 9, y: 7 }, { x: 10, y: 7 },
+        { x: 8, y: 8 }, { x: 9, y: 8 }, { x: 10, y: 8 },
+        { x: 8, y: 9 }, { x: 9, y: 9 }, { x: 10, y: 9 },
+        { x: 8, y: 10 }, { x: 9, y: 10 }, { x: 10, y: 10 }
+      ],
+      pits: [],
+      walls: [
+        // North-West Cl Hopper walls (battery at 3,3; belt exits at 5,2)
+        { x: 1, y: 3 }, { x: 2, y: 3 }, { x: 4, y: 3 }, { x: 5, y: 3 },
+        { x: 5, y: 1 },
+        // Horizontal divider separating North wing (y=1..4) and South wing (y=6..10) up to standard exit wall (x=17)
+        ...Array.from({ length: 11 }, (_, i) => ({ x: 6 + i, y: 5 })),
+        // Niche around p1 (15,2) so blocks always enter moving RIGHT (+1, 0) -> eject straight into Pool 2 (8,6)
+        { x: 15, y: 1 }, { x: 16, y: 2 }, { x: 15, y: 3 },
+        // Wall-box around p2 (7,6) opening only onto Pool 2 (8,6) -> forces remote portal drop!
+        { x: 6, y: 6 }, { x: 6, y: 7 }, { x: 7, y: 7 }
+      ],
+      blocks: [
+        // Hopper: pre-loaded Cl (17) #1 ready to drop into Pool 1
+        { x: 2, y: 2, z: 17 },
+        // West Lab: H (1) + He (2) = Li (3) for Hopper battery, plus reusable Na (11)
+        { x: 2, y: 5, z: 1 },
+        { x: 4, y: 5, z: 2 },
+        { x: 2, y: 9, z: 11 },
+        // North-East Island: O (8) + F (9) = Cl (17) #2 -> send through portal p1 into Pool 2!
+        { x: 11, y: 2, z: 8 },
+        { x: 13, y: 2, z: 9 },
+        // East Vault (far side of Pool 2): fuse with reusable Na (11) -> Ca (20)
+        { x: 13, y: 8, z: 9 }
+      ]
+    },
+    {
+      id: 21,
+      tableZ: 21,
+      title: 'Scandium Dispatch',
+      capZ: 21,
+      cols: 23,
+      rows: 14,
+      allowPickup: true,
+      spawn: { x: 18, y: 5 },
+      flag: { x: 21, y: 6 },
+      goals: [{ z: 21, count: 1 }],
+      canisters: [
+        { x: 20, y: 6, z: 21, count: 1 }
+      ],
+      terminals: [
+        // Silicon terminal embedded in the Bot Bay's east wall, reachable via the middle corridor (y=5)
+        { x: 8, y: 5, z: 14, botId: 'bot21' }
+      ],
+      bots: [
+        // Push-only bulldozer bot inside the West Bot Bay (x=1..7, y=1..12)
+        { id: 'bot21', x: 3, y: 6, fx: 1, fy: 0 }
+      ],
+      botZones: [
+        ...Array.from({ length: 7 }, (_, dx) =>
+          Array.from({ length: 12 }, (_, dy) => ({ x: 1 + dx, y: 1 + dy }))
+        ).flat()
+      ],
+      conveyors: [
+        // 3 one-way Bot dispatch chutes (Bot Bay -> 3 hazard rooms)
+        { x: 8, y: 3, dx: 1, dy: 0, powerId: null },
+        { x: 8, y: 7, dx: 1, dy: 0, powerId: null },
+        { x: 8, y: 11, dx: 1, dy: 0, powerId: null },
+        // 3 one-way Scientist entry chutes (from corridors y=1, y=5, y=9 down into each hazard room)
+        { x: 10, y: 2, dx: 0, dy: 1, powerId: null },
+        { x: 10, y: 6, dx: 0, dy: 1, powerId: null },
+        { x: 10, y: 10, dx: 0, dy: 1, powerId: null }
+      ],
+      pits: [
+        // Room 1 (Top, y=3): Pit gap (float across with He (2))
+        { x: 12, y: 3 }, { x: 13, y: 3 }, { x: 14, y: 3 }
+      ],
+      vacuums: [
+        // Room 2 (Middle, y=7): Starry vacuum gap (breathe across with O (8))
+        { x: 12, y: 7 }, { x: 13, y: 7 }, { x: 14, y: 7 }
+      ],
+      waters: [
+        // Room 3 (Bottom, y=11): Shimmering water gap (float across with Na (11))
+        { x: 12, y: 11 }, { x: 13, y: 11 }, { x: 14, y: 11 }
+      ],
+      walls: [
+        // Bot Bay east divider wall (x=8), open at chutes (8,3), (8,7), (8,11) and terminal (8,5)
+        { x: 8, y: 1 }, { x: 8, y: 2 }, { x: 8, y: 4 }, { x: 8, y: 6 },
+        { x: 8, y: 8 }, { x: 8, y: 9 }, { x: 8, y: 10 }, { x: 8, y: 12 },
+        // Room 1 top wall (y=2, entry chute at 10,2) & bottom seal wall (y=4)
+        { x: 9, y: 2 }, { x: 11, y: 2 }, { x: 12, y: 2 }, { x: 13, y: 2 }, { x: 14, y: 2 }, { x: 15, y: 2 }, { x: 16, y: 2 },
+        { x: 9, y: 4 }, { x: 10, y: 4 }, { x: 11, y: 4 }, { x: 12, y: 4 }, { x: 13, y: 4 }, { x: 14, y: 4 }, { x: 15, y: 4 }, { x: 16, y: 4 },
+        // Room 2 top wall (y=6, entry chute at 10,6) & bottom seal wall (y=8)
+        { x: 9, y: 6 }, { x: 11, y: 6 }, { x: 12, y: 6 }, { x: 13, y: 6 }, { x: 14, y: 6 }, { x: 15, y: 6 }, { x: 16, y: 6 },
+        { x: 9, y: 8 }, { x: 10, y: 8 }, { x: 11, y: 8 }, { x: 12, y: 8 }, { x: 13, y: 8 }, { x: 14, y: 8 }, { x: 15, y: 8 }, { x: 16, y: 8 },
+        // Room 3 top wall (y=10, entry chute at 10,10) & bottom seal wall (y=12)
+        { x: 9, y: 10 }, { x: 11, y: 10 }, { x: 12, y: 10 }, { x: 13, y: 10 }, { x: 14, y: 10 }, { x: 15, y: 10 }, { x: 16, y: 10 },
+        { x: 9, y: 12 }, { x: 10, y: 12 }, { x: 11, y: 12 }, { x: 12, y: 12 }, { x: 13, y: 12 }, { x: 14, y: 12 }, { x: 15, y: 12 }, { x: 16, y: 12 }
+      ],
+      blocks: [
+        // East Lab: fuse N (7) + N (7) = Si (14) to power the bot terminal at (8,5)
+        { x: 18, y: 3, z: 7 },
+        { x: 18, y: 8, z: 7 },
+        // West Bot Bay (scrambled order!): sort He (2) -> Top, O (8) -> Middle, Na (11) -> Bottom -> fuse 2+8+11 = Sc (21)!
+        { x: 4, y: 3, z: 11 },
+        { x: 5, y: 7, z: 2 },
+        { x: 4, y: 11, z: 8 }
+      ]
+    },
+    {
+      id: 22,
+      tableZ: 22,
+      title: 'Blast in the Dark',
+      capZ: 22,
+      cols: 20,
+      rows: 11,
+      allowPickup: true,
+      spawn: { x: 2, y: 5 },
+      flag: { x: 18, y: 5 },
+      goals: [{ z: 22, count: 1 }],
+      canisters: [
+        { x: 17, y: 5, z: 22, count: 1 }
+      ],
+      woodDoors: [
+        // 3 close-together doors along x=12: Top (12,2) & Middle (12,5) are 1-tile empty closets; Bottom (12,8) holds Mg (12) + exit to lit hall!
+        { x: 12, y: 2 },
+        { x: 12, y: 5 },
+        { x: 12, y: 8 }
+      ],
+      darks: [
+        // Darkroom + closets/exit doorway (x=6..14, y=1..9); x=15..16 is a lit exit hall!
+        ...Array.from({ length: 9 }, (_, dx) =>
+          Array.from({ length: 9 }, (_, dy) => ({ x: 6 + dx, y: 1 + dy }))
+        ).flat()
+      ],
+      pits: [],
+      walls: [
+        // Entry lab / Darkroom divider (x=5, open doorway at 5,5)
+        { x: 5, y: 1 }, { x: 5, y: 2 }, { x: 5, y: 3 }, { x: 5, y: 4 },
+        { x: 5, y: 6 }, { x: 5, y: 7 }, { x: 5, y: 8 }, { x: 5, y: 9 },
+        // Single central wall baffle (x=8, y=3..7) -> clean, countable route around top or bottom
+        { x: 8, y: 3 }, { x: 8, y: 4 }, { x: 8, y: 5 }, { x: 8, y: 6 }, { x: 8, y: 7 },
+        // Door wall along x=12 (open only at wooden doors y=2, y=5, y=8)
+        { x: 12, y: 1 }, { x: 12, y: 3 }, { x: 12, y: 4 }, { x: 12, y: 6 }, { x: 12, y: 7 }, { x: 12, y: 9 },
+        // Top 1-tile empty decoy closet (13,2): solid back wall at (14,2) so Neon clearly shows it's empty!
+        { x: 13, y: 1 }, { x: 14, y: 1 }, { x: 14, y: 2 }, { x: 13, y: 3 }, { x: 14, y: 3 },
+        // Middle 1-tile empty decoy closet (13,5): solid back wall at (14,5) so Neon clearly shows it's empty!
+        { x: 13, y: 4 }, { x: 14, y: 4 }, { x: 14, y: 5 }, { x: 13, y: 6 }, { x: 14, y: 6 },
+        // Bottom real vault (13,8) opening through (14,8) straight into the lit East Exit Hall (x=15..16)
+        { x: 13, y: 7 }, { x: 14, y: 7 }, { x: 13, y: 9 }, { x: 14, y: 9 }
+      ],
+      blocks: [
+        // Entry lab: fuse Be (4) + C (6) = Ne (10) lantern, and O (8) + O (8) = S (16) bomb
+        { x: 2, y: 2, z: 4 },
+        { x: 4, y: 2, z: 6 },
+        { x: 2, y: 8, z: 8 },
+        { x: 4, y: 8, z: 8 },
+        // Sitting immediately behind the bottom wooden door (12,8) so it pops into full view with Neon!
+        { x: 13, y: 8, z: 12 }
+      ]
+    },
+    {
+      id: 23,
+      tableZ: 23,
+      title: 'Bulldozer Shift',
+      capZ: 23,
+      cols: 16,
+      rows: 11,
+      allowPickup: true,
+      spawn: { x: 10, y: 4 },
+      flag: { x: 14, y: 5 },
+      goals: [{ z: 23, count: 1 }],
+      canisters: [
+        { x: 13, y: 5, z: 23, count: 1 }
+      ],
+      terminals: [
+        // Single Silicon terminal controlling bot23 across BOTH tight 6x4 rooms via the purple portal!
+        { x: 7, y: 4, z: 14, botId: 'bot23' }
+      ],
+      bots: [
+        { id: 'bot23', x: 1, y: 2, fx: 1, fy: 0 }
+      ],
+      botZones: [
+        // Tight 6x4 Room 1 (x=1..6, y=1..4) + Tight 6x4 Room 2 (x=1..6, y=6..9)
+        ...Array.from({ length: 6 }, (_, dx) =>
+          Array.from({ length: 4 }, (_, dy) => ({ x: 1 + dx, y: 1 + dy }))
+        ).flat(),
+        ...Array.from({ length: 6 }, (_, dx) =>
+          Array.from({ length: 4 }, (_, dy) => ({ x: 1 + dx, y: 6 + dy }))
+        ).flat()
+      ],
+      portals: [
+        // Purple portal connecting Bot Room 1 (6,3) -> Bot Room 2 (1,7)
+        { id: 'p1', pairId: 'p2', x: 6, y: 3, color: '#a855f7' },
+        { id: 'p2', pairId: 'p1', x: 1, y: 7, color: '#a855f7' }
+      ],
+      conveyors: [
+        // 1-way RIGHT delivery chute from Bot Room 2 (7,8) into the East Scientist Lab (8,8)
+        { x: 7, y: 8, dx: 1, dy: 0, powerId: null }
+      ],
+      pits: [],
+      walls: [
+        // Divider between West Bot Rooms and East Scientist Lab (x=7; open at terminal 7,4 and chute 7,8)
+        { x: 7, y: 1 }, { x: 7, y: 2 }, { x: 7, y: 3 },
+        { x: 7, y: 5 }, { x: 7, y: 6 }, { x: 7, y: 7 }, { x: 7, y: 9 },
+        // Horizontal divider between Bot Room 1 (y=1..4) and Bot Room 2 (y=6..9)
+        { x: 1, y: 5 }, { x: 2, y: 5 }, { x: 3, y: 5 }, { x: 4, y: 5 }, { x: 5, y: 5 }, { x: 6, y: 5 },
+        // Room 1 tight Sokoban pillars (6x4)
+        { x: 3, y: 1 }, { x: 2, y: 4 }, { x: 6, y: 4 },
+        // Room 2 tight Sokoban pillars (6x4)
+        { x: 3, y: 6 }, { x: 2, y: 9 }, { x: 5, y: 9 }
+      ],
+      blocks: [
+        // East Scientist Lab: N (7) + N (7) right in front of terminal (7,4) for instant reset, plus He (2) for V (23)
+        { x: 8, y: 4, z: 7 },
+        { x: 9, y: 4, z: 7 },
+        { x: 11, y: 2, z: 2 },
+        // Bot Room 1 (6x4): 5 Sc (21) push-crates blocking the route to Portal p1 (6,3)
+        { x: 2, y: 2, z: 21 },
+        { x: 4, y: 2, z: 21 },
+        { x: 5, y: 2, z: 21 },
+        { x: 3, y: 3, z: 21 },
+        { x: 5, y: 3, z: 21 },
+        // Bot Room 2 (6x4): 4 Sc (21) push-crates blocking the route to delivery chute (7,8)
+        { x: 2, y: 7, z: 21 },
+        { x: 5, y: 7, z: 21 },
+        { x: 3, y: 8, z: 21 },
+        { x: 4, y: 8, z: 21 }
+      ]
+    },
+    {
+      id: 24,
+      tableZ: 24,
+      title: 'Carbon Loop',
+      capZ: 24,
+      cols: 23,
+      rows: 13,
+      noRightWall: true,
+      allowPickup: true,
+      spawn: { x: 8, y: 1 },
+      flag: { x: 14, y: 6 },
+      goals: [{ z: 24, count: 1 }],
+      canisters: [
+        { x: 13, y: 6, z: 24, count: 1 }
+      ],
+      woodDoors: [
+        // Rickety wooden door inside the Central Hub sealing the Chromium (24) Exit Vault!
+        { x: 11, y: 6 }
+      ],
+      conveyors: [
+        // Outer perimeter clockwise conveyor loop (x=1..21, y=1..11)
+        ...Array.from({ length: 20 }, (_, i) => ({ x: 1 + i, y: 1, dx: 1, dy: 0, powerId: null })),
+        ...Array.from({ length: 10 }, (_, i) => ({ x: 21, y: 1 + i, dx: 0, dy: 1, powerId: null })),
+        ...Array.from({ length: 20 }, (_, i) => ({ x: 21 - i, y: 11, dx: -1, dy: 0, powerId: null })),
+        ...Array.from({ length: 10 }, (_, i) => ({ x: 1, y: 11 - i, dx: 0, dy: -1, powerId: null }))
+      ],
+      pits: [],
+      walls: [
+        // Inner perimeter wall ring framing all interior rooms (y=2, y=10, x=2, x=20)
+        // Generous 5-tile runway from every corner before each doorway: x=6, x=11, x=16
+        ...Array.from({ length: 19 }, (_, i) => 2 + i)
+          .filter((x) => x !== 6 && x !== 11 && x !== 16)
+          .map((x) => ({ x, y: 2 })),
+        ...Array.from({ length: 19 }, (_, i) => 2 + i)
+          .filter((x) => x !== 6 && x !== 11 && x !== 16)
+          .map((x) => ({ x, y: 10 })),
+        ...Array.from({ length: 7 }, (_, i) => ({ x: 2, y: 3 + i })),
+        ...Array.from({ length: 7 }, (_, i) => ({ x: 20, y: 3 + i })),
+        // Dividers separating the 4 corner respite rooms from the Central Hub (x=7, x=15)
+        ...Array.from({ length: 7 }, (_, i) => ({ x: 7, y: 3 + i })),
+        ...Array.from({ length: 7 }, (_, i) => ({ x: 15, y: 3 + i })),
+        // Solid spacers between NW/SW (x=3..6, y=5..7) and NE/SE (x=16..19, y=5..7)
+        ...Array.from({ length: 4 }, (_, dx) =>
+          Array.from({ length: 3 }, (_, dy) => ({ x: 3 + dx, y: 5 + dy }))
+        ).flat(),
+        ...Array.from({ length: 4 }, (_, dx) =>
+          Array.from({ length: 3 }, (_, dy) => ({ x: 16 + dx, y: 5 + dy }))
+        ).flat(),
+        // Central Chromium Exit Vault walls (y=5 and y=7 along x=11..14; wooden door at 11,6; Cr loader at 13,6)
+        { x: 11, y: 5 }, { x: 12, y: 5 }, { x: 13, y: 5 }, { x: 14, y: 5 },
+        { x: 11, y: 7 }, { x: 12, y: 7 }, { x: 13, y: 7 }, { x: 14, y: 7 }
+      ],
+      blocks: [
+        // NW Room (x=3..6, y=3..4): C (6) #1 + O (8) #1
+        { x: 4, y: 3, z: 6 },
+        { x: 5, y: 3, z: 8 },
+        // NE Room (x=16..19, y=3..4): C (6) #2
+        { x: 18, y: 3, z: 6 },
+        // SW Room (x=3..6, y=8..9): C (6) #3
+        { x: 4, y: 9, z: 6 },
+        // SE Room (x=16..19, y=8..9): O (8) #2 + C (6) #4
+        { x: 17, y: 9, z: 8 },
+        { x: 18, y: 9, z: 6 }
       ]
     }
   ];

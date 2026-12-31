@@ -506,6 +506,154 @@
         <rect x="24" y="51" width="16" height="4" rx="1.5" fill="#94a3b8" stroke="#0f172a" stroke-width="1.8"/>
         <path d="M26 55 L38 55 L35.5 59 L28.5 59 Z" fill="#475569" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
       </svg>
+    `,
+
+    'banana': `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="bn-peel" x1="12" y1="16" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="55%" stop-color="#facc15"/>
+            <stop offset="100%" stop-color="#eab308"/>
+          </linearGradient>
+        </defs>
+        <!-- Curved bright-yellow banana body -->
+        <path d="M47 12 C48 25 43 38 31 46 C23 51 14 52 9 49 C12 45 19 43 26 37 C34 30 39 21 41 11 Z" fill="url(#bn-peel)" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+        <!-- Subtle inner ridge shadow -->
+        <path d="M44 17 C43 29 37 39 26 45 C20 48.5 14 49 11 48" stroke="#ca8a04" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+        <!-- Glossy highlight along outer curve -->
+        <path d="M41.5 16 C39.5 25 34.5 33 27 38.5" stroke="#fef9c3" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+        <!-- Brown stem & bottom tip -->
+        <path d="M41 11 L44 6.5 L48 8 L47 12 Z" fill="#78350f" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="9.5" cy="49" r="2.2" fill="#78350f" stroke="#0f172a" stroke-width="1.5"/>
+      </svg>
+    `,
+
+    'seashell': `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="sh-body" x1="32" y1="10" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fff7ed"/>
+            <stop offset="50%" stop-color="#fed7aa"/>
+            <stop offset="100%" stop-color="#fb923c"/>
+          </linearGradient>
+        </defs>
+        <!-- Scallop shell base hinge wings -->
+        <path d="M22 49 L17 55 L27 54 L32 56 L37 54 L47 55 L42 49 Z" fill="#fdba74" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Main scalloped fan shell -->
+        <path d="M32 51 L11 33 C8 25 12 17 19 15 C22 10 27 9 32 10 C37 9 42 10 45 15 C52 17 56 25 53 33 Z" fill="url(#sh-body)" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+        <!-- Radial calcium ridges -->
+        <path d="M32 50 L32 11" stroke="#c2410c" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+        <path d="M32 50 L21 15" stroke="#c2410c" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>
+        <path d="M32 50 L43 15" stroke="#c2410c" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>
+        <path d="M32 50 L13 24" stroke="#c2410c" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        <path d="M32 50 L51 24" stroke="#c2410c" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        <!-- Pearl sheen highlight -->
+        <path d="M23 19 C26 16 30 15 34 15.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+      </svg>
+    `,
+
+    'alloy-bat': `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="ab-metal" x1="18" y1="12" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f8fafc"/>
+            <stop offset="40%" stop-color="#a5b4fc"/>
+            <stop offset="100%" stop-color="#4338ca"/>
+          </linearGradient>
+        </defs>
+        <!-- Diagonal metallic scandium-alloy baseball bat (knob bottom-left to barrel top-right) -->
+        <path d="M12 52 L24 39 L44 13 C48 8.5 54 11 54.5 14 C55 16.5 54 19.5 51 22.5 L26 42 L15 54 Z" fill="url(#ab-metal)" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+        <!-- Dark wrapped handle grip -->
+        <path d="M12 52 L23 40 L26 43 L15 54 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Handle knob -->
+        <ellipse cx="12.5" cy="53.5" rx="3.4" ry="2.2" transform="rotate(45 12.5 53.5)" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+        <!-- Metallic barrel accent band & bright specular gleam -->
+        <path d="M35 24 L41 30" stroke="#312e81" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M30 31 L46 15.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+      </svg>
+    `,
+
+    'titanium-watch': `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="tw-metal" x1="18" y1="8" x2="46" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f1f5f9"/>
+            <stop offset="50%" stop-color="#94a3b8"/>
+            <stop offset="100%" stop-color="#475569"/>
+          </linearGradient>
+          <radialGradient id="tw-dial" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#1e3a8a"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </radialGradient>
+        </defs>
+        <!-- Top & bottom brushed titanium link straps -->
+        <rect x="23" y="5" width="18" height="14" rx="2.5" fill="url(#tw-metal)" stroke="#0f172a" stroke-width="2"/>
+        <line x1="23" y1="11" x2="41" y2="11" stroke="#334155" stroke-width="1.5"/>
+        <rect x="23" y="45" width="18" height="14" rx="2.5" fill="url(#tw-metal)" stroke="#0f172a" stroke-width="2"/>
+        <line x1="23" y1="53" x2="41" y2="53" stroke="#334155" stroke-width="1.5"/>
+        <!-- Side crown knob -->
+        <rect x="47" y="29" width="4.5" height="6" rx="1.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.8"/>
+        <!-- Titanium outer bezel case -->
+        <circle cx="32" cy="32" r="16.5" fill="url(#tw-metal)" stroke="#0f172a" stroke-width="2.2"/>
+        <!-- Deep navy watch dial -->
+        <circle cx="32" cy="32" r="12.5" fill="url(#tw-dial)" stroke="#334155" stroke-width="1.4"/>
+        <!-- Hour markers (12, 3, 6, 9) -->
+        <line x1="32" y1="21.5" x2="32" y2="23.8" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+        <line x1="42.5" y1="32" x2="40.2" y2="32" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+        <line x1="32" y1="42.5" x2="32" y2="40.2" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+        <line x1="21.5" y1="32" x2="23.8" y2="32" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+        <!-- Crisp watch hands -->
+        <line x1="32" y1="32" x2="32" y2="24.5" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="32" y1="32" x2="38.5" y2="34.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="32" cy="32" r="2" fill="#f8fafc"/>
+      </svg>
+    `,
+
+    'vanadium-wrench': `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="vw-steel" x1="12" y1="12" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f5f3ff"/>
+            <stop offset="45%" stop-color="#a78bfa"/>
+            <stop offset="100%" stop-color="#4c1d95"/>
+          </linearGradient>
+        </defs>
+        <!-- Chrome-vanadium open-end wrench -->
+        <path d="M47 9 C42 7.5 36.5 9.5 34 14.5 C32.5 17.5 32.5 21 34 24 L13 45 C10 48 10 52.5 13 55 C15.5 57.5 20 57.5 23 54.5 L44 33.5 C47 35 50.5 35 53.5 33.5 C58.5 31 60 25 58.5 20 L51 27.5 L43.5 25 L41 17.5 Z" fill="url(#vw-steel)" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+        <!-- Recessed handle groove -->
+        <line x1="21" y1="47" x2="38" y2="30" stroke="#ede9fe" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>
+        <!-- Handle ring hole -->
+        <circle cx="17.5" cy="50.5" r="2.6" fill="#0f172a" stroke="#ddd6fe" stroke-width="1.2"/>
+      </svg>
+    `,
+
+    'chrome-trophy': `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="ct-cup" x1="16" y1="10" x2="48" y2="42" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="35%" stop-color="#e0f2fe"/>
+            <stop offset="70%" stop-color="#7dd3fc"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+        </defs>
+        <!-- Left & right trophy handles -->
+        <path d="M19 15 C10 15 10 28 19 30" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M45 15 C54 15 54 28 45 30" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M19 15 C10 15 10 28 19 30" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.45"/>
+        <path d="M45 15 C54 15 54 28 45 30" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.45"/>
+        <!-- Mirror-bright chrome cup body -->
+        <path d="M18 11 L46 11 L44 27 C43 34 38 39 32 39 C26 39 21 34 20 27 Z" fill="url(#ct-cup)" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+        <!-- Vertical mirror-chrome reflection band -->
+        <path d="M24 14 L25.5 31" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.9"/>
+        <!-- Stem & pedestal base -->
+        <rect x="29" y="39" width="6" height="9" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+        <path d="M21 48 L43 48 L46 56 L18 56 Z" fill="#334155" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+        <rect x="25" y="50.5" width="14" height="3" rx="1" fill="#bae6fd"/>
+        <!-- Chrome sparkle star -->
+        <path d="M49 9 L50.5 13 L54.5 14.5 L50.5 16 L49 20 L47.5 16 L43.5 14.5 L47.5 13 Z" fill="#ffffff"/>
+      </svg>
     `
   };
 
