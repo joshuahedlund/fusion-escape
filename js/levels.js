@@ -1315,6 +1315,120 @@
         { x: 17, y: 9, z: 8 },
         { x: 18, y: 9, z: 6 }
       ]
+    },
+    {
+      id: 25,
+      tableZ: 25,
+      title: 'Elemental River',
+      capZ: 25,
+      cols: 32,
+      rows: 12,
+      noRightWall: true,
+      allowPickup: true,
+      spawn: { x: 1, y: 8 },
+      flag: { x: 1, y: 2 },
+      goals: [{ z: 25, count: 1 }],
+      canisters: [
+        { x: 2, y: 2, z: 25, count: 1, arrowDir: -1 }
+      ],
+      waters: (() => {
+        // Bottom 4-row clean-water river extending all the way to the east wall (x=1..30, y=7..10),
+        // excluding the 2-square start island (1,8)-(2,8) and the two floating word islands
+        const dry = new Set([
+          '1,8', '2,8',
+          '6,7', '7,7', '8,7', '9,7', '10,7',
+          '16,10', '17,10', '18,10', '19,10'
+        ]);
+        const list = [];
+        for (let x = 1; x <= 30; x++) {
+          for (let y = 7; y <= 10; y++) {
+            if (!dry.has(`${x},${y}`)) list.push({ x, y });
+          }
+        }
+        return list;
+      })(),
+      toxicWaters: (() => {
+        // Top 4-row toxic-water river (x=10..24, y=1..4), with both word islands off the bottom row (y=1 and y=2)
+        const dry = new Set([
+          '11,1', '12,1', '13,1', '14,1', '15,1', '16,1',
+          '19,2', '20,2', '21,2', '22,2', '23,2'
+        ]);
+        const list = [];
+        for (let x = 10; x <= 24; x++) {
+          for (let y = 1; y <= 4; y++) {
+            if (!dry.has(`${x},${y}`)) list.push({ x, y });
+          }
+        }
+        return list;
+      })(),
+      pits: [],
+      walls: [
+        // 2-row horizontal stone embankment dividing Top Toxic River (y=1..4) from Bottom Clean River (y=7..10)
+        ...Array.from({ length: 24 }, (_, i) => ({ x: 1 + i, y: 5 })),
+        ...Array.from({ length: 24 }, (_, i) => ({ x: 1 + i, y: 6 })),
+        // Mini exit wall on NW Finale Island framing Mn (25) loader at (2,2) & pedestal at (1,2)
+        { x: 2, y: 1 }, { x: 2, y: 3 }, { x: 2, y: 4 }
+      ],
+      blocks: [
+        // SW 2-square Start Island: just you (1,8) and Na (2,8)!
+        { x: 2, y: 8, z: 11 },
+
+        // Floating inside Bottom 4-row Clean River: "P H O Ne S" (y=7) & "Sc O Ne S" (y=10)
+        { x: 6, y: 7, z: 15 }, { x: 7, y: 7, z: 1 }, { x: 8, y: 7, z: 8 }, { x: 9, y: 7, z: 10 }, { x: 10, y: 7, z: 16 },
+        { x: 16, y: 10, z: 21 }, { x: 17, y: 10, z: 8 }, { x: 18, y: 10, z: 10 }, { x: 19, y: 10, z: 16 },
+
+        // East Shore: "C O Ne S" one row above the y=6 shoreline (y=5) -> climb onto y=6 and drop Na (11) onto C (6)!
+        { x: 26, y: 5, z: 6 }, { x: 27, y: 5, z: 8 }, { x: 28, y: 5, z: 10 }, { x: 29, y: 5, z: 16 },
+        // East Shore: "Li O N S" (y=2) -> fuse Li (3) + O (8) = new Na (11) to swim back west!
+        { x: 26, y: 2, z: 3 }, { x: 27, y: 2, z: 8 }, { x: 28, y: 2, z: 7 }, { x: 29, y: 2, z: 16 },
+
+        // Floating inside Top 4-row Toxic River (upper rows only): "S P O O N S" (y=1) & "S H Ar K S" (y=2)
+        { x: 11, y: 1, z: 16 }, { x: 12, y: 1, z: 15 }, { x: 13, y: 1, z: 8 }, { x: 14, y: 1, z: 8 }, { x: 15, y: 1, z: 7 }, { x: 16, y: 1, z: 16 },
+        { x: 19, y: 2, z: 16 }, { x: 20, y: 2, z: 1 }, { x: 21, y: 2, z: 18 }, { x: 22, y: 2, z: 19 }, { x: 23, y: 2, z: 16 },
+
+        // NW Finale Island — "S O C K S" & "Cl O C K S" (C+K=25, Cl+O=25, or Na+O+C=25!)
+        { x: 4, y: 1, z: 16 }, { x: 5, y: 1, z: 8 }, { x: 6, y: 1, z: 6 }, { x: 7, y: 1, z: 19 }, { x: 8, y: 1, z: 16 },
+        { x: 4, y: 4, z: 17 }, { x: 5, y: 4, z: 8 }, { x: 6, y: 4, z: 6 }, { x: 7, y: 4, z: 19 }, { x: 8, y: 4, z: 16 }
+      ]
+    },
+    {
+      id: 26,
+      tableZ: 26,
+      title: 'Magnetic Pull',
+      capZ: 26,
+      cols: 16,
+      rows: 5,
+      allowPickup: true,
+      discoverInstruction: {
+        kind: 'iron-pull',
+        text: 'Hold Iron (Fe), face a heavy Iron Block, and press Space<br>to magnetically pull it behind you. Press Space again to release!'
+      },
+      spawn: { x: 1, y: 2 },
+      flag: { x: 14, y: 2 },
+      goals: [{ z: 26, count: 1 }],
+      canisters: [
+        { x: 13, y: 2, z: 26, count: 1 }
+      ],
+      ironBlocks: [
+        // Plug #1 at Start Room doorway (4,2), Plug #2 at far end of tunnel (8,2) -> park both in the 3x3 Start Room!
+        { x: 4, y: 2 },
+        { x: 8, y: 2 },
+        // Plug #3 right in front of the Fe (26) Loader (12,2)
+        { x: 12, y: 2 }
+      ],
+      pits: [],
+      walls: [
+        // Solid stone framing the 1-wide tunnel (x=4..8, y=1 and y=3)
+        ...Array.from({ length: 5 }, (_, i) => ({ x: 4 + i, y: 1 })),
+        ...Array.from({ length: 5 }, (_, i) => ({ x: 4 + i, y: 3 })),
+        // Vestibule nibs framing the final Iron Block (12,2) right in front of the Fe (26) Loader (13,2)
+        { x: 12, y: 1 }, { x: 12, y: 3 }
+      ],
+      blocks: [
+        // Tight 3x3 Start Room (x=1..3, y=1..3): Mn (25) + H (1) = Fe (26)
+        { x: 2, y: 1, z: 25 },
+        { x: 2, y: 3, z: 1 }
+      ]
     }
   ];
 

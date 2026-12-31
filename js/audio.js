@@ -473,6 +473,78 @@
         ['C4', 'E4', 'G4'], null, null, null, null, null, null, null
       ]
     },
+    25: {
+      // Row 4 / Shell 4 (7/18 — Mn): 64-step A-B breezy river-cruise theme; Harmony Pads expands to 7 chords (C, Am, Em, F, Dm, G, G7/Bdim) — Elemental River
+      drums: ROW1_DRUMS,
+      lead: [
+        // Phrase A (bars 1-4 — sunny floating melody)
+        'E4!', null, 'G4', 'c5', 'A4!', null, 'G4', null,
+        'E4', null, 'G4', 'a4', 'C5!', null, 'B4', 'a4',
+        'G4!', null, 'E4', 'd4', 'F4!', null, 'A4', 'g4',
+        'E4', null, 'D4', 'e4', 'G4', null, null, null,
+        // Phrase B (bars 5-8 — playful ripple climb & bright resolution)
+        'C5!', null, 'B4', 'c5', 'D5!', null, 'E5', 'd5',
+        'C5!', null, 'A4', 'g4', 'A4', null, 'C5', null,
+        'B4!', null, 'G4', 'a4', 'B4!', null, 'D5', 'c5',
+        'A4', null, 'G4', 'e4', 'C5!', null, null, null
+      ],
+      bass: [
+        'C3!', null, 'g2', null, 'A2!', null, 'e3', null,
+        'C3!', null, 'e3', null, 'F2!', null, 'c3', null,
+        'E2!', null, 'b2', null, 'D3!', null, 'a2', null,
+        'G2!', null, 'd3', null, 'G2!', null, 'b2', null,
+        'C3!', null, 'e3', null, 'G2!', null, 'b2', null,
+        'A2!', null, 'e3', null, 'F2!', null, 'c3', null,
+        'G2!', null, 'd3', null, 'B2!', null, 'g2', null,
+        'F2!', null, 'g2', null, 'C3!', null, null, null
+      ],
+      pad: [
+        ['C4', 'E4', 'G4'], null, null, null, ['A3', 'C4', 'E4'], null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, ['F3', 'A3', 'C4'], null, null, null,
+        ['E3', 'G3', 'B3'], null, null, null, ['D3', 'F3', 'A3'], null, null, null,
+        ['G3', 'B3', 'D4'], null, null, null, null, null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, ['G3', 'B3', 'D4'], null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, ['F3', 'A3', 'C4'], null, null, null,
+        ['G3', 'B3', 'D4'], null, null, null, ['B3', 'D4', 'F4'], null, null, null,
+        ['C4', 'E4', 'G4'], null, null, null, null, null, null, null
+      ]
+    },
+    26: {
+      // Row 4 / Shell 4 (8/18 — Fe): 64-step A-B bold industrial-magnetic theme; Harmony Pads uses 8 rich chords — Magnetic Pull
+      drums: ROW1_DRUMS,
+      lead: [
+        // Phrase A (bars 1-4 — punchy metallic groove)
+        'C5!', null, 'G4', 'c5', 'E5!', null, 'D5', 'c5',
+        'A4!', null, 'C5', 'a4', 'G4', null, 'E4', null,
+        'F4!', null, 'A4', 'c5', 'D5!', null, 'B4', 'g4',
+        'E4', null, 'G4', 'b4', 'G4', null, null, null,
+        // Phrase B (bars 5-8 — soaring magnetic pull & turnaround)
+        'A4!', null, 'E5', 'd5', 'C5!', null, 'B4', 'a4',
+        'G4!', null, 'B4', 'd5', 'E5', null, 'C5', null,
+        'F4!', null, 'A4', 'd5', 'C5!', null, 'B4', 'a4',
+        'G4', null, 'B4', 'd5', 'C5!', null, null, null
+      ],
+      bass: [
+        'C3!', null, 'g2', null, 'E3!', null, 'c3', null,
+        'A2!', null, 'e3', null, 'E2!', null, 'b2', null,
+        'F2!', null, 'c3', null, 'D3!', null, 'a2', null,
+        'G2!', null, 'd3', null, 'G2!', null, 'b2', null,
+        'A2!', null, 'e3', null, 'F2!', null, 'c3', null,
+        'E2!', null, 'b2', null, 'C3!', null, 'g2', null,
+        'D3!', null, 'a2', null, 'F2!', null, 'c3', null,
+        'G2!', null, 'b2', null, 'C3!', null, null, null
+      ],
+      pad: [
+        ['C4', 'E4', 'G4'], null, null, null, ['E3', 'G3', 'B3'], null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, ['E3', 'G3', 'B3'], null, null, null,
+        ['F3', 'A3', 'C4'], null, null, null, ['D3', 'F3', 'A3'], null, null, null,
+        ['G3', 'B3', 'D4'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4'], null, null, null, ['F3', 'A3', 'C4'], null, null, null,
+        ['E3', 'G3', 'B3'], null, null, null, ['C4', 'E4', 'G4'], null, null, null,
+        ['D3', 'F3', 'A3'], null, null, null, ['F3', 'A3', 'C4'], null, null, null,
+        ['G3', 'B3', 'D4'], null, null, null, ['C4', 'E4', 'G4'], null, null, null
+      ]
+    },
     cutscene: {
       // Cozy, melody-free museum-lab ambient pad wash (distinct from puzzle tracks)
       bpm: 76,

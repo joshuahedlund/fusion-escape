@@ -155,6 +155,101 @@
     ctx.restore();
   }
 
+  function drawIronBlockTile(ctx, x, y, s, active = false, now = 0, magnetAngle = -Math.PI / 2) {
+    const pad = s * 0.06;
+    const bx = x + pad;
+    const by = y + pad;
+    const bs = s - pad * 2;
+    const pulse = active ? 0.65 + Math.sin(now * 0.01) * 0.35 : 0;
+
+    ctx.save();
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    roundRectOnCtx(ctx, bx + 2, by + 4, bs, bs, s * 0.14);
+    ctx.fill();
+
+    // Heavy gunmetal-iron body
+    const grad = ctx.createLinearGradient(bx, by, bx + bs, by + bs);
+    grad.addColorStop(0, active ? '#64748b' : '#475569');
+    grad.addColorStop(0.55, '#334155');
+    grad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = grad;
+    roundRectOnCtx(ctx, bx, by, bs, bs, s * 0.14);
+    ctx.fill();
+
+    // Active magnetic rim glow or dark iron border
+    if (active) {
+      ctx.shadowColor = '#f87171';
+      ctx.shadowBlur = 10 + pulse * 8;
+      ctx.strokeStyle = '#fca5a5';
+      ctx.lineWidth = 2.6;
+    } else {
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Inner recessed iron plate
+    const inset = bs * 0.15;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+    roundRectOnCtx(ctx, bx + inset, by + inset, bs - inset * 2, bs - inset * 2, s * 0.08);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // 4 heavy corner rivets
+    ctx.fillStyle = active ? '#fecaca' : '#94a3b8';
+    const rOff = bs * 0.12;
+    for (const [rx, ry] of [
+      [bx + rOff, by + rOff],
+      [bx + bs - rOff, by + rOff],
+      [bx + rOff, by + bs - rOff],
+      [bx + bs - rOff, by + bs - rOff]
+    ]) {
+      ctx.beginPath();
+      ctx.arc(rx, ry, Math.max(1.8, s * 0.04), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle diagonal metallic sheen when idle; rotating red magnet emblem facing the scientist when activated!
+    if (active) {
+      const cx = x + s * 0.5;
+      const cy = y + s * 0.5;
+      const mr = bs * 0.17;
+      ctx.save();
+      ctx.translate(cx, cy);
+      // U-magnet is drawn with poles pointing UP (-PI/2), so rotate by (magnetAngle + PI/2) to face the scientist
+      ctx.rotate(magnetAngle + Math.PI / 2);
+      ctx.strokeStyle = '#f87171';
+      ctx.lineWidth = Math.max(2.4, s * 0.068);
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      ctx.moveTo(-mr, -mr * 0.75);
+      ctx.lineTo(-mr, mr * 0.15);
+      ctx.arc(0, mr * 0.15, mr, Math.PI, 0, true);
+      ctx.lineTo(mr, -mr * 0.75);
+      ctx.stroke();
+      ctx.fillStyle = '#e0f2fe';
+      const tipH = Math.max(2.5, s * 0.065);
+      const tipW = Math.max(2.6, s * 0.072);
+      ctx.fillRect(-mr - tipW / 2, -mr * 0.92, tipW, tipH);
+      ctx.fillRect(mr - tipW / 2, -mr * 0.92, tipW, tipH);
+      ctx.restore();
+    } else {
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.16)';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bx + bs * 0.28, by + bs * 0.68);
+      ctx.lineTo(bx + bs * 0.68, by + bs * 0.28);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
   // Single source of truth: renders the exact in-game tile art to a cached data URL for modals & Lab Tips
   const tileIconCache = new Map();
   EF.getTileIconURL = function getTileIconURL(kind, size = 56) {
@@ -171,6 +266,7 @@
     else if (kind === 'toxic-water') drawToxicWaterTile(g, 0, 0, size, 1, 2, 240, null);
     else if (kind === 'water') drawWaterTile(g, 0, 0, size, 1, 2, 240, null);
     else if (kind === 'portal') drawPortalTileOnCtx(g, 0, 0, size, '#a855f7', 420);
+    else if (kind === 'iron-block') drawIronBlockTile(g, 0, 0, size, false, 0);
     const url = c.toDataURL('image/png');
     tileIconCache.set(key, url);
     return url;
@@ -1278,6 +1374,47 @@
         ctx.closePath();
         ctx.fill();
         ctx.restore();
+      }
+
+      // Draw heavy magnetic Iron Blocks (with rotating magnet & pull waves when latched)
+      for (const ib of state.ironBlocks || []) {
+        const active = state.pulledIronId === ib.id;
+        let magAng = -Math.PI / 2;
+        if (active) {
+          magAng = Math.atan2(state.player.y - (ib.drawY + 0.5), state.player.x - (ib.drawX + 0.5));
+        }
+        drawIronBlockTile(ctx, ib.drawX * s, ib.drawY * s, s, active, now, magAng);
+      }
+      if (state.pulledIronId !== null) {
+        const pulled = (state.ironBlocks || []).find((ib) => ib.id === state.pulledIronId);
+        if (pulled) {
+          const x1 = (pulled.drawX + 0.5) * s;
+          const y1 = (pulled.drawY + 0.5) * s;
+          const x2 = state.player.x * s;
+          const y2 = state.player.y * s;
+          const dist = Math.hypot(x2 - x1, y2 - y1);
+          if (dist > 2) {
+            const ang = Math.atan2(y2 - y1, x2 - x1);
+            ctx.save();
+            ctx.translate(x1, y1);
+            ctx.rotate(ang);
+            ctx.lineCap = 'round';
+            ctx.shadowColor = '#f87171';
+            ctx.shadowBlur = 8;
+            for (let k = 0; k < 3; k++) {
+              const p = (now * 0.0017 + k / 3) % 1;
+              const fade = Math.sin(p * Math.PI);
+              const pos = dist * (0.2 + p * 0.62);
+              const r = s * (0.16 + p * 0.06);
+              ctx.strokeStyle = `rgba(252, 165, 165, ${(0.85 * fade).toFixed(3)})`;
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              ctx.arc(pos - r * 0.45, 0, r, -0.78, 0.78);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
       }
 
       // Draw element blocks aligned to grid (with directional partial-push preview)

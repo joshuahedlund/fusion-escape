@@ -15,10 +15,11 @@ Living design reference for tracking element powers, environmental mechanics, re
 | **C (6)** | Carbon Fiber 135% speed boost *(featured)* | L6 | 6, 9, 12, 24 *(usable anytime)* | 4 | Well reinforced |
 | **O (8)** | Carry to breathe inside starry vacuum rooms | L8 | 8, 11, 13, 16, 21 | 5 | Well reinforced |
 | **Ne (10)** | Carry as a lantern to light up dark rooms | L10 | 10, 18, 22 | 3 | Well reinforced |
-| **Na (11)** | Carry to float across clean blue water | L11 | 11, 17 *(after purify)*, 20 *(after purify)*, 21 | 4 | Well reinforced |
+| **Na (11)** | Carry to float across clean blue water | L11 | 11, 17 *(after purify)*, 20 *(after purify)*, 21, 25 | 5 | Well reinforced |
 | **Si (14)** | Power terminals to control push-only bulldozer bots | L14 | 14, 21, 23 | 3 | Well reinforced |
 | **S (16)** | Blast open rickety wooden doors | L16 | 16, 19, 22, 24 | 4 | Well reinforced |
-| **Cl (17)** | Drop into toxic green water to purify into clean water | L17 | 17, 20 | 2 | Good |
+| **Cl (17)** | Drop into toxic green water to purify into clean water | L17 | 17, 20, 25 | 3 | Well reinforced |
+| **Fe (26)** | Magnetically pull heavy Iron Blocks behind you | L26 | 26 | 1 | New — reinforce in 27+ |
 
 ### Element-Agnostic Mechanics & Concepts
 
@@ -34,37 +35,39 @@ Living design reference for tracking element powers, environmental mechanics, re
 
 ---
 
-## 2. Level-by-Level Power Distribution Matrix (Levels 1–24)
+## 2. Level-by-Level Power Distribution Matrix (Levels 1–26)
 
 Legend: **`★`** = Introduces power/mechanic · **`●`** = Uses/reinforces it
 
-| Lvl | El | Title | He (Pit) | Li (Bat) | C (Spd) | O (Vac) | Ne (Dark) | Na (H₂O) | Si (Bot) | S (Door) | Cl (Pool) | Portals | Belt | Scientist |
-|---:|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| 1 | **H** | First Light | | | | | | | | | | | | *Niels* |
-| 2 | **He** | Push to Fuse | **★** | | | | | | | | | | | **Cecilia** |
-| 3 | **Li** | Lifting Lab | | **★** | | | | | | | | | ● | |
-| 4 | **Be** | Stepping Stones | ● | | | | | | | | | | | |
-| 5 | **B** | Boron Wings | ● | ● | | | | | | | | | ● | |
-| 6 | **C** | Carbon Vault | | | **★** | | | | | | | **★** | | |
-| 7 | **N** | Nitrogen Wing | | | | | | | | | | | | |
-| 8 | **O** | Oxygen Bay | ● | | | **★** | | | | | | | ● | |
-| 9 | **F** | Fluorine Relay | | | ● | | | | | | | ● | | |
-| 10 | **Ne** | Neon Darkroom | | | | | **★** | | | | | | | **Maxwell** |
-| 11 | **Na** | Sodium Crossing | | | | ● | | **★** | | | | | | |
-| 12 | **Mg** | Magnesium Run | | | ● | | | | | | | | ● | |
-| 13 | **Al** | Aluminum Express | | ● | | ● | | | | | | | ● | |
-| 14 | **Si** | Silicon Control | | | | | | | **★** | | | | ● | **Unit-E** |
-| 15 | **P** | Phosphorus Spiral | ● | | | | | | | | | ● | ● | |
-| 16 | **S** | Sulfur Mines | | | | ● | | | | **★** | | | | |
-| 17 | **Cl** | Chlorine Pool | | | | | | ● | | | **★** | | | |
-| 18 | **Ar** | Argon Shadows | | ● | | | ● | | | | | ● | ● | **Dmitri** |
-| 19 | **K** | Demolition Order | | ● | | | | | | ● | | | ● | |
-| 20 | **Ca** | Remote Purify | | ● | | | | ● | | | ● | ● | ● | |
-| 21 | **Sc** | Scandium Dispatch | ● | | | ● | | ● | ● | | | | ● | |
-| 22 | **Ti** | Blast in the Dark | | | | | ● | | | ● | | | | |
-| 23 | **V** | Bulldozer Shift | | | | | | | ● | | | ● | ● | |
-| 24 | **Cr** | Carbon Loop | | | ● | | | | | ● | | | ● | |
-| | | **Total** | **6** | **6** | **4** | **5** | **3** | **4** | **3** | **4** | **2** | **6** | **13** | |
+| Lvl | El | Title | He (Pit) | Li (Bat) | C (Spd) | O (Vac) | Ne (Dark) | Na (H₂O) | Si (Bot) | S (Door) | Cl (Pool) | Fe (Pull) | Portals | Belt | Scientist |
+|---:|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 1 | **H** | First Light | | | | | | | | | | | | | *Niels* |
+| 2 | **He** | Push to Fuse | **★** | | | | | | | | | | | | **Cecilia** |
+| 3 | **Li** | Lifting Lab | | **★** | | | | | | | | | | ● | |
+| 4 | **Be** | Stepping Stones | ● | | | | | | | | | | | | |
+| 5 | **B** | Boron Wings | ● | ● | | | | | | | | | | ● | |
+| 6 | **C** | Carbon Vault | | | **★** | | | | | | | | **★** | | |
+| 7 | **N** | Nitrogen Wing | | | | | | | | | | | | | |
+| 8 | **O** | Oxygen Bay | ● | | | **★** | | | | | | | | ● | |
+| 9 | **F** | Fluorine Relay | | | ● | | | | | | | | ● | | |
+| 10 | **Ne** | Neon Darkroom | | | | | **★** | | | | | | | | **Maxwell** |
+| 11 | **Na** | Sodium Crossing | | | | ● | | **★** | | | | | | | |
+| 12 | **Mg** | Magnesium Run | | | ● | | | | | | | | | ● | |
+| 13 | **Al** | Aluminum Express | | ● | | ● | | | | | | | | ● | |
+| 14 | **Si** | Silicon Control | | | | | | | **★** | | | | | ● | **Unit-E** |
+| 15 | **P** | Phosphorus Spiral | ● | | | | | | | | | | ● | ● | |
+| 16 | **S** | Sulfur Mines | | | | ● | | | | **★** | | | | | |
+| 17 | **Cl** | Chlorine Pool | | | | | | ● | | | **★** | | | | |
+| 18 | **Ar** | Argon Shadows | | ● | | | ● | | | | | | ● | ● | **Dmitri** |
+| 19 | **K** | Demolition Order | | ● | | | | | | ● | | | | ● | |
+| 20 | **Ca** | Remote Purify | | ● | | | | ● | | | ● | | ● | ● | |
+| 21 | **Sc** | Scandium Dispatch | ● | | | ● | | ● | ● | | | | | ● | |
+| 22 | **Ti** | Blast in the Dark | | | | | ● | | | ● | | | | | |
+| 23 | **V** | Bulldozer Shift | | | | | | | ● | | | | ● | ● | |
+| 24 | **Cr** | Carbon Loop | | | ● | | | | | ● | | | | ● | |
+| 25 | **Mn** | Elemental River | | | | | | ● | | | ● | | | | |
+| 26 | **Fe** | Magnetic Pull | | | | | | | | | | **★** | | | |
+| | | **Total** | **6** | **6** | **4** | **5** | **3** | **5** | **3** | **4** | **3** | **1** | **6** | **13** | |
 
 ---
 

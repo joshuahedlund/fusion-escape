@@ -26,6 +26,8 @@
   const state = {
     levelIndex: 0,
     blocks: [],
+    ironBlocks: [],
+    pulledIronId: null,
     canisters: [],
     batteries: [],
     terminals: [],
@@ -82,6 +84,7 @@
     particles: [],
     rings: [],
     floaters: [],
+    purifyWaves: [],
     screenShake: 0
   };
 
@@ -264,7 +267,11 @@
     if (!carriedZ) return 1;
     // Carbon (#6) gives a speed boost!
     if (carriedZ === Z.C) return 1.35;
-    return Math.max(0.42, 1 / (1 + carriedZ * 0.14));
+    // Sodium (#11) glides smoothly at 80% speed while floating on water
+    if (carriedZ === Z.Na && (isWater(state.player.gx, state.player.gy) || isWater(state.player.stepFromX, state.player.stepFromY))) {
+      return 0.8;
+    }
+    return Math.max(0.5, 1 / (1 + carriedZ * 0.055));
   }
 
   function pushDuration(z) {
@@ -296,6 +303,10 @@
 
   function getBlockAt(gx, gy) {
     return state.blocks.find((b) => b.x === gx && b.y === gy) || null;
+  }
+
+  function getIronBlockAt(gx, gy) {
+    return state.ironBlocks.find((ib) => ib.x === gx && ib.y === gy) || null;
   }
 
   function getCanisterAt(gx, gy) {
@@ -588,36 +599,64 @@
     return true;
   }
 
+  function purifyTile(x, y) {
+    const key = `${x},${y}`;
+    if (!state.toxicWaters.has(key)) return false;
+    state.toxicWaters.delete(key);
+    state.waters.add(key);
+    spawnBurst(x, y, '#67e8f9', false);
+    return true;
+  }
+
   function purifyToxicPool(startX, startY) {
-    const queue = [[startX, startY]];
-    const visited = new Set([`${startX},${startY}`]);
-    let count = 0;
+    const startKey = `${startX},${startY}`;
+    if (!state.toxicWaters.has(startKey)) return 0;
+
+    // BFS outward ring-by-ring so the cleaning wave ripples visibly across the pool
+    const queue = [[startX, startY, 0]];
+    const visited = new Set([startKey]);
+    const waveRings = [];
+    let total = 0;
+
     while (queue.length > 0) {
-      const [cx, cy] = queue.shift();
-      const key = `${cx},${cy}`;
-      if (!state.toxicWaters.has(key)) continue;
-      state.toxicWaters.delete(key);
-      state.waters.add(key);
-      count++;
-      if (count <= 14 || count % 3 === 0) {
-        spawnBurst(cx, cy, '#67e8f9', false);
-      }
+      const [cx, cy, dist] = queue.shift();
+      if (!waveRings[dist]) waveRings[dist] = [];
+      waveRings[dist].push([cx, cy]);
+      total++;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const nx = cx + dx;
         const ny = cy + dy;
         const nk = `${nx},${ny}`;
         if (!visited.has(nk) && state.toxicWaters.has(nk)) {
           visited.add(nk);
-          queue.push([nx, ny]);
+          queue.push([nx, ny, dist + 1]);
         }
       }
     }
-    return count;
+
+    // Purify the impact tile immediately, then animate outward rings every ~48ms
+    if (waveRings[0]) {
+      for (const [x, y] of waveRings[0]) purifyTile(x, y);
+    }
+    if (waveRings.length > 1) {
+      state.purifyWaves.push({
+        rings: waveRings.slice(1),
+        idx: 0,
+        timer: 0,
+        interval: 0.085
+      });
+    }
+    return total;
   }
 
   // Single source of truth for delivering an element (z) onto a tile (tx, ty):
   // returns 'consumed' (loaded/fused), 'blocked' (wrong element/full/cap), or 'empty' (no interactive target).
   function interactElementWithTile(z, tx, ty) {
+    if (getIronBlockAt(tx, ty)) {
+      sfx.blocked();
+      ui.showToast('Heavy Iron Block! Hold Fe (26) and press Space to pull it.', 'warn');
+      return 'blocked';
+    }
     if (isWoodDoor(tx, ty)) {
       if (z === Z.S) {
         state.woodDoors.delete(`${tx},${ty}`);
@@ -689,7 +728,7 @@
     for (const [ox, oy] of dirs) {
       const tx = dest.x + ox;
       const ty = dest.y + oy;
-      if (!isWall(tx, ty) && !isWoodDoor(tx, ty) && !isPit(tx, ty) && !isVacuum(tx, ty) && !isWater(tx, ty) && !isToxicWater(tx, ty) && !getBlockAt(tx, ty) && !getPortalAt(tx, ty)) {
+      if (!isWall(tx, ty) && !isWoodDoor(tx, ty) && !getIronBlockAt(tx, ty) && !isPit(tx, ty) && !isVacuum(tx, ty) && !isWater(tx, ty) && !isToxicWater(tx, ty) && !getBlockAt(tx, ty) && !getPortalAt(tx, ty)) {
         block.x = tx;
         block.y = ty;
         block.onBelt = false;
@@ -775,10 +814,29 @@
       return;
     }
 
+    // If magnetically pulling an Iron Block, Space/Action releases the magnet
+    if (state.pulledIronId !== null) {
+      state.pulledIronId = null;
+      sfx.drop(Z.Fe);
+      syncHUD();
+      ui.showToast('Magnet released');
+      return;
+    }
+
     const t = targetTile();
     const frontTerminal = getTerminalAt(t.x, t.y);
+    const frontIron = getIronBlockAt(t.x, t.y);
     const block = getBlockAt(t.x, t.y);
     const carrying = state.player.carrying;
+
+    if (carrying === Z.Fe && frontIron) {
+      state.pulledIronId = frontIron.id;
+      sfx.pickup(Z.Fe);
+      spawnBurst(frontIron.x, frontIron.y, '#f87171', false);
+      syncHUD();
+      ui.showToast(EF.isTouchUI() ? 'Magnet locked! Walk to pull, tap ✋ to release.' : 'Magnet locked! Walk to pull, press Space to release.', 'discover');
+      return;
+    }
 
     if (carrying === null) {
       if (frontTerminal) {
@@ -931,6 +989,15 @@
         ? { text: 'Purify pool! ✨', color: '#d9f99d', border: '#84cc16' }
         : { text: 'Purify with Cl (17)', color: '#bbf7d0', border: '#22c55e' };
     }
+    const tgtIron = getIronBlockAt(tgt.x, tgt.y);
+    if (tgtIron) {
+      if (state.pulledIronId === tgtIron.id) {
+        return { text: EF.isTouchUI() ? '🧲 Tap ✋ to Release' : '🧲 [Space] Release', color: '#fecaca', border: '#f87171' };
+      }
+      return state.player.carrying === Z.Fe
+        ? { text: EF.isTouchUI() ? '🧲 Tap ✋ to Pull' : '🧲 [Space] Pull', color: '#fecaca', border: '#f87171' }
+        : { text: 'Pull with Fe (26) 🧲', color: '#fed7aa', border: '#f87171' };
+    }
     return null;
   }
 
@@ -939,11 +1006,20 @@
       ui.setActionHint('Exit Bot · Return to scientist');
       return;
     }
+    if (state.pulledIronId !== null) {
+      ui.setActionHint('Release · Let go of Iron Block');
+      return;
+    }
     const t = targetTile();
     const block = getBlockAt(t.x, t.y);
     const frontCanister = getCanisterAt(t.x, t.y);
     const frontTerminal = getTerminalAt(t.x, t.y);
+    const frontIron = getIronBlockAt(t.x, t.y);
     const carrying = state.player.carrying;
+    if (carrying === Z.Fe && frontIron) {
+      ui.setActionHint('Pull · Magnetically latch Iron Block');
+      return;
+    }
     if (carrying === null) {
       if (frontTerminal && frontTerminal.powered) {
         ui.setActionHint('Use Bot · Control robot');
@@ -972,13 +1048,14 @@
 
   // ---------- Movement & Loop ----------
   function canEnter(gx, gy, actor = state.player) {
-    if (isWall(gx, gy) || isWoodDoor(gx, gy) || isToxicWater(gx, gy)) return false;
+    if (isWall(gx, gy) || isWoodDoor(gx, gy) || isToxicWater(gx, gy) || getIronBlockAt(gx, gy)) return false;
     const isBot = actor !== state.player;
     if (isBot) {
       if (isPit(gx, gy) || isVacuum(gx, gy) || isWater(gx, gy) || getConveyorAt(gx, gy)) return false;
       if (gx === state.player.gx && gy === state.player.gy) return false;
       if (getBotAt(gx, gy, actor.id)) return false;
     } else {
+      if (state.pulledIronId !== null && (getPortalAt(gx, gy) || getConveyorAt(gx, gy))) return false;
       if (isPit(gx, gy) && state.player.carrying !== Z.He) return false;
       if (isVacuum(gx, gy) && !isVacuum(state.player.gx, state.player.gy) && state.player.carrying !== Z.O) return false;
       if (isWater(gx, gy) && state.player.carrying !== Z.Na) return false;
@@ -1089,7 +1166,7 @@
         const occupiedByActor =
           (state.player.gx === nx && state.player.gy === ny) ||
           Boolean(getBotAt(nx, ny));
-        if (!isWall(nx, ny) && !isWoodDoor(nx, ny) && !isPit(nx, ny) && !isVacuum(nx, ny) && !isWater(nx, ny) && !isToxicWater(nx, ny) && !occupiedByActor) {
+        if (!isWall(nx, ny) && !isWoodDoor(nx, ny) && !getIronBlockAt(nx, ny) && !isPit(nx, ny) && !isVacuum(nx, ny) && !isWater(nx, ny) && !isToxicWater(nx, ny) && !occupiedByActor) {
           b.beltFromX = b.x;
           b.beltFromY = b.y;
           b.x = nx;
@@ -1157,6 +1234,9 @@
             actor.onConveyor = false;
             advanceLevel();
             return;
+          }
+          if (state.player.carrying === Z.Na && isWater(actor.stepFromX, actor.stepFromY) !== isWater(actor.gx, actor.gy)) {
+            syncHUD();
           }
         }
 
@@ -1266,15 +1346,28 @@
 
           if (canEnter(nx, ny, actor)) {
             state.push = { blockId: null, dx: 0, dy: 0, progress: 0 };
-            actor.stepFromX = actor.gx;
-            actor.stepFromY = actor.gy;
+            const prevX = actor.gx;
+            const prevY = actor.gy;
+            actor.stepFromX = prevX;
+            actor.stepFromY = prevY;
             actor.gx = nx;
             actor.gy = ny;
             actor.stepT = 0;
             actor.onConveyor = false;
             actor.moving = true;
+            // Magnetically pulled Iron Block trails right into the tile the scientist just vacated
+            if (!isBot && state.pulledIronId !== null) {
+              const pulled = state.ironBlocks.find((ib) => ib.id === state.pulledIronId);
+              if (pulled) {
+                pulled.x = prevX;
+                pulled.y = prevY;
+              }
+            }
           } else {
             actor.moving = false;
+            if (!isBot && state.pulledIronId !== null && (getPortalAt(nx, ny) || getConveyorAt(nx, ny))) {
+              ui.showToast('Release the Iron Block first!', 'warn');
+            }
             const pushBlock = getBlockAt(nx, ny);
             if (pushBlock && (isBot || state.player.carrying === null)) {
               if (state.push.blockId === pushBlock.id && state.push.dx === dx && state.push.dy === dy) {
@@ -1300,6 +1393,22 @@
 
     stepConveyors(dt, modalOpen);
 
+    // Step animated Chlorine purification ripple waves outward ring-by-ring
+    for (let i = state.purifyWaves.length - 1; i >= 0; i--) {
+      const wave = state.purifyWaves[i];
+      wave.timer += dt;
+      while (wave.timer >= wave.interval && wave.idx < wave.rings.length) {
+        wave.timer -= wave.interval;
+        const ringTiles = wave.rings[wave.idx++];
+        for (const [tx, ty] of ringTiles) {
+          purifyTile(tx, ty);
+        }
+      }
+      if (wave.idx >= wave.rings.length) {
+        state.purifyWaves.splice(i, 1);
+      }
+    }
+
     const beltFrac = Math.min(1, state.beltTimer / BELT_STEP);
     for (const b of state.blocks) {
       if (b.onBelt) {
@@ -1311,6 +1420,10 @@
       }
       if (b.pop > 0) b.pop = Math.max(0, b.pop - dt * 3.8);
       if (b.shake > 0) b.shake = Math.max(0, b.shake - dt);
+    }
+    for (const ib of state.ironBlocks) {
+      ib.drawX += (ib.x - ib.drawX) * Math.min(1, dt * 16);
+      ib.drawY += (ib.y - ib.drawY) * Math.min(1, dt * 16);
     }
     for (const c of state.canisters) {
       if (c.pulse > 0) c.pulse = Math.max(0, c.pulse - dt * 2.8);
@@ -1388,6 +1501,14 @@
       pop: 1,
       shake: 0
     }));
+    state.ironBlocks = (lvl.ironBlocks || []).map((ib, idx) => ({
+      id: idx + 1,
+      x: ib.x,
+      y: ib.y,
+      drawX: ib.x,
+      drawY: ib.y
+    }));
+    state.pulledIronId = null;
     state.canisters = lvl.canisters.map((c) => ({
       x: c.x,
       y: c.y,
@@ -1440,6 +1561,7 @@
     state.particles = [];
     state.rings = [];
     state.floaters = [];
+    state.purifyWaves = [];
     state.player.gx = lvl.spawn.x;
     state.player.gy = lvl.spawn.y;
     state.player.x = lvl.spawn.x + 0.5;

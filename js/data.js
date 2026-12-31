@@ -32,7 +32,9 @@
     Sc: 21,
     Ti: 22,
     V: 23,
-    Cr: 24
+    Cr: 24,
+    Mn: 25,
+    Fe: 26
   };
 
   EF.isTouchUI = function isTouchUI() {
@@ -315,6 +317,29 @@
         icon: '🏆',
         name: 'Chrome Trophy',
         desc: 'Electroplated chromium forms an ultra-hard, mirror-bright finish that resists tarnish and shines for decades.'
+      }
+    },
+    {
+      z: 25, sym: 'Mn', name: 'Manganese', catLabel: 'Transition Metal',
+      bg1: '#f5d0fe', bg2: '#a21caf', fg: '#2e0534', glow: 'rgba(192, 38, 211, 0.48)',
+      fact: 'Hardens steel so dramatically that manganese-steel alloys actually get tougher the harder they are hit!',
+      item: {
+        id: 'steel-safe',
+        icon: '🔐',
+        name: 'Manganese Steel Safe',
+        desc: 'High-manganese steel resists drilling and hammering — making it the metal of choice for bank vaults and safes.'
+      }
+    },
+    {
+      z: 26, sym: 'Fe', name: 'Iron', catLabel: 'Transition Metal',
+      bg1: '#fecaca', bg2: '#b91c1c', fg: '#2b0606', glow: 'rgba(239, 68, 68, 0.5)',
+      fact: 'The heavy metallic heart of Earth’s core — and the final element massive stars can fuse before going supernova!',
+      power: 'Magnetically pulls heavy Iron Blocks behind you.',
+      item: {
+        id: 'iron-skillet',
+        icon: '🍳',
+        name: 'Cast-Iron Skillet',
+        desc: 'Molten iron poured into sand molds makes heavy cast-iron skillets that hold heat evenly and last for generations.'
       }
     }
   ];

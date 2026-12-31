@@ -1631,6 +1631,8 @@ kbd {
 
 .win-card {
   text-align: center;
+  max-width: 780px;
+  width: min(94vw, 780px);
 }
 
 /* ---------- Mechanic Instruction Modal ---------- */
@@ -2192,11 +2194,11 @@ kbd {
 }
 
 .win-rewards {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 18px 0;
-  flex-wrap: wrap;
+  margin: 16px 0 18px;
+}
+
+.win-ptable {
+  width: 100%;
 }
 
 .win-actions {

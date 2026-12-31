@@ -654,6 +654,65 @@
         <!-- Chrome sparkle star -->
         <path d="M49 9 L50.5 13 L54.5 14.5 L50.5 16 L49 20 L47.5 16 L43.5 14.5 L47.5 13 Z" fill="#ffffff"/>
       </svg>
+    `,
+
+    'steel-safe': `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="ss-body" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#e2e8f0"/>
+            <stop offset="50%" stop-color="#64748b"/>
+            <stop offset="100%" stop-color="#334155"/>
+          </linearGradient>
+        </defs>
+        <!-- Sturdy steel safe feet -->
+        <rect x="13" y="52" width="8" height="5" rx="1.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+        <rect x="43" y="52" width="8" height="5" rx="1.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+        <!-- Heavy armored safe body -->
+        <rect x="9" y="9" width="46" height="44" rx="6" fill="url(#ss-body)" stroke="#0f172a" stroke-width="2.4"/>
+        <!-- Recessed vault door panel -->
+        <rect x="15" y="15" width="34" height="32" rx="3.5" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+        <!-- Heavy steel hinges on left -->
+        <rect x="11.5" y="19" width="5" height="7" rx="1.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+        <rect x="11.5" y="36" width="5" height="7" rx="1.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+        <!-- Combination dial wheel with manganese-magenta accent -->
+        <circle cx="33" cy="31" r="10" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/>
+        <circle cx="33" cy="31" r="5.5" fill="#e879f9" stroke="#0f172a" stroke-width="1.6"/>
+        <!-- Vault wheel spokes -->
+        <line x1="33" y1="22.5" x2="33" y2="25.5" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+        <line x1="33" y1="36.5" x2="33" y2="39.5" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+        <line x1="24.5" y1="31" x2="27.5" y2="31" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+        <line x1="38.5" y1="31" x2="41.5" y2="31" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+        <!-- Center pin -->
+        <circle cx="33" cy="31" r="2" fill="#0f172a"/>
+      </svg>
+    `,
+
+    'iron-skillet': `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <radialGradient id="sk-pan" cx="38%" cy="34%" r="65%">
+            <stop offset="0%" stop-color="#475569"/>
+            <stop offset="55%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </radialGradient>
+        </defs>
+        <!-- Angled cast-iron handle with teardrop hanging hole -->
+        <path d="M40 39 L57 52 C59 53.5 59 56.5 57 58 C55.5 59.5 52.5 59.5 50.5 57.5 L35 44 Z" fill="#334155" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="53.5" cy="54.5" r="2.1" fill="#0b1120" stroke="#94a3b8" stroke-width="1"/>
+        <!-- Helper tab opposite the handle -->
+        <path d="M10 15 C8 13 9.5 9.5 12.5 10.5 L17 13 L13 17 Z" fill="#334155" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Side pour spouts -->
+        <path d="M27 7 L31 11 L23 11 Z" fill="#334155" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M7 28 L11 24 L11 32 Z" fill="#334155" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Outer heavy cast-iron rim -->
+        <circle cx="27" cy="28" r="19" fill="#334155" stroke="#0f172a" stroke-width="2.4"/>
+        <!-- Recessed seasoned iron cooking surface -->
+        <circle cx="27" cy="28" r="15" fill="url(#sk-pan)" stroke="#64748b" stroke-width="1.6"/>
+        <!-- Crisp metallic rim sheen & inner specular arc -->
+        <path d="M16 20 A13 13 0 0 1 28 15" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+        <path d="M20 35 A11 11 0 0 0 36 33" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
+      </svg>
     `
   };
 

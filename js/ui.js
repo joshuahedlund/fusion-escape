@@ -758,6 +758,18 @@
           </div>
         `;
       }
+      if (kind === 'iron-pull') {
+        const ironUrl = EF.getTileIconURL ? EF.getTileIconURL('iron-block', 56) : '';
+        return `
+          <div class="inst-row" style="gap:12px">
+            <div class="inst-tile inst-hover-soft" style="--tile-bg1:#fecaca;--tile-bg2:#b91c1c;--tile-fg:#2b0606;width:56px;height:56px;border-radius:12px">
+              <span class="el-num">26</span><span class="el-symbol" style="font-size:1.4rem">Fe</span>
+            </div>
+            <span class="inst-op" style="color:#f87171">🧲</span>
+            <img class="inst-tile-img" src="${ironUrl}" width="56" height="56" alt="" aria-hidden="true">
+          </div>
+        `;
+      }
       if (kind === 'chlorine-pool') {
         const toxicUrl = EF.getTileIconURL ? EF.getTileIconURL('toxic-water', 52) : '';
         const waterUrl = EF.getTileIconURL ? EF.getTileIconURL('water', 52) : '';
@@ -1349,7 +1361,7 @@
       }
     }
 
-    function openWinModal(rewardZs) {
+    function openWinModal() {
       const count = EF.LEVELS.length;
       const maxEl = EF.ELEMENTS[EF.MAX_ELEMENT_Z] || EF.ELEMENTS[count];
       if (dom.winKicker) dom.winKicker.textContent = `All ${count} Rooms Cleared`;
@@ -1357,17 +1369,39 @@
         dom.winDesc.textContent = `You forged Hydrogen through ${maxEl.name} — more elements coming soon!`;
       }
       dom.winReplayBtn.textContent = `Replay Level ${count}`;
-      const tiles =
-        rewardZs ||
-        Array.from({ length: Math.min(6, Math.floor(EF.MAX_ELEMENT_Z / 2)) }, (_, i) => (i + 1) * 2).filter(
-          (z) => EF.ELEMENTS[z]
-        );
-      dom.winRewards.innerHTML = tiles
-        .map((z) => {
+
+      const levelByZ = new Map(EF.LEVELS.map((lvl, idx) => [lvl.tableZ, { lvl, idx }]));
+      const grid = document.createElement('div');
+      grid.className = 'ptable-grid win-ptable';
+      for (const [z, sym, col, row] of EF.PTABLE_LAYOUT) {
+        const entry = levelByZ.get(z);
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'pt-cell';
+        cell.style.gridColumn = String(col);
+        cell.style.gridRow = String(row);
+        cell.innerHTML = `<span class="pt-num">${z}</span><span class="pt-sym">${entry ? sym : ''}</span>`;
+        if (entry) {
           const el = EF.ELEMENTS[z];
-          return `<div class="el-square" style="--tile-bg1:${el.bg1};--tile-bg2:${el.bg2};--tile-fg:${el.fg}"><span class="el-num">${el.z}</span><span class="el-symbol">${el.sym}</span><span class="el-name">${el.name}</span></div>`;
-        })
-        .join('');
+          cell.style.setProperty('--tile-bg1', el.bg1);
+          cell.style.setProperty('--tile-bg2', el.bg2);
+          cell.style.setProperty('--tile-fg', el.fg);
+          cell.style.setProperty('--tile-glow', el.glow);
+          cell.classList.add('filled');
+          cell.title = `Replay Level ${entry.lvl.id} · ${entry.lvl.title}`;
+          cell.addEventListener('click', () => {
+            hideWinModal();
+            callbacks.onSelectLevel(entry.idx);
+          });
+        } else {
+          cell.classList.add('is-future');
+          cell.disabled = true;
+          cell.title = `Element #${z} · Coming soon`;
+        }
+        grid.appendChild(cell);
+      }
+      dom.winRewards.innerHTML = '';
+      dom.winRewards.appendChild(grid);
       dom.winModal.hidden = false;
     }
 
