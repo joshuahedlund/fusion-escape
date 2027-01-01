@@ -250,6 +250,128 @@
     ctx.restore();
   }
 
+  function drawCopperWirePath(ctx, pts, s, powered, now) {
+    if (!pts || pts.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // Recessed dark conduit channel
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.lineWidth = Math.max(6, s * 0.14);
+    ctx.beginPath();
+    pts.forEach(([wx, wy], i) => {
+      const px = (wx + 0.5) * s;
+      const py = (wy + 0.5) * s;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    // Copper wire core
+    if (powered) {
+      ctx.shadowColor = '#fb923c';
+      ctx.shadowBlur = 10;
+      ctx.strokeStyle = '#fdba74';
+      ctx.lineWidth = Math.max(3, s * 0.068);
+    } else {
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = Math.max(2.6, s * 0.058);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Animated electric current dashes racing along the wire when powered
+    if (powered) {
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = Math.max(2, s * 0.042);
+      ctx.setLineDash([s * 0.16, s * 0.28]);
+      ctx.lineDashOffset = -(now * 0.055);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
+  function drawCopperSocketTile(ctx, x, y, s, powered = false, now = 0, vertical = false, hasLiveInput = false) {
+    const cx = x + s * 0.5;
+    const cy = y + s * 0.5;
+    const pulse = 0.6 + Math.sin(now * 0.009) * 0.4;
+
+    ctx.save();
+    // Open broken-circuit prongs (NO closed box border!) so the gap visibly needs a Cu block to bridge it
+    const prongLen = s * 0.26;
+    const prongThick = Math.max(5, s * 0.13);
+    const tipSize = Math.max(7, s * 0.19);
+    const inLive = powered || hasLiveInput;
+
+    // Subtle open corner brackets only (marks the drop spot without looking closed)
+    const br = s * 0.12;
+    const bLen = s * 0.16;
+    ctx.strokeStyle = powered ? 'rgba(253, 186, 116, 0.7)' : 'rgba(194, 65, 12, 0.38)';
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    // Top-left
+    ctx.moveTo(x + br, y + br + bLen); ctx.lineTo(x + br, y + br); ctx.lineTo(x + br + bLen, y + br);
+    // Top-right
+    ctx.moveTo(x + s - br - bLen, y + br); ctx.lineTo(x + s - br, y + br); ctx.lineTo(x + s - br, y + br + bLen);
+    // Bottom-left
+    ctx.moveTo(x + br, y + s - br - bLen); ctx.lineTo(x + br, y + s - br); ctx.lineTo(x + br + bLen, y + s - br);
+    // Bottom-right
+    ctx.moveTo(x + s - br - bLen, y + s - br); ctx.lineTo(x + s - br, y + s - br); ctx.lineTo(x + s - br, y + s - br - bLen);
+    ctx.stroke();
+
+    // First prong (live input side: top if vertical, left if horizontal)
+    ctx.save();
+    if (inLive) {
+      ctx.shadowColor = '#fb923c';
+      ctx.shadowBlur = 8 + pulse * 5;
+      ctx.fillStyle = '#fdba74';
+    } else {
+      ctx.fillStyle = '#9a3412';
+    }
+    if (vertical) {
+      ctx.fillRect(cx - prongThick / 2, y, prongThick, prongLen);
+      roundRectOnCtx(ctx, cx - tipSize / 2, y + prongLen - prongThick * 0.35, tipSize, prongThick * 0.7, 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(x, cy - prongThick / 2, prongLen, prongThick);
+      roundRectOnCtx(ctx, x + prongLen - prongThick * 0.35, cy - tipSize / 2, prongThick * 0.7, tipSize, 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Second prong (output side: bottom if vertical, right if horizontal — lights up once Cu bridges the gap!)
+    ctx.save();
+    if (powered) {
+      ctx.shadowColor = '#fb923c';
+      ctx.shadowBlur = 8 + pulse * 5;
+      ctx.fillStyle = '#fdba74';
+    } else {
+      ctx.fillStyle = '#7c2d12';
+    }
+    if (vertical) {
+      ctx.fillRect(cx - prongThick / 2, y + s - prongLen, prongThick, prongLen);
+      roundRectOnCtx(ctx, cx - tipSize / 2, y + s - prongLen - prongThick * 0.35, tipSize, prongThick * 0.7, 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(x + s - prongLen, cy - prongThick / 2, prongLen, prongThick);
+      roundRectOnCtx(ctx, x + s - prongLen - prongThick * 0.35, cy - tipSize / 2, prongThick * 0.7, tipSize, 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Faint Cu label in the open gap when unpowered
+    if (!powered) {
+      ctx.fillStyle = 'rgba(253, 186, 116, 0.75)';
+      ctx.font = `800 ${Math.round(s * 0.22)}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Cu', cx, cy);
+    }
+    ctx.restore();
+  }
+
   // Single source of truth: renders the exact in-game tile art to a cached data URL for modals & Lab Tips
   const tileIconCache = new Map();
   EF.getTileIconURL = function getTileIconURL(kind, size = 56) {
@@ -267,6 +389,7 @@
     else if (kind === 'water') drawWaterTile(g, 0, 0, size, 1, 2, 240, null);
     else if (kind === 'portal') drawPortalTileOnCtx(g, 0, 0, size, '#a855f7', 420);
     else if (kind === 'iron-block') drawIronBlockTile(g, 0, 0, size, false, 0);
+    else if (kind === 'copper-socket') drawCopperSocketTile(g, 0, 0, size, false, 0, false, true);
     const url = c.toDataURL('image/png');
     tileIconCache.set(key, url);
     return url;
@@ -1269,6 +1392,13 @@
             ctx.strokeStyle = 'rgba(165, 196, 255, 0.34)';
             ctx.lineWidth = 1;
             ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
+          } else if (api.isShuttleTrack(gx, gy)) {
+            // Clean dark recessed industrial rail trench (no Helium pit stripes)
+            ctx.fillStyle = '#060a14';
+            ctx.fillRect(x, y, s, s);
+            ctx.strokeStyle = 'rgba(71, 85, 105, 0.32)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
           } else if (api.isPit(gx, gy)) {
             ctx.fillStyle = '#050811';
             ctx.fillRect(x, y, s, s);
@@ -1377,6 +1507,188 @@
       }
 
       // Draw heavy magnetic Iron Blocks (with rotating magnet & pull waves when latched)
+      // Copper floor wires & open Copper Circuit Gaps (drawn on top of floor tiles, below blocks/player)
+      for (const cs of state.copperSockets || []) {
+        const powered = api.isCircuitPowered(cs.id);
+        const hasLiveInput = Boolean(cs.wireIn && cs.wireIn.length >= 2);
+        // Determine whether wires enter/leave the gap vertically (top/bottom) or horizontally (left/right)
+        let vertical = false;
+        if (hasLiveInput) {
+          const prev = cs.wireIn[cs.wireIn.length - 2];
+          if (prev && prev[0] === cs.x && prev[1] !== cs.y) vertical = true;
+        } else if (cs.wire && cs.wire.length >= 2) {
+          const nxt = cs.wire[1];
+          if (nxt && nxt[0] === cs.x && nxt[1] !== cs.y) vertical = true;
+        }
+
+        // Live input wire (stops cleanly at the socket's entry edge so the gap stays visibly open!)
+        if (hasLiveInput) {
+          const inPts = cs.wireIn.slice(0, -1);
+          const last = cs.wireIn[cs.wireIn.length - 1];
+          const prev = cs.wireIn[cs.wireIn.length - 2];
+          const edgeX = last[0] - Math.sign(last[0] - prev[0]) * 0.45;
+          const edgeY = last[1] - Math.sign(last[1] - prev[1]) * 0.45;
+          drawCopperWirePath(ctx, [...inPts, [edgeX, edgeY]], s, true, now);
+
+          // Glowing power source terminal node at the start of wireIn
+          const [sx0, sy0] = cs.wireIn[0];
+          const nx0 = (sx0 + 0.5) * s;
+          const ny0 = (sy0 + 0.5) * s;
+          ctx.save();
+          ctx.shadowColor = '#fb923c';
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = '#fed7aa';
+          ctx.strokeStyle = '#9a3412';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(nx0, ny0, s * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Output wire (starts cleanly at the socket's exit edge so the gap stays visibly open!)
+        if (cs.wire && cs.wire.length >= 2) {
+          const first = cs.wire[0];
+          const second = cs.wire[1];
+          const edgeX = first[0] + Math.sign(second[0] - first[0]) * 0.45;
+          const edgeY = first[1] + Math.sign(second[1] - first[1]) * 0.45;
+          drawCopperWirePath(ctx, [[edgeX, edgeY], ...cs.wire.slice(1)], s, powered, now);
+        }
+
+        drawCopperSocketTile(ctx, cs.x * s, cs.y * s, s, powered, now, vertical, hasLiveInput);
+      }
+
+      // Shuttle rail guide tracks & moving motorized shuttle platforms
+      for (const sh of state.shuttles || []) {
+        const powered = api.isCircuitPowered(sh.circuitId);
+        if (sh.path && sh.path.length >= 2) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          // Twin steel guide rails along the chasm
+          const horizontal = sh.path[0][1] === sh.path[1][1];
+          const [x0, y0] = sh.path[0];
+          const [x1, y1] = sh.path[sh.path.length - 1];
+          const p0x = (x0 + 0.5) * s;
+          const p0y = (y0 + 0.5) * s;
+          const p1x = (x1 + 0.5) * s;
+          const p1y = (y1 + 0.5) * s;
+          const off = s * 0.22;
+
+          // Cross-ties
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+          ctx.lineWidth = 2.5;
+          for (const [tx, ty] of sh.path) {
+            const tcx = (tx + 0.5) * s;
+            const tcy = (ty + 0.5) * s;
+            ctx.beginPath();
+            if (horizontal) {
+              ctx.moveTo(tcx, tcy - off - 3);
+              ctx.lineTo(tcx, tcy + off + 3);
+            } else {
+              ctx.moveTo(tcx - off - 3, tcy);
+              ctx.lineTo(tcx + off + 3, tcy);
+            }
+            ctx.stroke();
+          }
+
+          // Twin rails
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          if (horizontal) {
+            ctx.moveTo(p0x - s * 0.35, p0y - off);
+            ctx.lineTo(p1x + s * 0.35, p1y - off);
+            ctx.moveTo(p0x - s * 0.35, p0y + off);
+            ctx.lineTo(p1x + s * 0.35, p1y + off);
+          } else {
+            ctx.moveTo(p0x - off, p0y - s * 0.35);
+            ctx.lineTo(p1x - off, p1y + s * 0.35);
+            ctx.moveTo(p0x + off, p0y - s * 0.35);
+            ctx.lineTo(p1x + off, p1y + s * 0.35);
+          }
+          ctx.stroke();
+
+          // Center copper power rail
+          if (powered) {
+            ctx.shadowColor = '#fb923c';
+            ctx.shadowBlur = 8;
+            ctx.strokeStyle = '#fdba74';
+            ctx.lineWidth = 2.6;
+          } else {
+            ctx.strokeStyle = 'rgba(154, 52, 18, 0.55)';
+            ctx.lineWidth = 2;
+          }
+          ctx.beginPath();
+          ctx.moveTo(p0x, p0y);
+          ctx.lineTo(p1x, p1y);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.restore();
+        }
+
+        // Gliding metallic shuttle platform
+        const sx = sh.drawX * s + s * 0.06;
+        const sy = sh.drawY * s + s * 0.06;
+        const sw = s * 0.88;
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        roundRect(sx + 2, sy + 4, sw, sw, s * 0.14);
+        ctx.fill();
+
+        const pGrad = ctx.createLinearGradient(sx, sy, sx + sw, sy + sw);
+        pGrad.addColorStop(0, powered ? '#64748b' : '#475569');
+        pGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = pGrad;
+        roundRect(sx, sy, sw, sw, s * 0.14);
+        ctx.fill();
+
+        if (powered) {
+          ctx.shadowColor = '#fb923c';
+          ctx.shadowBlur = 9;
+          ctx.strokeStyle = '#fdba74';
+          ctx.lineWidth = 2.4;
+        } else {
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1.8;
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Inner deck tread plate
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.48)';
+        roundRect(sx + sw * 0.14, sy + sw * 0.14, sw * 0.72, sw * 0.72, s * 0.08);
+        ctx.fill();
+
+        // Subtle bidirectional chevrons on the platform deck
+        const dcx = sx + sw * 0.5;
+        const dcy = sy + sw * 0.5;
+        const horizontal = sh.path && sh.path.length >= 2 && sh.path[0][1] === sh.path[1][1];
+        ctx.strokeStyle = powered ? 'rgba(254, 215, 170, 0.85)' : 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const ch = s * 0.1;
+        ctx.beginPath();
+        if (horizontal) {
+          ctx.moveTo(dcx - ch * 1.4, dcy - ch * 0.75);
+          ctx.lineTo(dcx - ch * 2.1, dcy);
+          ctx.lineTo(dcx - ch * 1.4, dcy + ch * 0.75);
+          ctx.moveTo(dcx + ch * 1.4, dcy - ch * 0.75);
+          ctx.lineTo(dcx + ch * 2.1, dcy);
+          ctx.lineTo(dcx + ch * 1.4, dcy + ch * 0.75);
+        } else {
+          ctx.moveTo(dcx - ch * 0.75, dcy - ch * 1.4);
+          ctx.lineTo(dcx, dcy - ch * 2.1);
+          ctx.lineTo(dcx + ch * 0.75, dcy - ch * 1.4);
+          ctx.moveTo(dcx - ch * 0.75, dcy + ch * 1.4);
+          ctx.lineTo(dcx, dcy + ch * 2.1);
+          ctx.lineTo(dcx + ch * 0.75, dcy + ch * 1.4);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
       for (const ib of state.ironBlocks || []) {
         const active = state.pulledIronId === ib.id;
         let magAng = -Math.PI / 2;

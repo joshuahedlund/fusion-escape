@@ -20,6 +20,7 @@ Living design reference for tracking element powers, environmental mechanics, re
 | **S (16)** | Blast open rickety wooden doors | L16 | **L28** | 16, 19, 22, 24, 28 | 5 | Fresh |
 | **Cl (17)** | Drop into toxic green water to purify into clean water | L17 | **L28** | 17, 20, 25, 28 | 4 | Fresh |
 | **Fe (26)** | Magnetically pull heavy Iron Blocks behind you | L26 | **L27** | 26, 27 | 2 | Good |
+| **Cu (29)** | Drop on a removable Copper Socket to power motorized shuttle platforms | L29 | **L29** | 29 | 1 | New |
 
 ### Element-Agnostic Mechanics & Concepts
 
@@ -34,6 +35,7 @@ Living design reference for tracking element powers, environmental mechanics, re
 | **Turn-in-Place Drop (Digging Tunnels)** | L16 *(tip)* | **L16** | 16 | 1 |
 | **Drop/Push Elements Through Portals Remotely** | L20 *(tip)* | **L20** | 20 | 1 |
 | **Perpendicular Conveyor Hop-Off (Loops)** | L24 | **L24** | 24 | 1 |
+| **Copper Circuits & Two-Way Shuttles** | L29 | **L29** | 29 | 1 |
 
 ---
 

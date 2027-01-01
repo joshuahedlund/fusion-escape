@@ -617,6 +617,42 @@
         ['C4', 'E4', 'G4'], null, null, null, null, null, null, null
       ]
     },
+    29: {
+      // Row 4 / Shell 4 (11/18 — Cu): 64-step A-B; Pad notes 11/18 (+C5 -> sparkling full-octave C & Am7 voicings!) — Copper Circuit
+      drums: ROW1_DRUMS,
+      lead: [
+        // Phrase A (bars 1-4 — crisp electric shuttle pulse)
+        'C4!', null, 'E4', 'g4', 'C5!', null, 'A4', 'g4',
+        'E4!', null, 'G4', 'a4', 'G4', null, 'E4', null,
+        'F4!', null, 'A4', 'c5', 'B4!', null, 'G4', 'a4',
+        'G4', null, 'E4', 'd4', 'E4', null, null, null,
+        // Phrase B (bars 5-8 — glowing circuit lift & warm return)
+        'A4!', null, 'C5', 'e5', 'D5!', null, 'C5', 'a4',
+        'G4!', null, 'B4', 'd5', 'C5', null, 'G4', null,
+        'F4!', null, 'A4', 'c5', 'E5!', null, 'D5', 'b4',
+        'C5', null, 'G4', 'e4', 'C5!', null, null, null
+      ],
+      bass: [
+        'C3!', null, 'g2', null, 'C3!', null, 'e3', null,
+        'A2!', null, 'e3', null, 'E2!', null, 'b2', null,
+        'F2!', null, 'c3', null, 'G2!', null, 'd3', null,
+        'C3!', null, 'g2', null, 'G2', null, 'b2', null,
+        'A2!', null, 'e3', null, 'D3!', null, 'a2', null,
+        'G2!', null, 'd3', null, 'E3!', null, 'b2', null,
+        'F2!', null, 'c3', null, 'G2!', null, 'd3', null,
+        'G2!', null, 'b2', null, 'C3!', null, null, null
+      ],
+      pad: [
+        ['C4', 'E4', 'G4', 'C5'], null, null, null, ['C4', 'G4', 'C5'], null, null, null,
+        ['A3', 'C4', 'E4', 'A4'], null, null, null, ['G3', 'B3', 'E4'], null, null, null,
+        ['F3', 'A3', 'C4', 'F4'], null, null, null, ['G3', 'B3', 'D4', 'F4'], null, null, null,
+        ['C4', 'E4', 'G4', 'C5'], null, null, null, null, null, null, null,
+        ['A3', 'C4', 'E4', 'C5'], null, null, null, ['F3', 'A3', 'D4', 'A4'], null, null, null,
+        ['G3', 'B3', 'D4', 'G4'], null, null, null, ['C4', 'E4', 'G4', 'C5'], null, null, null,
+        ['F3', 'A3', 'C4', 'A4'], null, null, null, ['G3', 'B3', 'D4', 'F4'], null, null, null,
+        ['C4', 'E4', 'G4', 'C5'], null, null, null, null, null, null, null
+      ]
+    },
     cutscene: {
       // Cozy, melody-free museum-lab ambient pad wash (distinct from puzzle tracks)
       bpm: 76,

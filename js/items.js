@@ -805,6 +805,46 @@
         <!-- Crisp top-left rim glint -->
         <path d="M14 20 A22 22 0 0 1 30 9.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
       </svg>
+    `,
+
+    'statue-of-liberty': `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <!-- Iconic oxidized copper verdigris patina -->
+          <linearGradient id="sl-patina" x1="18" y1="14" x2="48" y2="58" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#99f6e4"/>
+            <stop offset="45%" stop-color="#2dd4bf"/>
+            <stop offset="100%" stop-color="#0f766e"/>
+          </linearGradient>
+          <linearGradient id="sl-flame" x1="14" y1="4" x2="18" y2="16" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="60%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#ea580c"/>
+          </linearGradient>
+          <linearGradient id="sl-pedestal" x1="20" y1="54" x2="44" y2="60" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fdba74"/>
+            <stop offset="100%" stop-color="#9a3412"/>
+          </linearGradient>
+        </defs>
+        <!-- Raised left arm holding the golden torch -->
+        <path d="M27 32 L17 18 L21 15.5 L31 28 Z" fill="url(#sl-patina)" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Torch cup & glowing flame -->
+        <path d="M13 14.5 L21.5 14.5 L19.5 18.5 L15 18.5 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M17.2 5 C20.5 8.5 21 12 19.5 14.5 L15 14.5 C13.5 12 14.2 8.5 17.2 5 Z" fill="url(#sl-flame)" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- 7-spike Liberty crown rays -->
+        <path d="M25 22 L20 17 M28 19 L25 13 M31.5 17.5 L30.5 11 M35 17.5 L36.5 11 M38.5 19 L42 13.5 M41.5 22 L46.5 17.5" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Draped copper robe body -->
+        <path d="M26 30 L42 30 L46 54 L22 54 Z" fill="url(#sl-patina)" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>
+        <!-- Robe drapery folds -->
+        <path d="M30 33 L28 51 M35 33 L35 51 M39 34 L41 51" stroke="#0f766e" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+        <!-- Head & crown band -->
+        <circle cx="34" cy="24.5" r="5.5" fill="url(#sl-patina)" stroke="#0f172a" stroke-width="2"/>
+        <path d="M28.5 22.5 Q34 19.5 39.5 22.5" stroke="#ccfbf1" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <!-- Tablet tucked under right arm -->
+        <rect x="39" y="34" width="8.5" height="11" rx="1.5" transform="rotate(-10 43 39)" fill="#5eead4" stroke="#0f172a" stroke-width="1.8"/>
+        <!-- Warm raw-copper pedestal base (nod to unoxidized copper!) -->
+        <rect x="19" y="53.5" width="30" height="5.5" rx="2" fill="url(#sl-pedestal)" stroke="#0f172a" stroke-width="2"/>
+      </svg>
     `
   };
 

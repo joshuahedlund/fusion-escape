@@ -36,11 +36,15 @@
     seenBotInstruction: false,
     conveyors: [],
     portals: [],
+    copperSockets: [],
+    shuttles: [],
     canisterMap: new Map(),
     batteryMap: new Map(),
     terminalMap: new Map(),
     conveyorMap: new Map(),
     portalMap: new Map(),
+    copperSocketMap: new Map(),
+    shuttleTrackSet: new Set(),
     beltTimer: 0,
     walls: new Set(),
     pits: new Set(),
@@ -335,6 +339,27 @@
 
   function getPortalPair(portal) {
     return state.portals.find((pt) => pt.id === portal.pairId) || null;
+  }
+
+  function getCopperSocketAt(gx, gy) {
+    return state.copperSocketMap.get(tileKey(gx, gy)) || null;
+  }
+
+  function isCircuitPowered(circuitId) {
+    if (!circuitId) return true;
+    return state.copperSockets.some((cs) => {
+      if (cs.id !== circuitId) return false;
+      const blk = getBlockAt(cs.x, cs.y);
+      return Boolean(blk && blk.z === Z.Cu);
+    });
+  }
+
+  function getShuttleAt(gx, gy) {
+    return state.shuttles.find((sh) => sh.x === gx && sh.y === gy) || null;
+  }
+
+  function isShuttleTrack(gx, gy) {
+    return state.shuttleTrackSet.has(`${gx},${gy}`);
   }
 
   function isConveyorPowered(cv) {
@@ -728,7 +753,7 @@
     for (const [ox, oy] of dirs) {
       const tx = dest.x + ox;
       const ty = dest.y + oy;
-      if (!isWall(tx, ty) && !isWoodDoor(tx, ty) && !getIronBlockAt(tx, ty) && !isPit(tx, ty) && !isVacuum(tx, ty) && !isWater(tx, ty) && !isToxicWater(tx, ty) && !getBlockAt(tx, ty) && !getPortalAt(tx, ty)) {
+      if (!isWall(tx, ty) && !isWoodDoor(tx, ty) && !getIronBlockAt(tx, ty) && !isPit(tx, ty) && !(isShuttleTrack(tx, ty) && !getShuttleAt(tx, ty)) && !isVacuum(tx, ty) && !isWater(tx, ty) && !isToxicWater(tx, ty) && !getBlockAt(tx, ty) && !getPortalAt(tx, ty)) {
         block.x = tx;
         block.y = ty;
         block.onBelt = false;
@@ -761,6 +786,13 @@
       return;
     }
 
+    if (isShuttleTrack(nx, ny) && !getShuttleAt(nx, ny)) {
+      block.shake = 0.25;
+      sfx.blocked();
+      ui.showToast('Shuttle rail ahead! Wait for the platform.', 'warn');
+      return;
+    }
+
     if (isVacuum(nx, ny)) {
       block.shake = 0.25;
       sfx.blocked();
@@ -778,6 +810,14 @@
     if (isWall(nx, ny)) {
       block.shake = 0.22;
       sfx.blocked();
+      return;
+    }
+
+    const pushSocket = getCopperSocketAt(nx, ny);
+    if (pushSocket && block.z !== Z.Cu) {
+      block.shake = 0.25;
+      sfx.blocked();
+      ui.showToast('Copper Socket needs Cu (29).', 'warn');
       return;
     }
 
@@ -860,9 +900,14 @@
         return;
       }
       if (!block) return;
+      const pickedSocket = getCopperSocketAt(block.x, block.y);
       state.blocks = state.blocks.filter((b) => b.id !== block.id);
       state.player.carrying = block.z;
       sfx.pickup(block.z);
+      if (pickedSocket && block.z === Z.Cu) {
+        spawnBurst(block.x, block.y, '#fb923c', false);
+        spawnFloater(block.x, block.y, 'Circuit OFF', '#fdba74');
+      }
       syncHUD();
       return;
     }
@@ -879,6 +924,11 @@
     if (isPit(state.player.gx, state.player.gy) || isPit(t.x, t.y)) {
       sfx.blocked();
       ui.showToast('Can’t drop while floating over a gap!', 'warn');
+      return;
+    }
+    if (isShuttleTrack(t.x, t.y) && !getShuttleAt(t.x, t.y)) {
+      sfx.blocked();
+      ui.showToast('Can’t drop onto an empty shuttle rail!', 'warn');
       return;
     }
     if (isVacuum(t.x, t.y) || (carrying === Z.O && isVacuum(state.player.gx, state.player.gy))) {
@@ -921,6 +971,12 @@
       return;
     }
 
+    const dropSocket = getCopperSocketAt(t.x, t.y);
+    if (dropSocket && carrying !== Z.Cu) {
+      sfx.blocked();
+      ui.showToast('Copper Socket needs Cu (29).', 'warn');
+      return;
+    }
     state.blocks.push({
       id: state.nextBlockId++,
       x: t.x,
@@ -932,7 +988,13 @@
       shake: 0
     });
     state.player.carrying = null;
-    sfx.drop(carrying);
+    if (dropSocket && carrying === Z.Cu) {
+      sfx.doorOpen();
+      spawnBurst(t.x, t.y, '#fb923c', true);
+      spawnFloater(t.x, t.y, 'Circuit ON! ⚡', '#fed7aa');
+    } else {
+      sfx.drop(carrying);
+    }
     syncHUD();
   }
 
@@ -943,7 +1005,18 @@
     const tgtBattery = getBatteryAt(tgt.x, tgt.y);
     const tgtTerminal = getTerminalAt(tgt.x, tgt.y);
     const tgtConveyor = getConveyorAt(tgt.x, tgt.y);
+    const tgtSocket = getCopperSocketAt(tgt.x, tgt.y);
     if (isWall(tgt.x, tgt.y) && !tgtBlock && !tgtCanister && !tgtBattery && !tgtTerminal && !tgtConveyor) return null;
+
+    if (state.player.carrying === null && tgtBlock && tgtSocket && tgtBlock.z === Z.Cu) {
+      return { text: EF.isTouchUI() ? '✋ Unplug Cu' : '[Space] Unplug Cu', color: '#fed7aa', border: '#fb923c' };
+    }
+    if (tgtSocket && !tgtBlock) {
+      if (state.player.carrying === Z.Cu) {
+        return { text: '⚡ Power Circuit', color: '#fed7aa', border: '#fb923c' };
+      }
+      return { text: 'Needs Cu (29)', color: state.player.carrying === null ? '#fed7aa' : '#ffc2cb', border: state.player.carrying === null ? '#fb923c' : '#ff6b81' };
+    }
 
     if (state.player.carrying !== null && tgtBlock) {
       const check = evaluateFusion(state.player.carrying, tgtBlock.z);
@@ -1048,14 +1121,15 @@
 
   // ---------- Movement & Loop ----------
   function canEnter(gx, gy, actor = state.player) {
-    if (isWall(gx, gy) || isWoodDoor(gx, gy) || isToxicWater(gx, gy) || getIronBlockAt(gx, gy)) return false;
+    if (isWall(gx, gy) || isWoodDoor(gx, gy) || isToxicWater(gx, gy) || getIronBlockAt(gx, gy) || getCopperSocketAt(gx, gy)) return false;
+    if (isShuttleTrack(gx, gy) && !getShuttleAt(gx, gy)) return false;
     const isBot = actor !== state.player;
     if (isBot) {
       if (isPit(gx, gy) || isVacuum(gx, gy) || isWater(gx, gy) || getConveyorAt(gx, gy)) return false;
       if (gx === state.player.gx && gy === state.player.gy) return false;
       if (getBotAt(gx, gy, actor.id)) return false;
     } else {
-      if (state.pulledIronId !== null && (getPortalAt(gx, gy) || getConveyorAt(gx, gy))) return false;
+      if (state.pulledIronId !== null && (getPortalAt(gx, gy) || getConveyorAt(gx, gy) || getShuttleAt(gx, gy))) return false;
       if (isPit(gx, gy) && state.player.carrying !== Z.He) return false;
       if (isVacuum(gx, gy) && !isVacuum(state.player.gx, state.player.gy) && state.player.carrying !== Z.O) return false;
       if (isWater(gx, gy) && state.player.carrying !== Z.Na) return false;
@@ -1130,6 +1204,88 @@
   }
 
   const BELT_STEP = 0.14;
+  const SHUTTLE_STEP = 0.62;
+  const SHUTTLE_PAUSE = 0.65;
+
+  function stepShuttles(dt, modalOpen) {
+    if (state.shuttles.length === 0) return;
+
+    for (const sh of state.shuttles) {
+      if (!modalOpen && !state.levelWon && isCircuitPowered(sh.circuitId) && sh.path.length > 1) {
+        if (sh.pauseTimer > 0) {
+          sh.pauseTimer = Math.max(0, sh.pauseTimer - dt);
+        } else {
+          sh.moveTimer += dt;
+          if (sh.moveTimer >= SHUTTLE_STEP) {
+            sh.moveTimer -= SHUTTLE_STEP;
+            let nextIdx = sh.idx + sh.dir;
+            if (nextIdx < 0 || nextIdx >= sh.path.length) {
+              sh.dir = -sh.dir;
+              nextIdx = sh.idx + sh.dir;
+            }
+            const [nx, ny] = sh.path[nextIdx];
+            const blockedByOther =
+              (state.player.gx === nx && state.player.gy === ny) ||
+              Boolean(getBotAt(nx, ny)) ||
+              Boolean(getBlockAt(nx, ny));
+            if (!blockedByOther) {
+              const oldX = sh.x;
+              const oldY = sh.y;
+              sh.idx = nextIdx;
+              sh.x = nx;
+              sh.y = ny;
+              if (sh.idx === 0 || sh.idx === sh.path.length - 1) {
+                sh.pauseTimer = SHUTTLE_PAUSE;
+              }
+              if (state.player.gx === oldX && state.player.gy === oldY) {
+                state.player.gx = nx;
+                state.player.gy = ny;
+                if (state.player.stepT >= 1) {
+                  state.player.stepFromX = nx;
+                  state.player.stepFromY = ny;
+                }
+              }
+              for (const bot of state.bots) {
+                if (bot.gx === oldX && bot.gy === oldY) {
+                  bot.gx = nx;
+                  bot.gy = ny;
+                  if (bot.stepT >= 1) {
+                    bot.stepFromX = nx;
+                    bot.stepFromY = ny;
+                  }
+                }
+              }
+              for (const b of state.blocks) {
+                if (b.x === oldX && b.y === oldY) {
+                  b.x = nx;
+                  b.y = ny;
+                }
+              }
+            }
+          }
+        }
+      }
+      sh.drawX += (sh.x - sh.drawX) * Math.min(1, dt * 11);
+      sh.drawY += (sh.y - sh.drawY) * Math.min(1, dt * 11);
+    }
+
+    if (state.player.stepT >= 1) {
+      const riding = getShuttleAt(state.player.gx, state.player.gy);
+      if (riding) {
+        state.player.x = riding.drawX + 0.5;
+        state.player.y = riding.drawY + 0.5;
+      }
+    }
+    for (const bot of state.bots) {
+      if (bot.stepT >= 1) {
+        const riding = getShuttleAt(bot.gx, bot.gy);
+        if (riding) {
+          bot.x = riding.drawX + 0.5;
+          bot.y = riding.drawY + 0.5;
+        }
+      }
+    }
+  }
 
   function stepConveyors(dt, modalOpen) {
     if (state.conveyors.length === 0) return;
@@ -1166,7 +1322,7 @@
         const occupiedByActor =
           (state.player.gx === nx && state.player.gy === ny) ||
           Boolean(getBotAt(nx, ny));
-        if (!isWall(nx, ny) && !isWoodDoor(nx, ny) && !getIronBlockAt(nx, ny) && !isPit(nx, ny) && !isVacuum(nx, ny) && !isWater(nx, ny) && !isToxicWater(nx, ny) && !occupiedByActor) {
+        if (!isWall(nx, ny) && !isWoodDoor(nx, ny) && !getIronBlockAt(nx, ny) && !isPit(nx, ny) && !(isShuttleTrack(nx, ny) && !getShuttleAt(nx, ny)) && !isVacuum(nx, ny) && !isWater(nx, ny) && !isToxicWater(nx, ny) && !occupiedByActor) {
           b.beltFromX = b.x;
           b.beltFromY = b.y;
           b.x = nx;
@@ -1251,10 +1407,20 @@
               (actor !== state.player && state.player.gx === dest.x && state.player.gy === dest.y) ||
               Boolean(getBotAt(dest.x, dest.y, actor !== state.player ? actor.id : null));
             if (!destOccupied) {
+              const botLeavingZone = isBot && !isBotZone(dest.x, dest.y);
+              const playerEnteringBotZone = !isBot && isBotZone(dest.x, dest.y);
               const hasPlayerExit = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) =>
                 canEnter(dest.x + dx, dest.y + dy, actor)
               );
-              if (!hasPlayerExit) {
+              if (botLeavingZone) {
+                sfx.blocked();
+                ui.showToast('Robots stay in bot rooms! Push an element into the portal instead.', 'warn');
+                actor.ignorePortalId = portal.id;
+              } else if (playerEnteringBotZone) {
+                sfx.blocked();
+                ui.showToast('Bot room only! Scientists can’t enter bot rooms via portal.', 'warn');
+                actor.ignorePortalId = portal.id;
+              } else if (!hasPlayerExit) {
                 sfx.blocked();
                 ui.showToast('Tight exit! Drop or push an element into the portal instead.', 'warn');
                 actor.ignorePortalId = portal.id;
@@ -1392,6 +1558,7 @@
     }
 
     stepConveyors(dt, modalOpen);
+    stepShuttles(dt, modalOpen);
 
     // Step animated Chlorine purification ripple waves outward ring-by-ring
     for (let i = state.purifyWaves.length - 1; i >= 0; i--) {
@@ -1411,7 +1578,11 @@
 
     const beltFrac = Math.min(1, state.beltTimer / BELT_STEP);
     for (const b of state.blocks) {
-      if (b.onBelt) {
+      const ridingSh = getShuttleAt(b.x, b.y);
+      if (ridingSh) {
+        b.drawX = ridingSh.drawX;
+        b.drawY = ridingSh.drawY;
+      } else if (b.onBelt) {
         b.drawX = b.beltFromX + (b.x - b.beltFromX) * beltFrac;
         b.drawY = b.beltFromY + (b.y - b.beltFromY) * beltFrac;
       } else {
@@ -1538,14 +1709,45 @@
     state.activeBotId = null;
     state.conveyors = (lvl.conveyors || []).map((cv) => ({ ...cv }));
     state.portals = (lvl.portals || []).map((pt) => ({ ...pt }));
+    state.copperSockets = (lvl.copperSockets || []).map((cs) => ({
+      id: cs.id,
+      x: cs.x,
+      y: cs.y,
+      wireIn: cs.wireIn || [],
+      wire: cs.wire || []
+    }));
+    state.shuttles = (lvl.shuttles || []).map((sh) => {
+      const startIdx = sh.startIdx || 0;
+      const pt = sh.path[startIdx] || [0, 0];
+      return {
+        id: sh.id,
+        circuitId: sh.circuitId,
+        path: sh.path,
+        idx: startIdx,
+        dir: sh.dir || 1,
+        x: pt[0],
+        y: pt[1],
+        drawX: pt[0],
+        drawY: pt[1],
+        moveTimer: 0,
+        pauseTimer: 0
+      };
+    });
     state.canisterMap = new Map(state.canisters.map((c) => [tileKey(c.x, c.y), c]));
     state.batteryMap = new Map(state.batteries.map((b) => [tileKey(b.x, b.y), b]));
     state.terminalMap = new Map(state.terminals.map((t) => [tileKey(t.x, t.y), t]));
     state.conveyorMap = new Map(state.conveyors.map((cv) => [tileKey(cv.x, cv.y), cv]));
     state.portalMap = new Map(state.portals.map((pt) => [tileKey(pt.x, pt.y), pt]));
+    state.copperSocketMap = new Map(state.copperSockets.map((cs) => [tileKey(cs.x, cs.y), cs]));
     state.beltTimer = 0;
     state.walls = new Set((lvl.walls || []).map((w) => `${w.x},${w.y}`));
     state.pits = new Set((lvl.pits || []).map((pt) => `${pt.x},${pt.y}`));
+    state.shuttleTrackSet = new Set();
+    for (const sh of state.shuttles) {
+      for (const [tx, ty] of sh.path) {
+        state.shuttleTrackSet.add(`${tx},${ty}`);
+      }
+    }
     state.vacuums = new Set((lvl.vacuums || []).map((v) => `${v.x},${v.y}`));
     state.waters = new Set((lvl.waters || []).map((w) => `${w.x},${w.y}`));
     state.toxicWaters = new Set((lvl.toxicWaters || []).map((w) => `${w.x},${w.y}`));
@@ -1634,6 +1836,10 @@
     getTerminalAt,
     getConveyorAt,
     getPortalAt,
+    getCopperSocketAt,
+    isCircuitPowered,
+    getShuttleAt,
+    isShuttleTrack,
     isConveyorPowered,
     isPit,
     isVacuum,

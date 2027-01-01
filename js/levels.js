@@ -1600,6 +1600,61 @@
         // Far shore right before the Ni (28) loader: Cl (17) waiting to fuse with your Na (11) -> Ni (28)!
         { x: 15, y: 9, z: 17 }
       ]
+    },
+    {
+      id: 29,
+      tableZ: 29,
+      title: 'Copper Circuit',
+      capZ: 29,
+      cols: 20,
+      rows: 9,
+      allowPickup: true,
+      spawn: { x: 9, y: 4 },
+      flag: { x: 18, y: 4 },
+      goals: [{ z: 29, count: 1 }],
+      discoverInstruction: {
+        kind: 'copper-circuit',
+        text: 'Copper conducts electricity!<br>Drop <strong>Cu (29)</strong> on a Copper Socket to power its shuttle rail — and pick it up anytime to move power to another socket.'
+      },
+      canisters: [
+        { x: 17, y: 4, z: 29, count: 1 }
+      ],
+      copperSockets: [
+        // Socket A powers West Shuttle A (reaching West Room & mid-rail North Pocket)
+        { id: 'c1', x: 8, y: 3, wire: [[8, 3], [8, 4], [7, 4]] },
+        // Socket B powers East Shuttle B (reaching the Cu 29 exit loader)
+        { id: 'c2', x: 11, y: 3, wire: [[11, 3], [11, 4], [12, 4]] }
+      ],
+      shuttles: [
+        { id: 's1', circuitId: 'c1', path: [[7, 4], [6, 4], [5, 4], [4, 4], [3, 4]], startIdx: 0 },
+        { id: 's2', circuitId: 'c2', path: [[12, 4], [13, 4], [14, 4], [15, 4]], startIdx: 0 }
+      ],
+      pits: [],
+      walls: [
+        // West chasm framing (x=3..7): 2 wall columns on each side of the mid-rail North Pocket (x=5, y=1..3)
+        ...Array.from({ length: 5 }, (_, dx) =>
+          Array.from({ length: 3 }, (_, dy) => ({ x: 3 + dx, y: 1 + dy }))
+        ).flat().filter((w) => w.x !== 5),
+        ...Array.from({ length: 5 }, (_, dx) =>
+          Array.from({ length: 3 }, (_, dy) => ({ x: 3 + dx, y: 5 + dy }))
+        ).flat(),
+        // East chasm framing around Shuttle B (x=12..16, y=1..3 & y=5..7)
+        ...Array.from({ length: 5 }, (_, dx) =>
+          Array.from({ length: 3 }, (_, dy) => ({ x: 12 + dx, y: 1 + dy }))
+        ).flat(),
+        ...Array.from({ length: 5 }, (_, dx) =>
+          Array.from({ length: 3 }, (_, dy) => ({ x: 12 + dx, y: 5 + dy }))
+        ).flat()
+      ],
+      blocks: [
+        // Central Hub: fuse Ni (28) + H (1) = Cu (29) #1 to power Socket A!
+        { x: 9, y: 6, z: 28 },
+        { x: 10, y: 6, z: 1 },
+        // Mid-rail North Pocket (step UP off Shuttle A at 5,4): S (16)
+        { x: 5, y: 2, z: 16 },
+        // West Room (ride Shuttle A all the way west): Al (13) -> fuse Al + S = Cu (29) #2!
+        { x: 1, y: 4, z: 13 }
+      ]
     }
   ];
 

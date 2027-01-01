@@ -36,7 +36,8 @@
     Mn: 25,
     Fe: 26,
     Co: 27,
-    Ni: 28
+    Ni: 28,
+    Cu: 29
   };
 
   EF.isTouchUI = function isTouchUI() {
@@ -364,6 +365,18 @@
         icon: '🪙',
         name: 'Pure-Nickel 5¢ Coin',
         desc: 'From 1922 to 1981, Canada minted its iconic beaver 5-cent coins from 99.9% pure nickel — tough, shiny, and even magnetic!'
+      }
+    },
+    {
+      z: 29, sym: 'Cu', name: 'Copper', catLabel: 'Transition Metal',
+      bg1: '#fed7aa', bg2: '#c2410c', fg: '#2b0d02', glow: 'rgba(234, 88, 12, 0.5)',
+      fact: 'One of the best conductors of electricity on Earth — reddish-orange when polished, turning sea-green as it oxidizes.',
+      power: 'Bridges Copper Sockets to power shuttle platforms.',
+      item: {
+        id: 'statue-of-liberty',
+        icon: '🗽',
+        name: 'Statue of Liberty',
+        desc: 'Sheathed in 31 tons of pure copper! Originally shiny reddish-brown, decades of ocean air gave Lady Liberty her iconic sea-green patina.'
       }
     }
   ];

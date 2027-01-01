@@ -735,7 +735,7 @@
         const waterUrl = EF.getTileIconURL ? EF.getTileIconURL('water', 52) : '';
         return `
           <div class="inst-col" style="gap:0;align-items:center">
-            <div class="inst-tile inst-hover-soft" style="--tile-bg1:#fecdd3;--tile-bg2:#e11d48;--tile-fg:#310410;width:58px;height:58px;border-radius:12px;margin-bottom:-8px;position:relative;z-index:2">
+            <div class="inst-tile inst-hover-soft" style="--tile-bg1:#fde68a;--tile-bg2:#d97706;--tile-fg:#2b1400;width:58px;height:58px;border-radius:12px;margin-bottom:-8px;position:relative;z-index:2">
               <span class="el-num">11</span><span class="el-symbol" style="font-size:1.4rem">Na</span>
             </div>
             <div style="display:flex;border-radius:10px;overflow:hidden;border:1.5px solid rgba(125,211,252,0.45)">
@@ -767,6 +767,18 @@
             </div>
             <span class="inst-op" style="color:#f87171">🧲</span>
             <img class="inst-tile-img" src="${ironUrl}" width="56" height="56" alt="" aria-hidden="true">
+          </div>
+        `;
+      }
+      if (kind === 'copper-circuit') {
+        const sockUrl = EF.getTileIconURL ? EF.getTileIconURL('copper-socket', 56) : '';
+        return `
+          <div class="inst-row" style="gap:12px">
+            <div class="inst-tile inst-hover-soft" style="--tile-bg1:#fed7aa;--tile-bg2:#c2410c;--tile-fg:#2b0d02;width:56px;height:56px;border-radius:12px">
+              <span class="el-num">29</span><span class="el-symbol" style="font-size:1.4rem">Cu</span>
+            </div>
+            <span class="inst-op" style="color:#fdba74">⚡</span>
+            <img class="inst-tile-img" src="${sockUrl}" width="56" height="56" alt="" aria-hidden="true">
           </div>
         `;
       }
