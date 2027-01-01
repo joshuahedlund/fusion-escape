@@ -1429,6 +1429,177 @@
         { x: 2, y: 1, z: 25 },
         { x: 2, y: 3, z: 1 }
       ]
+    },
+    {
+      id: 27,
+      tableZ: 27,
+      title: 'Round Trip',
+      capZ: 27,
+      cols: 25,
+      rows: 9,
+      noRightWall: true,
+      allowPickup: true,
+      spawn: { x: 12, y: 4 },
+      flag: { x: 12, y: 1 },
+      goals: [{ z: 27, count: 1 }],
+      canisters: [
+        { x: 12, y: 2, z: 27, count: 1, arrowDir: 0 }
+      ],
+      batteries: [
+        // Wing 1 (West) return-belt battery (reachable from West Wing at 6,5)
+        { x: 7, y: 5, z: 3, powerId: 'westRet27' },
+        // Wing 2 (East) return-belt battery (reachable from East Wing at 18,5)
+        { x: 17, y: 5, z: 3, powerId: 'eastRet27' }
+      ],
+      conveyors: [
+        // Wing 1 (West) two-way tunnel: always-on outbound LEFT (y=3), Li-powered return RIGHT (y=6)
+        { x: 9, y: 3, dx: -1, dy: 0, powerId: null },
+        { x: 8, y: 3, dx: -1, dy: 0, powerId: null },
+        { x: 7, y: 3, dx: -1, dy: 0, powerId: null },
+        { x: 7, y: 6, dx: 1, dy: 0, powerId: 'westRet27' },
+        { x: 8, y: 6, dx: 1, dy: 0, powerId: 'westRet27' },
+        { x: 9, y: 6, dx: 1, dy: 0, powerId: 'westRet27' },
+        // Wing 2 (East) two-way tunnel: always-on outbound RIGHT (y=3), Li-powered return LEFT (y=6)
+        { x: 15, y: 3, dx: 1, dy: 0, powerId: null },
+        { x: 16, y: 3, dx: 1, dy: 0, powerId: null },
+        { x: 17, y: 3, dx: 1, dy: 0, powerId: null },
+        { x: 17, y: 6, dx: -1, dy: 0, powerId: 'eastRet27' },
+        { x: 16, y: 6, dx: -1, dy: 0, powerId: 'eastRet27' },
+        { x: 15, y: 6, dx: -1, dy: 0, powerId: 'eastRet27' }
+      ],
+      ironBlocks: [
+        // Wing 1 (West): plugs the He (2) pocket (3,3) and the mirrored H (1) alcove (4,6)
+        { x: 3, y: 3 },
+        { x: 4, y: 6 },
+        // Wing 2 (East): plugs the Li (3) pocket (21,3) and the H (1) alcove (20,6)
+        { x: 21, y: 3 },
+        { x: 20, y: 6 }
+      ],
+      pits: [],
+      walls: [
+        // North wall band (y=1) framing the Cobalt Vase pedestal at (12,1)
+        ...Array.from({ length: 23 }, (_, i) => 1 + i)
+          .filter((x) => x !== 12)
+          .map((x) => ({ x, y: 1 })),
+        // Central Hub North exit wall (y=2, x=7..17, open at Co (27) loader 12,2)
+        { x: 7, y: 2 }, { x: 8, y: 2 }, { x: 9, y: 2 }, { x: 10, y: 2 }, { x: 11, y: 2 },
+        { x: 13, y: 2 }, { x: 14, y: 2 }, { x: 15, y: 2 }, { x: 16, y: 2 }, { x: 17, y: 2 },
+        // West tunnel framing (x=7..9, y=4, y=5 except battery at 7,5, and y=7)
+        { x: 7, y: 4 }, { x: 8, y: 4 }, { x: 9, y: 4 },
+        { x: 8, y: 5 }, { x: 9, y: 5 },
+        { x: 7, y: 7 }, { x: 8, y: 7 }, { x: 9, y: 7 },
+        // East tunnel framing (x=15..17, y=4, y=5 except battery at 17,5, and y=7)
+        { x: 15, y: 4 }, { x: 16, y: 4 }, { x: 17, y: 4 },
+        { x: 15, y: 5 }, { x: 16, y: 5 },
+        { x: 15, y: 7 }, { x: 16, y: 7 }, { x: 17, y: 7 },
+        // West Wing He (2) pocket (x=1..3, y=2..4) & mirrored H (1) alcove (4,7)
+        { x: 3, y: 2 }, { x: 3, y: 4 }, { x: 1, y: 4 }, { x: 2, y: 4 },
+        { x: 3, y: 7 }, { x: 5, y: 7 },
+        // East Wing Li (3) pocket (x=21..23, y=2..4) & mirrored H (1) alcove (20,7)
+        { x: 21, y: 2 }, { x: 21, y: 4 }, { x: 22, y: 4 }, { x: 23, y: 4 },
+        { x: 19, y: 7 }, { x: 21, y: 7 }
+      ],
+      blocks: [
+        // Central Hub: carry B (5) west to fuse with Sc (21) = Fe (26)!
+        { x: 12, y: 6, z: 5 },
+        // West Wing: Sc (21) -> Fe (26), plus He (2) in the pocket + H (1) in the south alcove -> fuse Li (3)!
+        { x: 5, y: 4, z: 21 },
+        { x: 1, y: 3, z: 2 },
+        { x: 4, y: 7, z: 1 },
+        // East Wing: Li (3) in the east pocket + H (1) in the south alcove
+        { x: 23, y: 3, z: 3 },
+        { x: 20, y: 7, z: 1 }
+      ]
+    },
+    {
+      id: 28,
+      tableZ: 28,
+      title: 'Twin Portals',
+      capZ: 28,
+      cols: 20,
+      rows: 12,
+      allowPickup: true,
+      spawn: { x: 5, y: 8 },
+      flag: { x: 18, y: 9 },
+      goals: [{ z: 28, count: 1 }],
+      canisters: [
+        { x: 17, y: 9, z: 28, count: 1 }
+      ],
+      terminals: [
+        // Two Silicon terminals right below the two side-by-side top Bot Rooms
+        { x: 2, y: 6, z: 14, botId: 'bot28a' },
+        { x: 8, y: 6, z: 14, botId: 'bot28b' }
+      ],
+      bots: [
+        { id: 'bot28a', x: 2, y: 4, fx: 1, fy: 0 },
+        { id: 'bot28b', x: 8, y: 4, fx: 1, fy: 0 }
+      ],
+      botZones: [
+        // Roomy 5x5 Bot Room A (Top-Left: x=1..5, y=1..5) + 5x5 Bot Room B (Top-Right: x=7..11, y=1..5)
+        ...Array.from({ length: 5 }, (_, dx) =>
+          Array.from({ length: 5 }, (_, dy) => ({ x: 1 + dx, y: 1 + dy }))
+        ).flat(),
+        ...Array.from({ length: 5 }, (_, dx) =>
+          Array.from({ length: 5 }, (_, dy) => ({ x: 7 + dx, y: 1 + dy }))
+        ).flat()
+      ],
+      conveyors: [
+        // 2-tile pass-through chutes: < < on row 2 (leaves 5,3 open in Room A), > > on row 3 (leaves 7,2 open in Room B)!
+        { x: 6, y: 2, dx: -1, dy: 0, powerId: null },
+        { x: 5, y: 2, dx: -1, dy: 0, powerId: null },
+        { x: 6, y: 3, dx: 1, dy: 0, powerId: null },
+        { x: 7, y: 3, dx: 1, dy: 0, powerId: null }
+      ],
+      portals: [
+        // Purple portal: Bot A pushes S (16) DOWN into p1 (3,5) -> fires DOWN out of p2 (12,6) into Wooden Door (12,7)!
+        { id: 'p1', pairId: 'p2', x: 3, y: 5, color: '#a855f7' },
+        { id: 'p2', pairId: 'p1', x: 12, y: 6, color: '#a855f7' },
+        // Cyan portal: Bot B pushes Cl (17) DOWN into c1 (9,5) -> fires DOWN out of c2 (14,6) into Toxic Pool (14,7)!
+        { id: 'c1', pairId: 'c2', x: 9, y: 5, color: '#22d3ee' },
+        { id: 'c2', pairId: 'c1', x: 14, y: 6, color: '#22d3ee' }
+      ],
+      toxicWaters: [
+        // Toxic Pool behind the Wooden Door right before the Ni (28) loader (x=13..14, y=7..10)!
+        ...Array.from({ length: 2 }, (_, dx) =>
+          Array.from({ length: 4 }, (_, dy) => ({ x: 13 + dx, y: 7 + dy }))
+        ).flat()
+      ],
+      woodDoors: [
+        // Rickety Wooden Door blocking entry to the Toxic Pool & East Exit (12,7) — blast via Bot A's Purple Portal!
+        { x: 12, y: 7 }
+      ],
+      pits: [],
+      walls: [
+        // Shared vertical divider between Bot Room A & Bot Room B (x=6; pass-through chutes at 6,2 and 6,3)
+        { x: 6, y: 1 }, { x: 6, y: 4 }, { x: 6, y: 5 },
+        // Down-facing portal niches inside Bot Room A (around p1 3,5) & Bot Room B (around c1 9,5)
+        { x: 2, y: 5 }, { x: 4, y: 5 }, { x: 8, y: 5 }, { x: 10, y: 5 },
+        // Solid stone framing top-right above the Door, Toxic Pool & East Vault (x=12..16, y=1..6; open at p2 12,6 & c2 14,6)
+        ...Array.from({ length: 5 }, (_, dx) =>
+          Array.from({ length: 6 }, (_, dy) => ({ x: 12 + dx, y: 1 + dy }))
+        ).flat().filter((w) => !(w.y === 6 && (w.x === 12 || w.x === 14))),
+        // Horizontal divider below the two Bot Rooms (y=6, x=1..11; open at terminals 2,6 & 8,6)
+        { x: 1, y: 6 }, { x: 3, y: 6 }, { x: 4, y: 6 }, { x: 5, y: 6 }, { x: 6, y: 6 },
+        { x: 7, y: 6 }, { x: 9, y: 6 }, { x: 10, y: 6 }, { x: 11, y: 6 },
+        // Wooden Door wall below (12,7) sealing off the Toxic Pool (12,8..10)
+        { x: 12, y: 8 }, { x: 12, y: 9 }, { x: 12, y: 10 }
+      ],
+      blocks: [
+        // Bottom Lab: fresh Si (14) recipes right under each terminal — B(5)+F(9)=14 & H(1)+Al(13)=14 — plus Na (11)!
+        { x: 2, y: 7, z: 5 },
+        { x: 2, y: 8, z: 9 },
+        { x: 8, y: 7, z: 1 },
+        { x: 8, y: 8, z: 13 },
+        { x: 10, y: 9, z: 11 },
+        // Bot Room A (5x5): N (7) + Be (4) -> pass Be (4) right on row 3, receive F (9) left on row 2 -> fuse S (16) -> p1!
+        { x: 3, y: 3, z: 4 },
+        { x: 2, y: 2, z: 7 },
+        // Bot Room B (5x5): F (9) + Al (13) -> pass F (9) left on row 2, receive Be (4) right on row 4 -> fuse Cl (17) -> c1!
+        { x: 9, y: 2, z: 9 },
+        { x: 10, y: 3, z: 13 },
+        // Far shore right before the Ni (28) loader: Cl (17) waiting to fuse with your Na (11) -> Ni (28)!
+        { x: 15, y: 9, z: 17 }
+      ]
     }
   ];
 

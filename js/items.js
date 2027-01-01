@@ -713,6 +713,98 @@
         <path d="M16 20 A13 13 0 0 1 28 15" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
         <path d="M20 35 A11 11 0 0 0 36 33" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
       </svg>
+    `,
+
+    'cobalt-vase': `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="cv-glaze" x1="16" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="45%" stop-color="#2563eb"/>
+            <stop offset="100%" stop-color="#1e3a8a"/>
+          </linearGradient>
+        </defs>
+        <!-- Flared cobalt ceramic vase silhouette -->
+        <path d="M22 10 L42 10 L40 16 C40 20 49 26 49 37 C49 47 43 53 39 56 L25 56 C21 53 15 47 15 37 C15 26 24 20 24 16 Z" fill="url(#cv-glaze)" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+        <!-- Top lip rim -->
+        <ellipse cx="32" cy="10" rx="10.5" ry="2.8" fill="#93c5fd" stroke="#0f172a" stroke-width="2"/>
+        <!-- Delicate white porcelain wave band around belly -->
+        <path d="M17 36 Q22 32 27 36 T37 36 T47 36" stroke="#dbeafe" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.85"/>
+        <path d="M18 42 Q23 39 28 42 T38 42 T46 42" stroke="#bfdbfe" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.65"/>
+        <!-- Glossy glazed highlight -->
+        <path d="M21 30 C20 35 20.5 41 23 46" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.72"/>
+      </svg>
+    `,
+
+    'nickel-coin': `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <!-- Warm silvery-champagne nickel luster -->
+          <linearGradient id="nc-rim" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fffef5"/>
+            <stop offset="30%" stop-color="#e7e5e4"/>
+            <stop offset="70%" stop-color="#a8a29e"/>
+            <stop offset="100%" stop-color="#57534e"/>
+          </linearGradient>
+          <linearGradient id="nc-field" x1="14" y1="12" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#e2e0dc"/>
+            <stop offset="45%" stop-color="#c9c5be"/>
+            <stop offset="75%" stop-color="#a8a29e"/>
+            <stop offset="100%" stop-color="#78716c"/>
+          </linearGradient>
+          <linearGradient id="nc-relief" x1="20" y1="22" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fafaf9"/>
+            <stop offset="55%" stop-color="#d6d3d1"/>
+            <stop offset="100%" stop-color="#78716c"/>
+          </linearGradient>
+          <clipPath id="nc-clip">
+            <circle cx="32" cy="32" r="20.8"/>
+          </clipPath>
+        </defs>
+        <!-- Subtle 3D coin thickness edge (bottom-right rim) -->
+        <circle cx="33.2" cy="33.4" r="24.5" fill="#44403c" stroke="#0f172a" stroke-width="2"/>
+        <!-- Raised outer milled rim -->
+        <circle cx="32" cy="32" r="24.5" fill="url(#nc-rim)" stroke="#0f172a" stroke-width="2.2"/>
+        <!-- Recessed coin face field -->
+        <circle cx="32" cy="32" r="20.8" fill="url(#nc-field)" stroke="#78716c" stroke-width="1"/>
+        <!-- Diagonal metallic luster sheen across face -->
+        <g clip-path="url(#nc-clip)" opacity="0.45">
+          <path d="M10 26 L28 8 L37 8 L10 35 Z" fill="#ffffff"/>
+          <path d="M15 44 L45 14 L50 14 L15 49 Z" fill="#ffffff" opacity="0.6"/>
+        </g>
+        <!-- Minted beaded denticle ring -->
+        <circle cx="32" cy="32" r="19" fill="none" stroke="#57534e" stroke-width="1.3" stroke-dasharray="1.3 2.5" stroke-linecap="round" opacity="0.8"/>
+        <!-- Embossed "5¢" denomination & flanking mint dots -->
+        <circle cx="22.5" cy="19.5" r="1.1" fill="#57534e"/>
+        <circle cx="41.5" cy="19.5" r="1.1" fill="#57534e"/>
+        <text x="32.5" y="22.8" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="10.5" fill="#44403c">5¢</text>
+        <text x="32" y="22.2" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="10.5" fill="#fafaf9">5¢</text>
+        <!-- Classic pure-nickel Canadian beaver on a log (embossed relief) -->
+        <!-- Shadow pass for stamped relief depth -->
+        <g transform="translate(0.9, 1.0)" fill="#57534e" opacity="0.85">
+          <!-- Log & mound -->
+          <path d="M17 42.5 Q25 39.5 34 40.5 Q42 41 47 43 Q42 45.5 32 45.5 Q22 45.5 17 42.5 Z"/>
+          <!-- Flat paddle tail -->
+          <path d="M18 39.5 C15 37.5 15 34.5 18.5 34 C21.5 33.5 23.5 35.5 24 37.5 Z"/>
+          <!-- Rounded beaver body & head -->
+          <path d="M23.5 39 C23.5 32 28.5 27.5 35 28 C38.5 28.2 41 30 42.5 31.5 C44.5 32 45.5 33.5 45 35 C44.2 36.2 42.2 36.2 41 35.8 L41 39.8 L24 39.8 Z"/>
+        </g>
+        <!-- Raised metallic relief pass -->
+        <g>
+          <!-- Log & water ripple -->
+          <path d="M17 42.5 Q25 39.5 34 40.5 Q42 41 47 43 Q42 45.5 32 45.5 Q22 45.5 17 42.5 Z" fill="url(#nc-relief)" stroke="#57534e" stroke-width="0.8" stroke-linejoin="round"/>
+          <path d="M21 47.5 Q32 49.5 43 47.5" stroke="#57534e" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+          <!-- Flat paddle tail -->
+          <path d="M18 39.5 C15 37.5 15 34.5 18.5 34 C21.5 33.5 23.5 35.5 24 37.5 Z" fill="url(#nc-relief)" stroke="#57534e" stroke-width="0.8"/>
+          <!-- Rounded beaver body, ear & snout -->
+          <path d="M23.5 39 C23.5 32 28.5 27.5 35 28 C38.5 28.2 41 30 42.5 31.5 C44.5 32 45.5 33.5 45 35 C44.2 36.2 42.2 36.2 41 35.8 L41 39.8 L24 39.8 Z" fill="url(#nc-relief)" stroke="#57534e" stroke-width="0.8" stroke-linejoin="round"/>
+          <!-- Tiny eye & ear highlight -->
+          <circle cx="40.6" cy="32.3" r="0.85" fill="#44403c"/>
+          <path d="M27.5 31.2 C30.5 29.2 34.5 29.2 37.5 30.5" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity="0.75"/>
+        </g>
+        <!-- Crisp top-left rim glint -->
+        <path d="M14 20 A22 22 0 0 1 30 9.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+      </svg>
     `
   };
 

@@ -34,7 +34,9 @@
     V: 23,
     Cr: 24,
     Mn: 25,
-    Fe: 26
+    Fe: 26,
+    Co: 27,
+    Ni: 28
   };
 
   EF.isTouchUI = function isTouchUI() {
@@ -140,7 +142,7 @@
     },
     {
       z: 9, sym: 'F', name: 'Fluorine', catLabel: 'Halogen',
-      bg1: '#e6f99f', bg2: '#84cc16', fg: '#1a2a02', glow: 'rgba(132, 204, 22, 0.44)',
+      bg1: '#fef9c3', bg2: '#eab308', fg: '#2b2100', glow: 'rgba(234, 179, 8, 0.46)',
       fact: 'The most chemically reactive element on the entire periodic table.',
       item: {
         id: 'fluoride-toothpaste',
@@ -163,7 +165,7 @@
     },
     {
       z: 11, sym: 'Na', name: 'Sodium', catLabel: 'Alkali Metal',
-      bg1: '#fecdd3', bg2: '#e11d48', fg: '#310410', glow: 'rgba(225, 29, 72, 0.44)',
+      bg1: '#fde68a', bg2: '#d97706', fg: '#2b1400', glow: 'rgba(245, 158, 11, 0.48)',
       fact: 'A soft, silvery metal that fizzes dramatically on contact with water.',
       power: 'Lets you float across water.',
       item: {
@@ -175,7 +177,7 @@
     },
     {
       z: 12, sym: 'Mg', name: 'Magnesium', catLabel: 'Alkaline Earth',
-      bg1: '#bbf7d0', bg2: '#16a34a', fg: '#052e16', glow: 'rgba(22, 163, 74, 0.44)',
+      bg1: '#ffffff', bg2: '#cbd5e1', fg: '#0f172a', glow: 'rgba(226, 232, 240, 0.55)',
       fact: 'Sits at the heart of every chlorophyll molecule powering photosynthesis.',
       item: {
         id: 'magnesium-sparkler',
@@ -255,7 +257,7 @@
     },
     {
       z: 19, sym: 'K', name: 'Potassium', catLabel: 'Alkali Metal',
-      bg1: '#fbcfe8', bg2: '#db2777', fg: '#310519', glow: 'rgba(219, 39, 119, 0.45)',
+      bg1: '#f3e8ff', bg2: '#9333ea', fg: '#250842', glow: 'rgba(147, 51, 234, 0.48)',
       fact: 'Vital for nerve impulses and heartbeat rhythm in living cells.',
       item: {
         id: 'banana',
@@ -266,7 +268,7 @@
     },
     {
       z: 20, sym: 'Ca', name: 'Calcium', catLabel: 'Alkaline Earth',
-      bg1: '#dcfce7', bg2: '#059669', fg: '#022c22', glow: 'rgba(5, 150, 105, 0.46)',
+      bg1: '#fef9ef', bg2: '#c9b38c', fg: '#261c0d', glow: 'rgba(214, 195, 160, 0.48)',
       fact: 'Builds bones, shells, and coral reefs across the oceans.',
       item: {
         id: 'seashell',
@@ -340,6 +342,28 @@
         icon: '🍳',
         name: 'Cast-Iron Skillet',
         desc: 'Molten iron poured into sand molds makes heavy cast-iron skillets that hold heat evenly and last for generations.'
+      }
+    },
+    {
+      z: 27, sym: 'Co', name: 'Cobalt', catLabel: 'Transition Metal',
+      bg1: '#93c5fd', bg2: '#1d4ed8', fg: '#0a1945', glow: 'rgba(37, 99, 235, 0.52)',
+      fact: 'Used for thousands of years to tint glass and pottery an unmistakable deep royal blue — and named after German “kobold” goblins!',
+      item: {
+        id: 'cobalt-vase',
+        icon: '🏺',
+        name: 'Cobalt Blue Vase',
+        desc: 'Even a tiny pinch of cobalt oxide turns molten glass and ceramic glaze a dazzling, permanent royal blue.'
+      }
+    },
+    {
+      z: 28, sym: 'Ni', name: 'Nickel', catLabel: 'Transition Metal',
+      bg1: '#d1fae5', bg2: '#0d9488', fg: '#042f2e', glow: 'rgba(20, 184, 166, 0.48)',
+      fact: 'Tough, silvery, and corrosion-resistant — nickel makes stainless steel shine and forms part of Earth’s inner core alongside iron.',
+      item: {
+        id: 'nickel-coin',
+        icon: '🪙',
+        name: 'Pure-Nickel 5¢ Coin',
+        desc: 'From 1922 to 1981, Canada minted its iconic beaver 5-cent coins from 99.9% pure nickel — tough, shiny, and even magnetic!'
       }
     }
   ];
